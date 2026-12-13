@@ -1329,7 +1329,7 @@
             $('sfTitle').textContent = s ? 'Edit Slave SKU: ' + s.sku : 'Add Slave SKU';
             $('sfParent').innerHTML = state.catalog.map(p => `<option value="${esc(p.parentSku)}">${esc(p.parentSku)} (${esc(p.brand)})</option>`).join('');
             $('sfParent').value = f ? f.parent.parentSku : (parentSku || (state.catalog[0] || {}).parentSku || '');
-            $('sfColor').value = s ? s.color : ''; $('sfSku').value = s ? s.sku : ''; $('sfSku').readOnly = !!s;
+            $('sfColor').value = s ? s.color : ''; $('sfSku').value = s ? s.sku : ''; $('sfSku').readOnly = false;
             $('sfSku').dataset.typed = s ? '1' : ''; $('sfSkuHint').classList.toggle('hidden', !!s);
             $('sfAsin').value = s ? s.asin : ''; $('sfMrp').value = s ? s.mrp : ''; $('sfSp').value = s ? s.sp : '';
             $('sfTitleIn').value = s ? s.title : '';
@@ -1372,15 +1372,29 @@
             if (!ok) { $('sfErr').textContent = 'Correct the fields marked in red.'; const b = m.querySelector('.fx.bad'); if (b) b.focus(); return; }
             const was = SF.edit && findSlave(SF.edit);
             if (!ASIN_RE.test(o.asin) && !(was && was.slave.asin === o.asin) && !(await askConfirm('ASIN ' + o.asin + ' is not 10 letters / digits. Save anyway?'))) return;
+            if (SF.edit) o.oldSku = SF.edit;
             if (SF.img !== undefined) o.customImage = SF.img;   // only a changed photo is sent (null = removed)
             const btn = $('sfSave'); btn.disabled = true; btn.textContent = 'Saving...';
             try {
                 await rpc('amz_slave_save', { p_row: o, p_new: !SF.edit, p_rev: SF.rev });
+                if (SF.edit && o.sku !== SF.edit) {
+                    let qChanged = false;
+                    state.queue.forEach(q => { if (q.sku === SF.edit) { q.sku = o.sku; qChanged = true; } });
+                    if (qChanged) saveQueue();
+                    if (state.studioOverSku === SF.edit) state.studioOverSku = o.sku;
+                    if (state.studioCurrentSku && state.studioCurrentSku.slave && state.studioCurrentSku.slave.sku === SF.edit) {
+                        state.studioCurrentSku.slave.sku = o.sku;
+                    }
+                }
                 closeModal('slaveModal'); toast(o.sku + (SF.edit ? ' saved' : ' added'));
                 await reloadAll(false);
             } catch (e) {
-                $('sfErr').textContent = errText(e);
-                if (e.code === 'CONFLICT' || e.code === 'NOT_FOUND') { const k = SF.edit; await reloadAll(false); if (e.code === 'CONFLICT') openSlaveForm(null, k); }
+                if (SF.edit && o.sku !== SF.edit && e.code === 'NOT_FOUND' && e.data && e.data.key === o.sku) {
+                    $('sfErr').textContent = 'Server needs sql/07_edit_slave_sku.sql to rename a Slave SKU.';
+                } else {
+                    $('sfErr').textContent = errText(e);
+                    if (e.code === 'CONFLICT' || e.code === 'NOT_FOUND') { const k = SF.edit; await reloadAll(false); if (e.code === 'CONFLICT') openSlaveForm(null, k); }
+                }
             } finally { btn.disabled = false; btn.textContent = SF && SF.edit ? 'Save Changes' : 'Save Slave SKU'; }
         }
         async function deleteSlave() {
