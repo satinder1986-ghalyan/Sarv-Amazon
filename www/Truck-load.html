@@ -1,0 +1,2584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- ERP app shell: offline cache + x-sarv-token header, then the single sign-on gate (any logged-in user).
+       Opened from the barcode app's bottom nav. Saved plans sync to the server (sql/TRUCK_LOAD_MIGRATION.sql);
+       localStorage stays the offline cache. -->
+  <script src="sync-button.js?v=20261208a" defer></script>
+  <script>try { var t = localStorage.getItem('sarv_theme'); if (t === 'dark' || (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); } catch (e) {}</script>
+  <script src="amz-boxes.js?v=20261208a"></script>
+  <script src="config.js"></script>
+<script src="no-login.js"></script>
+  <title>Truck Load Pro — iOS Load Calculator</title>
+  <style>
+    /* ==========================================================================
+       APPLE iOS DESIGN SYSTEM TOKENS & BASE STYLES
+       ========================================================================== */
+    :root {
+      --ios-bg: #F2F2F7;
+      --ios-card: #FFFFFF;
+      --ios-text: #000000;
+      --ios-text-secondary: #8E8E93;
+      --ios-text-tertiary: #AEAEB2;
+      --ios-blue: #007AFF;
+      --ios-blue-soft: rgba(0, 122, 255, 0.12);
+      --ios-green: #34C759;
+      --ios-green-soft: rgba(52, 199, 89, 0.14);
+      --ios-red: #FF3B30;
+      --ios-red-soft: rgba(255, 59, 48, 0.14);
+      --ios-orange: #FF9500;
+      --ios-orange-soft: rgba(255, 149, 0, 0.15);
+      --ios-separator: rgba(60, 60, 67, 0.12);
+      --ios-fill: rgba(118, 118, 128, 0.12);
+      --ios-fill-strong: rgba(118, 118, 128, 0.2);
+      --ios-radius: 14px;
+      --ios-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--ios-font);
+      background-color: #E5E5EA;
+      color: var(--ios-text);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Mobile-First iOS App Shell (Centered on desktop, full-width on mobile) */
+    .app-shell {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--ios-bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+    }
+
+    @media (max-width: 480px) {
+      html, body {
+        background-color: var(--ios-bg);
+      }
+      .app-shell {
+        box-shadow: none;
+      }
+    }
+
+    /* ==========================================================================
+       FROSTED GLASS TOP NAVIGATION BAR
+       ========================================================================== */
+    .ios-navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 54px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(242, 242, 247, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 0.5px solid var(--ios-separator);
+    }
+
+    .ios-navbar-title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+      color: var(--ios-text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ios-navbar-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--ios-blue);
+      padding: 2px 6px;
+      border-radius: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .ios-nav-btn {
+      background: none;
+      border: none;
+      color: var(--ios-blue);
+      font-family: var(--ios-font);
+      font-size: 16px;
+      font-weight: 400;
+      padding: 6px 4px;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .ios-nav-btn:active {
+      opacity: 0.45;
+    }
+
+    /* ==========================================================================
+       MAIN CONTENT AREA & TABS
+       ========================================================================== */
+    .app-content {
+      flex: 1;
+      padding: 14px 16px 96px 16px;
+    }
+
+    .tab-pane {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Header (iOS Grouped Table Style) */
+    .ios-section-header {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ios-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+      margin: 18px 0 7px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-right: 6px;
+    }
+
+    .ios-section-header:first-child {
+      margin-top: 4px;
+    }
+
+    /* Grouped Inset Card */
+    .ios-card {
+      background: var(--ios-card);
+      border-radius: var(--ios-radius);
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .ios-card-pad {
+      padding: 14px;
+    }
+
+    /* List Row inside Card */
+    .ios-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      min-height: 44px;
+      position: relative;
+    }
+
+    .ios-row + .ios-row::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 14px;
+      right: 0;
+      height: 0.5px;
+      background: var(--ios-separator);
+    }
+
+    .ios-row-label {
+      font-size: 15px;
+      color: var(--ios-text);
+      font-weight: 400;
+    }
+
+    .ios-row-sub {
+      font-size: 12px;
+      color: var(--ios-text-secondary);
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       HORIZONTAL TRUCK PRESET PILLS
+       ========================================================================== */
+    .preset-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 10px 2px;
+      margin-bottom: 4px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .preset-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .preset-pill {
+      flex: 0 0 auto;
+      background: var(--ios-card);
+      border: 1px solid var(--ios-separator);
+      border-radius: 20px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ios-text);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: var(--ios-font);
+      white-space: nowrap;
+    }
+
+    .preset-pill.active {
+      background: var(--ios-blue);
+      color: #FFFFFF;
+      border-color: var(--ios-blue);
+      box-shadow: 0 2px 8px rgba(0, 122, 255, 0.28);
+    }
+
+    .preset-pill:active {
+      transform: scale(0.96);
+    }
+
+    /* ==========================================================================
+       iOS SEGMENTED CONTROL
+       ========================================================================== */
+    .ios-segmented {
+      display: flex;
+      background: var(--ios-fill);
+      border-radius: 9px;
+      padding: 2px;
+      position: relative;
+    }
+
+    .ios-segmented button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 6px 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ios-text);
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: var(--ios-font);
+      transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .ios-segmented button.active {
+      background: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04);
+    }
+
+    .ios-segmented.small button {
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    /* ==========================================================================
+       INPUTS & GRID LAYOUTS
+       ========================================================================== */
+    .dim-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 12px 14px;
+    }
+
+    .dim-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0 14px 12px 14px;
+    }
+
+    .ios-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ios-field label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ios-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .ios-input {
+      width: 100%;
+      background: var(--ios-bg);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ios-text);
+      font-family: var(--ios-font);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .ios-input:focus {
+      background: #FFFFFF;
+      border-color: var(--ios-blue);
+    }
+
+    .ios-input.uppercase {
+      text-transform: uppercase;
+    }
+
+    .ios-inline-input {
+      border: none;
+      background: transparent;
+      text-align: right;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ios-blue);
+      font-family: var(--ios-font);
+      outline: none;
+      width: 140px;
+    }
+
+    /* ==========================================================================
+       iOS TOGGLE SWITCH
+       ========================================================================== */
+    .ios-switch {
+      position: relative;
+      display: inline-block;
+      width: 51px;
+      height: 31px;
+      flex-shrink: 0;
+    }
+
+    .ios-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .ios-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #E9E9EA;
+      transition: 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+      border-radius: 31px;
+    }
+
+    .ios-slider::before {
+      position: absolute;
+      content: "";
+      height: 27px;
+      width: 27px;
+      left: 2px;
+      bottom: 2px;
+      background-color: #FFFFFF;
+      transition: 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+    }
+
+    .ios-switch input:checked + .ios-slider {
+      background-color: var(--ios-green);
+    }
+
+    .ios-switch input:checked + .ios-slider::before {
+      transform: translateX(20px);
+    }
+
+    /* ==========================================================================
+       LIVE VOLUME BAR INSIDE TRUCK CARD
+       ========================================================================== */
+    .truck-vol-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 14px;
+      background: rgba(0, 122, 255, 0.06);
+      border-top: 0.5px solid var(--ios-separator);
+      font-size: 12px;
+      color: var(--ios-blue);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       MIXED BOXES (MULTI-SKU) ROWS
+       ========================================================================== */
+    .sku-card {
+      background: var(--ios-bg);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 0 14px 10px 14px;
+      position: relative;
+    }
+
+    .sku-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .sku-name-input {
+      flex: 1;
+      background: #FFFFFF;
+      border: 1px solid var(--ios-separator);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-family: var(--ios-font);
+      outline: none;
+    }
+
+    .sku-del-btn {
+      background: var(--ios-red-soft);
+      color: var(--ios-red);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sku-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .sku-grid .ios-field label {
+      font-size: 10px;
+    }
+
+    /* Amazon PO fetch */
+    .amz-refresh { flex: none; width: 42px; border: none; border-radius: 10px; background: var(--ios-blue-soft); color: var(--ios-blue); font-size: 18px; font-weight: 700; cursor: pointer; }
+    .sku-note { font-size: 11px; color: var(--ios-text-secondary); margin-top: 6px; word-break: break-word; }
+    #amzPoNote:empty { display: none; }
+
+    .sku-grid .ios-input {
+      background: #FFFFFF;
+      padding: 7px 6px;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .add-sku-btn {
+      width: calc(100% - 28px);
+      margin: 2px 14px 14px 14px;
+      padding: 10px;
+      background: var(--ios-blue-soft);
+      color: var(--ios-blue);
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--ios-font);
+    }
+
+    .add-sku-btn:active {
+      opacity: 0.7;
+    }
+
+    /* ==========================================================================
+       VERDICT BANNER & RESULTS
+       ========================================================================== */
+    .verdict-banner {
+      border-radius: var(--ios-radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.25s ease;
+    }
+
+    .verdict-banner.fit {
+      background: var(--ios-green-soft);
+      border: 1px solid rgba(52, 199, 89, 0.35);
+      color: #166534;
+    }
+
+    .verdict-banner.overload {
+      background: var(--ios-red-soft);
+      border: 1px solid rgba(255, 59, 48, 0.35);
+      color: #991B1B;
+    }
+
+    .verdict-banner.weight-warn {
+      background: var(--ios-orange-soft);
+      border: 1px solid rgba(255, 149, 0, 0.4);
+      color: #9A3412;
+    }
+
+    .verdict-icon {
+      font-size: 24px;
+      line-height: 1;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .verdict-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .verdict-sub {
+      font-size: 13px;
+      margin-top: 3px;
+      line-height: 1.35;
+      opacity: 0.92;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      padding: 12px 14px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 7px;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: var(--ios-fill);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.35s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.25s ease;
+    }
+
+    /* Key Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-box {
+      background: var(--ios-card);
+      border-radius: var(--ios-radius);
+      padding: 12px 14px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .metric-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ios-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ios-text);
+      margin-top: 4px;
+      letter-spacing: -0.4px;
+    }
+
+    .metric-sub {
+      font-size: 11px;
+      color: var(--ios-text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Stacking Guide Pill */
+    .stacking-guide {
+      background: var(--ios-blue-soft);
+      color: #0056B3;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       CANVAS 3D PREVIEW CARD
+       ========================================================================== */
+    .canvas-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px 8px 14px;
+    }
+
+    .canvas-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .canvas-container {
+      width: 100%;
+      height: 230px;
+      position: relative;
+      background: linear-gradient(180deg, #FAFAFC 0%, #F2F2F7 100%);
+      border-top: 0.5px solid var(--ios-separator);
+    }
+
+    #truckCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .canvas-legend {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      padding: 8px 14px 12px 14px;
+      font-size: 11px;
+      color: var(--ios-text-secondary);
+      background: #FFFFFF;
+      border-top: 0.5px solid var(--ios-separator);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* ==========================================================================
+       ACTION BUTTONS
+       ========================================================================== */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .ios-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: var(--ios-font);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .ios-btn:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+
+    .ios-btn-primary {
+      background: var(--ios-blue);
+      color: #FFFFFF;
+    }
+
+    .ios-btn-whatsapp {
+      background: var(--ios-green);
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       AUTO SUGGEST & HISTORY CARDS
+       ========================================================================== */
+    .suggest-card {
+      background: var(--ios-card);
+      border-radius: var(--ios-radius);
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .suggest-card:active {
+      transform: scale(0.98);
+    }
+
+    .suggest-card.best {
+      border-color: var(--ios-green);
+      background: linear-gradient(180deg, #FFFFFF 0%, rgba(52, 199, 89, 0.05) 100%);
+    }
+
+    .badge-best {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--ios-green);
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+
+    .badge-multi {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ios-orange);
+      background: var(--ios-orange-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+    }
+
+    .history-card {
+      background: var(--ios-card);
+      border-radius: var(--ios-radius);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 6px;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .history-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--ios-font);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--ios-text-secondary);
+    }
+
+    .empty-state-icon {
+      font-size: 42px;
+      margin-bottom: 10px;
+    }
+
+    /* ==========================================================================
+       BOTTOM iOS TAB BAR
+       ========================================================================== */
+    .ios-tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: 68px;
+      padding-bottom: env(safe-area-inset-bottom, 6px);
+      background: rgba(249, 249, 249, 0.9);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-top: 0.5px solid var(--ios-separator);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 60;
+    }
+
+    .tab-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      background: none;
+      border: none;
+      color: var(--ios-text-secondary);
+      font-family: var(--ios-font);
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 6px 0;
+    }
+
+    .tab-item.active {
+      color: var(--ios-blue);
+      font-weight: 600;
+    }
+
+    .tab-item svg {
+      width: 24px;
+      height: 24px;
+      stroke-width: 1.8;
+    }
+
+    /* ==========================================================================
+       iOS TOAST NOTIFICATION
+       ========================================================================== */
+    .ios-toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(28, 28, 30, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 22px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+      z-index: 100;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      white-space: nowrap;
+    }
+
+    .ios-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       SCREEN SIZES (2026-12-08): the page was one 480px phone column everywhere
+       ========================================================================== */
+    .history-top { gap: 8px; }
+    .history-top > div { min-width: 0; word-break: break-word; }
+    .history-top > span { flex-shrink: 0; }
+    .tl-out > .ios-section-header:first-child { margin-top: 18px; }
+
+    /* phone and small tablet: readable text, finger-sized controls, no zoom jump on a box */
+    @media (max-width: 899px) {
+      .ios-inline-input { font-size: 16px; min-height: 38px; }
+      .sku-name-input, .sku-grid .ios-input { font-size: 16px; min-height: 40px; min-width: 0; }
+      .ios-field label, .sku-grid .ios-field label, .metric-label, .metric-sub, .canvas-legend,
+      .tab-item, .badge-best, .badge-multi, .ios-navbar-badge { font-size: 12px; }
+      .ios-nav-btn { min-height: 40px; min-width: 44px; }
+      .ios-segmented.small button { min-height: 34px; } #boxModeSeg button { min-height: 38px; }
+      .preset-pill, .history-btn, .sku-del-btn { min-height: 40px; }
+    }
+    @media (max-width: 420px) {
+      .sku-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .canvas-header { flex-wrap: wrap; gap: 8px; }
+    }
+    /* the floating "Apps" pill sat on the History tab */
+    @media (max-width: 899px) {
+      body #sarvAppBack { bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; }
+      .app-content { padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); }
+    }
+
+    @media (min-width: 600px) {
+      .app-shell { max-width: 640px; }
+      #suggestList, #historyList { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; align-items: start; }
+      .suggest-card, .history-card { margin-bottom: 0; }
+      #historyList .empty-state { grid-column: 1 / -1; }
+      .preset-scroll { flex-wrap: wrap; overflow-x: visible; }
+    }
+
+    /* desktop: inputs on the left, the answer on the right */
+    @media (min-width: 900px) {
+      .app-shell { max-width: 1120px; }
+      #tab-calculator.active { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+      .tl-out > .ios-section-header:first-child { margin-top: 4px; }
+      .canvas-container { height: 300px; }
+      .ios-tabbar { bottom: 12px; max-width: 420px; border: 0.5px solid var(--ios-separator); border-radius: 22px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14); }
+      .app-content { padding-bottom: 104px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Frosted Glass Top Navigation Bar -->
+    <header class="ios-navbar">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <a href="barcode.html" class="ios-nav-btn" title="Back to Barcode App (Home)" aria-label="Home" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;font-weight:600;padding:6px 8px 6px 2px;">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-5.5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1V21H18a1 1 0 0 0 1-1V9.5" />
+          </svg>
+          <span>Home</span>
+        </a>
+        <div class="ios-navbar-title">
+          <span>Truck Load Pro</span>
+          <span class="ios-navbar-badge">PRO</span>
+        </div>
+      </div>
+      <button class="ios-nav-btn" id="btnReset" title="Reset all fields">Reset</button>
+    </header>
+
+    <!-- Toast Notification -->
+    <div class="ios-toast" id="iosToast">Copied to clipboard</div>
+
+    <!-- Main Scrollable Content -->
+    <main class="app-content">
+
+      <!-- ====================================================================
+           TAB 1: CALCULATOR
+           ==================================================================== -->
+      <section class="tab-pane active" id="tab-calculator">
+
+        <div class="tl-in">
+        <!-- 1. TRUCK CONFIGURATION -->
+        <div class="ios-section-header">
+          <span>1. Truck / Container Size</span>
+          <div class="ios-segmented small" id="truckUnitSeg" style="width: 126px;">
+            <button type="button" data-unit="FT" class="active">FT</button>
+            <button type="button" data-unit="CM">CM</button>
+            <button type="button" data-unit="IN">IN</button>
+          </div>
+        </div>
+
+        <!-- Horizontal Scrollable Indian Truck Presets -->
+        <div class="preset-scroll" id="presetPills"></div>
+
+        <div class="ios-card">
+          <div class="dim-grid">
+            <div class="ios-field">
+              <label>Length (<span class="t-unit-lbl">FT</span>)</label>
+              <input type="number" step="any" min="0" class="ios-input" id="truckL" value="14" />
+            </div>
+            <div class="ios-field">
+              <label>Width (<span class="t-unit-lbl">FT</span>)</label>
+              <input type="number" step="any" min="0" class="ios-input" id="truckW" value="6.5" />
+            </div>
+            <div class="ios-field">
+              <label>Height (<span class="t-unit-lbl">FT</span>)</label>
+              <input type="number" step="any" min="0" class="ios-input" id="truckH" value="6.5" />
+            </div>
+          </div>
+          <div class="ios-row" style="padding-top: 2px;">
+            <div>
+              <div class="ios-row-label">Max Payload (Optional)</div>
+              <div class="ios-row-sub">Weight limit in kg</div>
+            </div>
+            <input type="number" step="any" min="0" class="ios-inline-input" id="truckMaxWt" value="4000" placeholder="e.g. 4000" />
+          </div>
+          <div class="truck-vol-strip">
+            <span>Truck Volume:</span>
+            <span id="truckVolDisplay">591.50 CFT • 16.75 CBM</span>
+          </div>
+        </div>
+
+        <!-- 2. BOX / CARTON CONFIGURATION -->
+        <div class="ios-section-header">
+          <span>2. Amazon Box / Carton</span>
+          <div class="ios-segmented small" id="boxUnitSeg" style="width: 126px;">
+            <button type="button" data-unit="CM" class="active">CM</button>
+            <button type="button" data-unit="IN">IN</button>
+            <button type="button" data-unit="FT">FT</button>
+          </div>
+        </div>
+
+        <div class="ios-card">
+          <!-- A PO saved in the barcode app fills the Mixed Boxes rows -->
+          <div style="padding: 12px 14px 0 14px;">
+            <div class="ios-field">
+              <label for="amzPoSelect">Fetch from Amazon PO No.</label>
+              <div style="display: flex; gap: 8px;">
+                <select class="ios-input" id="amzPoSelect" style="flex: 1; min-width: 0;"><option value="">Loading POs...</option></select>
+                <button type="button" class="amz-refresh" id="amzPoRefresh" title="Read the POs again" aria-label="Read the POs again">↻</button>
+              </div>
+            </div>
+            <div class="ios-row-sub" id="amzPoNote" role="status"></div>
+          </div>
+          <div style="padding: 12px 14px 4px 14px;">
+            <div class="ios-segmented" id="boxModeSeg">
+              <button type="button" data-mode="single" class="active">Single Box Type</button>
+              <button type="button" data-mode="mixed">Mixed Boxes (Multi-SKU)</button>
+            </div>
+          </div>
+
+          <!-- Single Box Mode Inputs -->
+          <div id="singleBoxArea">
+            <div class="dim-grid">
+              <div class="ios-field">
+                <label>Box L (<span class="b-unit-lbl">CM</span>)</label>
+                <input type="number" step="any" min="0" class="ios-input" id="boxL" value="60" />
+              </div>
+              <div class="ios-field">
+                <label>Box W (<span class="b-unit-lbl">CM</span>)</label>
+                <input type="number" step="any" min="0" class="ios-input" id="boxW" value="40" />
+              </div>
+              <div class="ios-field">
+                <label>Box H (<span class="b-unit-lbl">CM</span>)</label>
+                <input type="number" step="any" min="0" class="ios-input" id="boxH" value="40" />
+              </div>
+            </div>
+            <div class="dim-grid-2">
+              <div class="ios-field">
+                <label>Total Boxes (Qty)</label>
+                <input type="number" step="1" min="1" class="ios-input" id="boxQty" value="140" />
+              </div>
+              <div class="ios-field">
+                <label>Weight / Box (kg)</label>
+                <input type="number" step="any" min="0" class="ios-input" id="boxWt" value="12" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Mixed Boxes Mode Inputs -->
+          <div id="mixedBoxArea" style="display: none; padding-top: 10px;">
+            <div id="skuListContainer"></div>
+            <button type="button" class="add-sku-btn" id="btnAddSku">+ Add Another Box / SKU</button>
+          </div>
+
+          <!-- Packing Options -->
+          <div class="ios-row">
+            <div>
+              <div class="ios-row-label">Keep Upright (This Side Up)</div>
+              <div class="ios-row-sub">Only rotate horizontally (L/W swap)</div>
+            </div>
+            <label class="ios-switch">
+              <input type="checkbox" id="toggleUpright" checked />
+              <span class="ios-slider"></span>
+            </label>
+          </div>
+          <div class="ios-row">
+            <div>
+              <div class="ios-row-label">Allow 5% Loading Buffer</div>
+              <div class="ios-row-sub">Real-world packing clearance</div>
+            </div>
+            <label class="ios-switch">
+              <input type="checkbox" id="toggleBuffer" checked />
+              <span class="ios-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        </div><!-- /tl-in -->
+
+        <div class="tl-out">
+        <!-- 3. LOAD RESULTS & VERDICT -->
+        <div class="ios-section-header">
+          <span>3. Load Result &amp; Verdict</span>
+        </div>
+
+        <!-- Verdict Banner -->
+        <div class="verdict-banner fit" id="verdictBanner">
+          <div class="verdict-icon" id="verdictIcon">✅</div>
+          <div>
+            <div class="verdict-title" id="verdictTitle">FIT HO JAYEGA • ALL BOXES FIT</div>
+            <div class="verdict-sub" id="verdictSub">All 140 boxes fit comfortably inside the truck.</div>
+          </div>
+        </div>
+
+        <!-- Stacking Guide (Single Box Mode) -->
+        <div class="stacking-guide" id="stackingGuide">
+          <span>📦 Stacking:</span>
+          <span id="stackingText">L: 7 • W: 4 • H: 4 layers</span>
+        </div>
+
+        <!-- Space Utilization Progress Card -->
+        <div class="ios-card">
+          <div class="progress-wrap">
+            <div class="progress-header">
+              <span>Space Used</span>
+              <span id="spaceUsedPct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="spaceProgressBar" style="width: 0%; background: var(--ios-green);"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Metrics Grid -->
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label" id="lblMaxFit">Max Boxes Fit</div>
+            <div class="metric-value" id="valMaxFit">0</div>
+            <div class="metric-sub" id="subMaxFit">Physical 3D grid</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Remaining Space</div>
+            <div class="metric-value" id="valFreeSpace">0 CFT</div>
+            <div class="metric-sub" id="subFreeSpace">0.00 CBM free</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Total Load Weight</div>
+            <div class="metric-value" id="valTotalWt">0 kg</div>
+            <div class="metric-sub" id="subTotalWt">Limit: 4000 kg</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label" id="lblBoxVol">Volume / Box</div>
+            <div class="metric-value" id="valBoxVol">0 CFT</div>
+            <div class="metric-sub" id="subBoxVol">0.000 CBM</div>
+          </div>
+        </div>
+
+        <!-- 4. INTERACTIVE 3D VISUAL PREVIEW -->
+        <div class="ios-card">
+          <div class="canvas-header">
+            <span class="canvas-title">Visual Truck Preview</span>
+            <div class="ios-segmented small" id="viewModeSeg" style="width: 190px;">
+              <button type="button" data-view="3d" class="active">3D View</button>
+              <button type="button" data-view="side">Side</button>
+              <button type="button" data-view="top">Top</button>
+            </div>
+          </div>
+          <div class="canvas-container">
+            <canvas id="truckCanvas"></canvas>
+          </div>
+          <div class="canvas-legend">
+            <span><i class="legend-dot" style="background: #007AFF;"></i>Loaded Boxes</span>
+            <span><i class="legend-dot" style="background: #FF3B30;"></i>Overflow</span>
+            <span><i class="legend-dot" style="background: #D1D1D6; border: 1px solid #8E8E93;"></i>Free Space</span>
+          </div>
+        </div>
+
+        <!-- 5. DISPATCH REFERENCE & ACTIONS -->
+        <div class="ios-card">
+          <div class="ios-row">
+            <span class="ios-row-label">Party / PO Ref</span>
+            <input type="text" class="ios-inline-input uppercase" id="poRefInput" placeholder="e.g. AMZ-DEL4-PO99" style="width: 180px; color: var(--ios-text);" />
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="ios-btn ios-btn-primary" id="btnSaveHistory">
+            <span>💾</span> Save History
+          </button>
+          <button type="button" class="ios-btn ios-btn-whatsapp" id="btnCopyWhatsApp">
+            <span>📋</span> Copy WhatsApp
+          </button>
+        </div>
+        </div><!-- /tl-out -->
+
+      </section>
+
+      <!-- ====================================================================
+           TAB 2: AUTO SUGGEST
+           ==================================================================== -->
+      <section class="tab-pane" id="tab-suggest">
+        <div class="ios-section-header">
+          <span>Best Indian Trucks For Your Load</span>
+        </div>
+        <div class="ios-card ios-card-pad" style="margin-bottom: 14px; font-size: 13px; color: var(--ios-text-secondary);">
+          Showing ranked truck recommendations based on your current boxes (<strong id="suggestSummary" style="color: var(--ios-text);"></strong>). Tap any truck to apply it to Calculator.
+        </div>
+        <div id="suggestList"></div>
+      </section>
+
+      <!-- ====================================================================
+           TAB 3: HISTORY
+           ==================================================================== -->
+      <section class="tab-pane" id="tab-history">
+        <div class="ios-section-header">
+          <span>Saved Dispatch Calculations</span>
+          <button type="button" class="ios-nav-btn" id="btnClearHistory" style="font-size: 13px; color: var(--ios-red);">Clear All</button>
+        </div>
+        <div id="historyList"></div>
+      </section>
+
+    </main>
+
+    <!-- Bottom iOS Tab Bar -->
+    <nav class="ios-tabbar">
+      <a href="barcode.html" class="tab-item" title="Back to Barcode App (Home)" style="text-decoration:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5 12 3l9 7.5" />
+          <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-5.5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1V21H18a1 1 0 0 0 1-1V9.5" />
+        </svg>
+        <span>Home</span>
+      </a>
+      <button type="button" class="tab-item active" data-tab="calculator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="2" width="16" height="20" rx="2" />
+          <line x1="8" y1="6" x2="16" y2="6" />
+          <line x1="8" y1="11" x2="10" y2="11" />
+          <line x1="14" y1="11" x2="16" y2="11" />
+          <line x1="8" y1="15" x2="10" y2="15" />
+          <line x1="14" y1="15" x2="16" y2="15" />
+          <line x1="8" y1="19" x2="16" y2="19" />
+        </svg>
+        <span>Calculator</span>
+      </button>
+      <button type="button" class="tab-item" data-tab="suggest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="1" y="3" width="15" height="13" rx="2" />
+          <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+          <circle cx="5.5" cy="18.5" r="2.5" />
+          <circle cx="18.5" cy="18.5" r="2.5" />
+        </svg>
+        <span>Auto Suggest</span>
+      </button>
+      <button type="button" class="tab-item" data-tab="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <polyline points="12 7 12 12 15 15" />
+        </svg>
+        <span>History</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       TRUCK LOAD PRO — CORE DATA, STATE & CALCULATION ENGINE
+       ========================================================================== */
+
+    // Indian Truck Presets (Dimensions in FT, Weight in KG)
+    const TRUCK_PRESETS = [
+      { id: 'tata-ace', name: 'Tata Ace', l: 7, w: 4.8, h: 5, wt: 750 },
+      { id: 'bolero', name: 'Bolero Pickup', l: 8, w: 5, h: 5, wt: 1500 },
+      { id: '14ft', name: '14 ft Eicher', l: 14, w: 6.5, h: 6.5, wt: 4000 },
+      { id: '17ft', name: '17 ft Truck', l: 17, w: 6.5, h: 6.5, wt: 5000 },
+      { id: '19ft', name: '19 ft Truck', l: 19, w: 7, h: 7, wt: 7000 },
+      { id: '20ft', name: '20 ft Container', l: 20, w: 7.5, h: 7.5, wt: 8000 },
+      { id: '22ft', name: '22 ft Container', l: 22, w: 7.5, h: 7.5, wt: 9000 },
+      { id: '32ft-sxl', name: '32 ft SXL', l: 32, w: 8, h: 8, wt: 9000 },
+      { id: '32ft-mxl', name: '32 ft MXL', l: 32, w: 8, h: 8, wt: 15000 },
+      { id: 'custom', name: 'Custom Size', l: null, w: null, h: null, wt: null }
+    ];
+
+    const CM_PER_FT = 30.48;
+    const CM_PER_IN = 2.54;
+    const CM3_PER_CFT = 28316.846592;
+    const CM3_PER_CBM = 1000000;
+    const HISTORY_KEY = 'truck_load_pro_history_v1';
+
+    /* ==========================================================================
+       CLOUD SYNC — saved plans go to the server (sql/TRUCK_LOAD_MIGRATION.sql).
+       localStorage stays the offline cache; the server is the source of truth when online.
+       ========================================================================== */
+    const SUPABASE_URL = window.APP_CONFIG.url;
+    const SUPABASE_ANON = window.APP_CONFIG.anonKey;
+    const CLOUD = { ready: false, noMig: false, syncing: false };
+    const SESSION_ERR = { NO_TOKEN: 1, NO_SESSION: 1, SESSION_REVOKED: 1, SESSION_EXPIRED: 1, USER_INACTIVE: 1 };
+
+    function uuid() {
+      if (window.crypto && crypto.randomUUID) { try { return crypto.randomUUID(); } catch (e) {} }
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+      });
+    }
+    const isUuid = v => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+
+    async function tlRpc(fn, args) {
+      let r;
+      try {
+        r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON, Authorization: 'Bearer ' + SUPABASE_ANON },
+          body: JSON.stringify(Object.assign({ p_token: (window.SARV_GATE && SARV_GATE.token) || '' }, args || {}))
+        });
+      } catch (e) { const er = new Error('offline'); er.net = true; throw er; }
+      const d = await r.json().catch(() => null);
+      if (!r.ok) { const e = new Error('HTTP ' + r.status); e.code = d && d.code; e.missing = e.code === 'PGRST202' || e.code === '42883' || e.code === '42P01'; throw e; }
+      if (d && d.success === false) {
+        const c = String(d.error || '');
+        if (SESSION_ERR[c]) { location.replace('launcher.html?why=' + c); return new Promise(() => {}); }
+        const e = new Error(c || 'error'); e.code = c; throw e;
+      }
+      return d;
+    }
+
+    // Push the plans not yet confirmed on the server, then pull the latest list and merge it into the cache.
+    async function cloudSync() {
+      if (!CLOUD.ready || CLOUD.noMig || CLOUD.syncing) return;
+      CLOUD.syncing = true;
+      try {
+        const local = getHistory();
+        // push dirty (uuid) entries
+        for (const e of local) {
+          if (!e._dirty || !isUuid(e.id)) continue;
+          try {
+            await tlRpc('tl_save', { p_row: cloudRowOf(e) });
+            delete e._dirty;
+          } catch (err) {
+            if (err.missing) { CLOUD.noMig = true; break; }
+            if (err.net) break;              // stay offline, try next time
+          }
+        }
+        if (CLOUD.noMig) { localStorage.setItem(HISTORY_KEY, JSON.stringify(local)); return; }
+        // pull the server list
+        let res;
+        try { res = await tlRpc('tl_list', {}); }
+        catch (err) { if (err.missing) CLOUD.noMig = true; localStorage.setItem(HISTORY_KEY, JSON.stringify(local)); return; }
+        const serverEntries = (res && res.rows || []).map(row => {
+          const e = Object.assign({}, row.data || {}, { id: row.id, poRef: row.poRef, truckName: row.truckName, verdict: row.verdict, spacePct: row.spacePct, qty: row.qty });
+          delete e._dirty; return e;
+        });
+        const legacy = local.filter(e => !isUuid(e.id));                 // old numeric-id plans stay on this device only
+        const dirty  = local.filter(e => e._dirty && isUuid(e.id));      // not yet confirmed: keep the local copy
+        const byId = {};
+        serverEntries.forEach(e => { byId[e.id] = e; });
+        dirty.forEach(e => { byId[e.id] = e; });
+        const merged = legacy.concat(Object.values(byId));
+        merged.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(merged.slice(0, 200)));
+      } finally {
+        CLOUD.syncing = false;
+      }
+    }
+
+    function cloudRowOf(e) {
+      const data = Object.assign({}, e); delete data._dirty;   // never persist the transient dirty flag
+      return { id: e.id, poRef: e.poRef || '', truckName: e.truckName || '', verdict: e.verdict || '',
+               spacePct: e.spacePct || 0, qty: e.qty || 0, totalWt: e.totalWt || 0, data };
+    }
+
+    function defaultMixedBoxes() {
+      return [
+        { id: 1, name: 'SKU-A', l: 60, w: 40, h: 40, qty: 80, wt: 10 },
+        { id: 2, name: 'SKU-B', l: 50, w: 35, h: 30, qty: 60, wt: 8 }
+      ];
+    }
+
+    // Application State
+    let state = {
+      activeTab: 'calculator',
+      presetId: '14ft',
+      truckUnit: 'FT',
+      boxUnit: 'CM',
+      boxMode: 'single', // 'single' | 'mixed'
+      viewMode: '3d',    // '3d' | 'side' | 'top'
+      mixedBoxes: defaultMixedBoxes(),
+      lastResult: null
+    };
+
+    // DOM References
+    const el = {
+      presetPills: document.getElementById('presetPills'),
+      truckUnitSeg: document.getElementById('truckUnitSeg'),
+      boxUnitSeg: document.getElementById('boxUnitSeg'),
+      boxModeSeg: document.getElementById('boxModeSeg'),
+      viewModeSeg: document.getElementById('viewModeSeg'),
+      truckL: document.getElementById('truckL'),
+      truckW: document.getElementById('truckW'),
+      truckH: document.getElementById('truckH'),
+      truckMaxWt: document.getElementById('truckMaxWt'),
+      truckVolDisplay: document.getElementById('truckVolDisplay'),
+      singleBoxArea: document.getElementById('singleBoxArea'),
+      mixedBoxArea: document.getElementById('mixedBoxArea'),
+      skuListContainer: document.getElementById('skuListContainer'),
+      boxL: document.getElementById('boxL'),
+      boxW: document.getElementById('boxW'),
+      boxH: document.getElementById('boxH'),
+      boxQty: document.getElementById('boxQty'),
+      boxWt: document.getElementById('boxWt'),
+      toggleUpright: document.getElementById('toggleUpright'),
+      toggleBuffer: document.getElementById('toggleBuffer'),
+      verdictBanner: document.getElementById('verdictBanner'),
+      verdictIcon: document.getElementById('verdictIcon'),
+      verdictTitle: document.getElementById('verdictTitle'),
+      verdictSub: document.getElementById('verdictSub'),
+      stackingGuide: document.getElementById('stackingGuide'),
+      stackingText: document.getElementById('stackingText'),
+      spaceUsedPct: document.getElementById('spaceUsedPct'),
+      spaceProgressBar: document.getElementById('spaceProgressBar'),
+      lblMaxFit: document.getElementById('lblMaxFit'),
+      valMaxFit: document.getElementById('valMaxFit'),
+      subMaxFit: document.getElementById('subMaxFit'),
+      valFreeSpace: document.getElementById('valFreeSpace'),
+      subFreeSpace: document.getElementById('subFreeSpace'),
+      valTotalWt: document.getElementById('valTotalWt'),
+      subTotalWt: document.getElementById('subTotalWt'),
+      lblBoxVol: document.getElementById('lblBoxVol'),
+      valBoxVol: document.getElementById('valBoxVol'),
+      subBoxVol: document.getElementById('subBoxVol'),
+      poRefInput: document.getElementById('poRefInput'),
+      canvas: document.getElementById('truckCanvas'),
+      suggestSummary: document.getElementById('suggestSummary'),
+      suggestList: document.getElementById('suggestList'),
+      historyList: document.getElementById('historyList'),
+      toast: document.getElementById('iosToast')
+    };
+
+    /* ==========================================================================
+       UTILITY FUNCTIONS
+       ========================================================================== */
+    function toCm(val, unit) {
+      const n = parseFloat(val) || 0;
+      if (unit === 'FT') return n * CM_PER_FT;
+      if (unit === 'IN') return n * CM_PER_IN;
+      return n;
+    }
+
+    function fromCm(cm, unit) {
+      if (unit === 'FT') return cm / CM_PER_FT;
+      if (unit === 'IN') return cm / CM_PER_IN;
+      return cm;
+    }
+
+    function round2(n) {
+      return Math.round((n + Number.EPSILON) * 100) / 100;
+    }
+
+    // Older iOS Safari (< 16) has no ctx.roundRect — the canvas visualiser would throw and break the
+    // whole calculator. Provide a minimal fallback so it draws everywhere.
+    if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+        if (typeof r === 'number') r = [r, r, r, r]; else if (!Array.isArray(r)) r = [0, 0, 0, 0];
+        const [tl, tr, br, bl] = [r[0] || 0, r[1] || r[0] || 0, r[2] || r[0] || 0, r[3] || r[0] || 0];
+        this.moveTo(x + tl, y);
+        this.lineTo(x + w - tr, y); this.arcTo(x + w, y, x + w, y + tr, tr);
+        this.lineTo(x + w, y + h - br); this.arcTo(x + w, y + h, x + w - br, y + h, br);
+        this.lineTo(x + bl, y + h); this.arcTo(x, y + h, x, y + h - bl, bl);
+        this.lineTo(x, y + tl); this.arcTo(x, y, x + tl, y, tl);
+        return this;
+      };
+    }
+
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.toast.classList.remove('show');
+      }, 2200);
+    }
+
+    /* ==========================================================================
+       CORE 3D LOAD CALCULATION ENGINE
+       ========================================================================== */
+    function calculateForTruck(tL_cm, tW_cm, tH_cm, maxWtKg) {
+      const useBuffer = el.toggleBuffer.checked;
+      const keepUpright = el.toggleUpright.checked;
+
+      // 5% volume buffer translates to ~1.7% linear clearance per axis
+      const axisFactor = useBuffer ? 0.983 : 1.0;
+      const usableL = tL_cm * axisFactor;
+      const usableW = tW_cm * axisFactor;
+      const usableH = tH_cm * axisFactor;
+
+      const truckVolCm3 = tL_cm * tW_cm * tH_cm;
+      const truckCft = truckVolCm3 / CM3_PER_CFT;
+      const truckCbm = truckVolCm3 / CM3_PER_CBM;
+
+      if (state.boxMode === 'single') {
+        const bL = toCm(el.boxL.value, state.boxUnit);
+        const bW = toCm(el.boxW.value, state.boxUnit);
+        const bH = toCm(el.boxH.value, state.boxUnit);
+        const qty = Math.max(0, parseInt(el.boxQty.value, 10) || 0);
+        const wtPerBox = Math.max(0, parseFloat(el.boxWt.value) || 0);
+
+        const boxVolCm3 = bL * bW * bH;
+        const totalBoxVolCm3 = boxVolCm3 * qty;
+        const totalWt = wtPerBox * qty;
+
+        // Allowed 3D orientations
+        const orientations = keepUpright
+          ? [
+              [bL, bW, bH],
+              [bW, bL, bH]
+            ]
+          : [
+              [bL, bW, bH],
+              [bW, bL, bH],
+              [bL, bH, bW],
+              [bH, bL, bW],
+              [bW, bH, bL],
+              [bH, bW, bL]
+            ];
+
+        let best = { fit: 0, nx: 0, ny: 0, nz: 0, dim: [bL, bW, bH] };
+        if (bL > 0 && bW > 0 && bH > 0 && usableL > 0 && usableW > 0 && usableH > 0) {
+          for (const [oL, oW, oH] of orientations) {
+            const nx = Math.floor(usableL / oL);
+            const ny = Math.floor(usableW / oW);
+            const nz = Math.floor(usableH / oH);
+            const fit = nx * ny * nz;
+            if (fit > best.fit) {
+              best = { fit, nx, ny, nz, dim: [oL, oW, oH] };
+            }
+          }
+        }
+
+        const maxFit = best.fit;
+        const boxesFit = Math.min(qty, maxFit);
+        const overflow = Math.max(0, qty - maxFit);
+        const trucksNeeded = maxFit > 0 ? Math.ceil(qty / maxFit) : (qty > 0 ? Infinity : 0);
+
+        // Space utilization based on loaded boxes vs truck volume
+        const loadedVolCm3 = boxesFit * boxVolCm3;
+        const spaceUsedPct = truckVolCm3 > 0 ? (loadedVolCm3 / truckVolCm3) * 100 : 0;
+        const freeVolCm3 = Math.max(0, truckVolCm3 - loadedVolCm3);
+        const weightOverload = maxWtKg > 0 && totalWt > maxWtKg;
+        const fitsVolume = qty <= maxFit && maxFit > 0;
+
+        return {
+          mode: 'single',
+          truckL: tL_cm, truckW: tW_cm, truckH: tH_cm,
+          truckCft, truckCbm, maxWtKg,
+          qty, totalWt,
+          boxVolCft: boxVolCm3 / CM3_PER_CFT,
+          boxVolCbm: boxVolCm3 / CM3_PER_CBM,
+          totalBoxVolCft: totalBoxVolCm3 / CM3_PER_CFT,
+          maxFit, boxesFit, overflow, trucksNeeded,
+          nx: best.nx, ny: best.ny, nz: best.nz,
+          spaceUsedPct,
+          freeCft: freeVolCm3 / CM3_PER_CFT,
+          freeCbm: freeVolCm3 / CM3_PER_CBM,
+          fitsVolume,
+          weightOverload
+        };
+      } else {
+        // Mixed Boxes (Multi-SKU) Mode
+        let totalQty = 0;
+        let totalBoxVolCm3 = 0;
+        let totalWt = 0;
+        let anyOversized = false;
+
+        for (const item of state.mixedBoxes) {
+          const iL = toCm(item.l, state.boxUnit);
+          const iW = toCm(item.w, state.boxUnit);
+          const iH = toCm(item.h, state.boxUnit);
+          const iQty = Math.max(0, parseInt(item.qty, 10) || 0);
+          const iWt = Math.max(0, parseFloat(item.wt) || 0);
+
+          totalQty += iQty;
+          totalBoxVolCm3 += (iL * iW * iH) * iQty;
+          totalWt += iWt * iQty;
+
+          // Check if single box even fits inside truck dimensions
+          if (iQty > 0 && (iL > usableL || iW > usableW || iH > usableH)) {
+            if (keepUpright) {
+              if (!((iW <= usableL && iL <= usableW && iH <= usableH))) anyOversized = true;
+            } else {
+              const sortedBox = [iL, iW, iH].sort((a, b) => a - b);
+              const sortedTruck = [usableL, usableW, usableH].sort((a, b) => a - b);
+              if (sortedBox[0] > sortedTruck[0] || sortedBox[1] > sortedTruck[1] || sortedBox[2] > sortedTruck[2]) {
+                anyOversized = true;
+              }
+            }
+          }
+        }
+
+        const missingDim = state.mixedBoxes.some(b => (parseInt(b.qty, 10) || 0) > 0 && !(parseFloat(b.l) > 0 && parseFloat(b.w) > 0 && parseFloat(b.h) > 0));
+
+        // Practical 88% mixed-carton packing efficiency + optional 5% buffer
+        const efficiency = useBuffer ? 0.83 : 0.88;
+        const effectiveTruckVolCm3 = truckVolCm3 * efficiency;
+        const fitsVolume = !missingDim && !anyOversized && effectiveTruckVolCm3 > 0 && totalBoxVolCm3 <= effectiveTruckVolCm3;
+        const trucksNeeded = effectiveTruckVolCm3 > 0 ? Math.ceil(totalBoxVolCm3 / effectiveTruckVolCm3) : (totalQty > 0 ? Infinity : 0);
+
+        const rawPct = truckVolCm3 > 0 ? (totalBoxVolCm3 / truckVolCm3) * 100 : 0;
+        const freeVolCm3 = Math.max(0, truckVolCm3 - totalBoxVolCm3);
+        const weightOverload = maxWtKg > 0 && totalWt > maxWtKg;
+
+        const estBoxesFit = totalBoxVolCm3 > 0
+          ? Math.min(totalQty, Math.floor((effectiveTruckVolCm3 / totalBoxVolCm3) * totalQty))
+          : 0;
+
+        return {
+          mode: 'mixed',
+          truckL: tL_cm, truckW: tW_cm, truckH: tH_cm,
+          truckCft, truckCbm, maxWtKg,
+          qty: totalQty, totalWt,
+          boxVolCft: totalBoxVolCm3 / CM3_PER_CFT,
+          boxVolCbm: totalBoxVolCm3 / CM3_PER_CBM,
+          totalBoxVolCft: totalBoxVolCm3 / CM3_PER_CFT,
+          maxFit: estBoxesFit,
+          boxesFit: fitsVolume ? totalQty : estBoxesFit,
+          overflow: fitsVolume ? 0 : Math.max(0, totalQty - estBoxesFit),
+          trucksNeeded,
+          nx: 6, ny: 4, nz: 3, // Visual approximation for mixed mode
+          spaceUsedPct: Math.min(100, rawPct),
+          rawSpacePct: rawPct,
+          freeCft: freeVolCm3 / CM3_PER_CFT,
+          freeCbm: freeVolCm3 / CM3_PER_CBM,
+          fitsVolume,
+          weightOverload,
+          anyOversized,
+          missingDim
+        };
+      }
+    }
+
+    /* ==========================================================================
+       UPDATE UI WITH CALCULATION RESULTS
+       ========================================================================== */
+    function updateAll() {
+      const tL_cm = toCm(el.truckL.value, state.truckUnit);
+      const tW_cm = toCm(el.truckW.value, state.truckUnit);
+      const tH_cm = toCm(el.truckH.value, state.truckUnit);
+      const maxWt = parseFloat(el.truckMaxWt.value) || 0;
+
+      const res = calculateForTruck(tL_cm, tW_cm, tH_cm, maxWt);
+      state.lastResult = res;
+
+      // Truck Volume Strip
+      el.truckVolDisplay.textContent = `${round2(res.truckCft)} CFT • ${round2(res.truckCbm)} CBM`;
+
+      // Verdict Banner
+      el.verdictBanner.className = 'verdict-banner';
+      if (res.qty === 0) {
+        el.verdictBanner.classList.add('fit');
+        el.verdictIcon.textContent = '📦';
+        el.verdictTitle.textContent = 'ENTER BOX QUANTITY';
+        el.verdictSub.textContent = 'Add box dimensions and quantity to calculate load.';
+      } else if (res.missingDim) {
+        el.verdictBanner.classList.add('weight-warn');
+        el.verdictIcon.textContent = '⚠️';
+        el.verdictTitle.textContent = 'BOX SIZE MISSING';
+        el.verdictSub.textContent = 'Type L, W and H for every row that has a quantity.';
+      } else if (res.fitsVolume && !res.weightOverload) {
+        el.verdictBanner.classList.add('fit');
+        el.verdictIcon.textContent = '✅';
+        el.verdictTitle.textContent = 'FIT HO JAYEGA • ALL BOXES FIT';
+        el.verdictSub.textContent = res.mode === 'single'
+          ? `All ${res.qty} boxes fit easily. ${res.maxFit - res.qty} more boxes can still fit.`
+          : `All ${res.qty} mixed boxes fit within practical packing capacity.`;
+      } else if (res.fitsVolume && res.weightOverload) {
+        el.verdictBanner.classList.add('weight-warn');
+        el.verdictIcon.textContent = '⚠️';
+        el.verdictTitle.textContent = 'VOLUME FITS • WEIGHT OVERLOAD';
+        el.verdictSub.textContent = `Total weight (${round2(res.totalWt)} kg) exceeds truck limit (${res.maxWtKg} kg) by ${round2(res.totalWt - res.maxWtKg)} kg.`;
+      } else {
+        el.verdictBanner.classList.add('overload');
+        el.verdictIcon.textContent = '🚫';
+        el.verdictTitle.textContent = 'OVERLOAD • FIT NAHI HOGA';
+        if (res.maxFit === 0 || res.anyOversized) {
+          el.verdictSub.textContent = 'Box size is larger than the truck container dimensions.';
+        } else {
+          el.verdictSub.textContent = `Boxes Fit: ${res.boxesFit} • Extra/Overflow: ${res.overflow} • Trucks Needed: ${res.trucksNeeded}`;
+        }
+      }
+
+      // Stacking Guide
+      if (res.mode === 'single' && res.maxFit > 0) {
+        el.stackingGuide.style.display = 'flex';
+        el.stackingText.textContent = `Length: ${res.nx} • Width: ${res.ny} • Height: ${res.nz} layers`;
+      } else {
+        el.stackingGuide.style.display = 'none';
+      }
+
+      // Progress Bar
+      const pctDisplay = res.mode === 'mixed' ? round2(res.rawSpacePct || 0) : round2(res.spaceUsedPct);
+      el.spaceUsedPct.textContent = `${pctDisplay}%`;
+      el.spaceProgressBar.style.width = `${Math.min(100, pctDisplay)}%`;
+      if (!res.fitsVolume) {
+        el.spaceProgressBar.style.background = 'var(--ios-red)';
+      } else if (res.weightOverload || pctDisplay > 90) {
+        el.spaceProgressBar.style.background = 'var(--ios-orange)';
+      } else {
+        el.spaceProgressBar.style.background = 'var(--ios-green)';
+      }
+
+      // Metrics Grid
+      if (res.mode === 'single') {
+        el.lblMaxFit.textContent = 'Max Boxes Fit';
+        el.valMaxFit.textContent = `${res.maxFit}`;
+        el.subMaxFit.textContent = `Requested: ${res.qty} boxes`;
+        el.lblBoxVol.textContent = 'Volume / Box';
+        el.valBoxVol.textContent = `${round2(res.boxVolCft)} CFT`;
+        el.subBoxVol.textContent = `${res.boxVolCbm.toFixed(3)} CBM`;
+      } else {
+        el.lblMaxFit.textContent = 'Est. Boxes Fit';
+        el.valMaxFit.textContent = `${res.boxesFit} / ${res.qty}`;
+        el.subMaxFit.textContent = `Mixed-SKU 88% packing`;
+        el.lblBoxVol.textContent = 'Total Box Vol';
+        el.valBoxVol.textContent = `${round2(res.boxVolCft)} CFT`;
+        el.subBoxVol.textContent = `${res.boxVolCbm.toFixed(2)} CBM`;
+      }
+
+      el.valFreeSpace.textContent = `${round2(res.freeCft)} CFT`;
+      el.subFreeSpace.textContent = `${round2(res.freeCbm)} CBM free`;
+      el.valTotalWt.textContent = `${round2(res.totalWt)} kg`;
+      el.subTotalWt.textContent = res.maxWtKg > 0 ? `Limit: ${res.maxWtKg} kg` : 'No weight limit set';
+
+      // Draw Canvas Preview
+      drawCanvas(res);
+
+      // If Auto Suggest tab is open, refresh it
+      if (state.activeTab === 'suggest') {
+        renderAutoSuggest();
+      }
+    }
+
+    /* ==========================================================================
+       HTML5 CANVAS 3D / SIDE / TOP TRUCK VISUALIZER
+       ========================================================================== */
+    function drawCanvas(res) {
+      const canvas = el.canvas;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      if (!res || res.truckL <= 0 || res.truckW <= 0 || res.truckH <= 0) return;
+
+      const fillRatio = res.maxFit > 0
+        ? Math.min(1, res.boxesFit / res.maxFit)
+        : Math.min(1, res.spaceUsedPct / 100);
+
+      if (state.viewMode === '3d') {
+        drawIsometricView(ctx, W, H, res, fillRatio);
+      } else if (state.viewMode === 'side') {
+        draw2DView(ctx, W, H, res, fillRatio, 'side');
+      } else {
+        draw2DView(ctx, W, H, res, fillRatio, 'top');
+      }
+    }
+
+    function drawIsometricView(ctx, W, H, res, fillRatio) {
+      // Normalize truck proportions for clean isometric fit
+      const maxDim = Math.max(res.truckL, res.truckW, res.truckH);
+      const scale = Math.min(W * 0.42, H * 0.56) / maxDim;
+      const L = res.truckL * scale * 1.15;
+      const B = res.truckW * scale * 0.95;
+      const Ht = res.truckH * scale * 0.95;
+
+      const cos30 = 0.866;
+      const sin30 = 0.45;
+
+      const iso = (x, y, z) => ({
+        x: W * 0.52 + (x - y) * cos30 - (L - B) * 0.25,
+        y: H * 0.72 + (x + y) * sin30 - z - (L + B) * 0.14
+      });
+
+      // Draw Container Floor
+      const p000 = iso(0, 0, 0);
+      const p100 = iso(L, 0, 0);
+      const p110 = iso(L, B, 0);
+      const p010 = iso(0, B, 0);
+
+      const p001 = iso(0, 0, Ht);
+      const p101 = iso(L, 0, Ht);
+      const p111 = iso(L, B, Ht);
+      const p011 = iso(0, B, Ht);
+
+      // Floor fill
+      ctx.beginPath();
+      ctx.moveTo(p000.x, p000.y);
+      ctx.lineTo(p100.x, p100.y);
+      ctx.lineTo(p110.x, p110.y);
+      ctx.lineTo(p010.x, p010.y);
+      ctx.closePath();
+      ctx.fillStyle = '#E5E5EA';
+      ctx.fill();
+
+      // Back walls
+      ctx.strokeStyle = '#AEAEB2';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(p000.x, p000.y); ctx.lineTo(p001.x, p001.y);
+      ctx.moveTo(p000.x, p000.y); ctx.lineTo(p100.x, p100.y);
+      ctx.moveTo(p000.x, p000.y); ctx.lineTo(p010.x, p010.y);
+      ctx.stroke();
+
+      // Draw Stacked Boxes (capped grid for crisp performance)
+      const nx = Math.min(res.nx || 1, 10);
+      const ny = Math.min(res.ny || 1, 6);
+      const nz = Math.min(res.nz || 1, 6);
+      const totalSlots = nx * ny * nz;
+      const filledSlots = Math.round(totalSlots * fillRatio);
+
+      const dx = L / nx;
+      const dy = B / ny;
+      const dz = Ht / nz;
+
+      let count = 0;
+      const boxColorTop = !res.fitsVolume ? '#FF6961' : '#4DA3FF';
+      const boxColorLeft = !res.fitsVolume ? '#E03126' : '#007AFF';
+      const boxColorRight = !res.fitsVolume ? '#C4231A' : '#0056B3';
+
+      // Painter's algorithm: back-to-front, bottom-to-top
+      for (let ix = 0; ix < nx; ix++) {
+        for (let iy = 0; iy < ny; iy++) {
+          for (let iz = 0; iz < nz; iz++) {
+            if (count >= filledSlots) break;
+            count++;
+
+            const x0 = ix * dx + 0.8;
+            const y0 = iy * dy + 0.8;
+            const z0 = iz * dz + 0.6;
+            const x1 = (ix + 1) * dx - 0.8;
+            const y1 = (iy + 1) * dy - 0.8;
+            const z1 = (iz + 1) * dz - 0.6;
+
+            const a = iso(x0, y0, z1);
+            const b = iso(x1, y0, z1);
+            const c = iso(x1, y1, z1);
+            const d = iso(x0, y1, z1);
+            const e = iso(x1, y0, z0);
+            const f = iso(x1, y1, z0);
+            const g = iso(x0, y1, z0);
+
+            // Top face
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+            ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y);
+            ctx.closePath();
+            ctx.fillStyle = boxColorTop;
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+            ctx.lineWidth = 0.6;
+            ctx.stroke();
+
+            // Right face
+            ctx.beginPath();
+            ctx.moveTo(b.x, b.y); ctx.lineTo(c.x, c.y);
+            ctx.lineTo(f.x, f.y); ctx.lineTo(e.x, e.y);
+            ctx.closePath();
+            ctx.fillStyle = boxColorRight;
+            ctx.fill();
+
+            // Left face
+            ctx.beginPath();
+            ctx.moveTo(d.x, d.y); ctx.lineTo(c.x, c.y);
+            ctx.lineTo(f.x, f.y); ctx.lineTo(g.x, g.y);
+            ctx.closePath();
+            ctx.fillStyle = boxColorLeft;
+            ctx.fill();
+          }
+        }
+      }
+
+      // Container Front Wireframe Outline
+      ctx.strokeStyle = '#3A3A3C';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(p001.x, p001.y); ctx.lineTo(p101.x, p101.y);
+      ctx.lineTo(p111.x, p111.y); ctx.lineTo(p011.x, p011.y);
+      ctx.closePath();
+      ctx.moveTo(p100.x, p100.y); ctx.lineTo(p101.x, p101.y);
+      ctx.moveTo(p110.x, p110.y); ctx.lineTo(p111.x, p111.y);
+      ctx.moveTo(p010.x, p010.y); ctx.lineTo(p011.x, p011.y);
+      ctx.moveTo(p100.x, p100.y); ctx.lineTo(p110.x, p110.y);
+      ctx.lineTo(p010.x, p010.y);
+      ctx.stroke();
+
+      // Overflow indicator badge on canvas
+      if (res.overflow > 0) {
+        ctx.fillStyle = 'rgba(255, 59, 48, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(12, 12, 138, 26, 8);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '600 11px -apple-system, sans-serif';
+        ctx.fillText(`+${res.overflow} Overflow Boxes`, 22, 29);
+      }
+    }
+
+    function draw2DView(ctx, W, H, res, fillRatio, type) {
+      const pad = 28;
+      const dimX = res.truckL;
+      const dimY = type === 'side' ? res.truckH : res.truckW;
+
+      const scale = Math.min((W - pad * 2) / dimX, (H - pad * 2) / dimY);
+      const rw = dimX * scale;
+      const rh = dimY * scale;
+      const ox = (W - rw) / 2;
+      const oy = (H - rh) / 2;
+
+      // Truck outline
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#3A3A3C';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(ox, oy, rw, rh, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Grid of boxes
+      const cols = Math.min(res.nx || 1, 14);
+      const rows = Math.min(type === 'side' ? (res.nz || 1) : (res.ny || 1), 8);
+      const cw = rw / cols;
+      const ch = rh / rows;
+      const total = cols * rows;
+      const filled = Math.round(total * fillRatio);
+
+      let count = 0;
+      for (let c = 0; c < cols; c++) {
+        for (let r = 0; r < rows; r++) {
+          if (count >= filled) break;
+          count++;
+          const x = ox + c * cw + 1.5;
+          const y = type === 'side'
+            ? oy + rh - (r + 1) * ch + 1.5
+            : oy + r * ch + 1.5;
+          ctx.fillStyle = !res.fitsVolume ? '#FF3B30' : '#007AFF';
+          ctx.beginPath();
+          ctx.roundRect(x, y, cw - 3, ch - 3, 3);
+          ctx.fill();
+        }
+      }
+
+      // Dimension Labels
+      ctx.fillStyle = '#8E8E93';
+      ctx.font = '600 11px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Length: ${el.truckL.value} ${state.truckUnit}`, W / 2, oy + rh + 17);
+      ctx.fillText(
+        type === 'side' ? `Height: ${el.truckH.value} ${state.truckUnit}` : `Width: ${el.truckW.value} ${state.truckUnit}`,
+        W / 2,
+        oy - 9
+      );
+    }
+
+    /* ==========================================================================
+       RENDER PRESETS, MIXED SKUS, AUTO SUGGEST & HISTORY
+       ========================================================================== */
+    function renderPresets() {
+      el.presetPills.innerHTML = '';
+      TRUCK_PRESETS.forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `preset-pill ${state.presetId === p.id ? 'active' : ''}`;
+        btn.textContent = p.name;
+        btn.onclick = () => selectPreset(p.id);
+        el.presetPills.appendChild(btn);
+      });
+    }
+
+    function selectPreset(id) {
+      state.presetId = id;
+      const preset = TRUCK_PRESETS.find(p => p.id === id);
+      if (preset && preset.l !== null) {
+        // Convert preset FT to current truckUnit
+        el.truckL.value = round2(fromCm(preset.l * CM_PER_FT, state.truckUnit));
+        el.truckW.value = round2(fromCm(preset.w * CM_PER_FT, state.truckUnit));
+        el.truckH.value = round2(fromCm(preset.h * CM_PER_FT, state.truckUnit));
+        el.truckMaxWt.value = preset.wt;
+      }
+      renderPresets();
+      updateAll();
+    }
+
+    function renderMixedSkus() {
+      el.skuListContainer.innerHTML = '';
+      state.mixedBoxes.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'sku-card';
+        div.innerHTML = `
+          <div class="sku-header">
+            <input type="text" class="sku-name-input" value="${esc(item.name)}" data-idx="${idx}" data-field="name" placeholder="SKU NAME" />
+            ${state.mixedBoxes.length > 1 ? `<button type="button" class="sku-del-btn" data-del="${idx}">Remove</button>` : ''}
+          </div>
+          <div class="sku-grid">
+            <div class="ios-field"><label>L</label><input type="number" step="any" class="ios-input" value="${esc(item.l)}" data-idx="${idx}" data-field="l" /></div>
+            <div class="ios-field"><label>W</label><input type="number" step="any" class="ios-input" value="${esc(item.w)}" data-idx="${idx}" data-field="w" /></div>
+            <div class="ios-field"><label>H</label><input type="number" step="any" class="ios-input" value="${esc(item.h)}" data-idx="${idx}" data-field="h" /></div>
+            <div class="ios-field"><label>Qty</label><input type="number" step="1" class="ios-input" value="${esc(item.qty)}" data-idx="${idx}" data-field="qty" /></div>
+            <div class="ios-field"><label>Kg</label><input type="number" step="any" class="ios-input" value="${esc(item.wt)}" data-idx="${idx}" data-field="wt" /></div>
+          </div>
+          ${item.note ? `<div class="sku-note">${esc(item.note)}</div>` : ''}
+        `;
+        el.skuListContainer.appendChild(div);
+      });
+
+      el.skuListContainer.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('input', e => {
+          const i = parseInt(e.target.dataset.idx, 10);
+          const f = e.target.dataset.field;
+          state.mixedBoxes[i][f] = f === 'name' ? e.target.value.toUpperCase() : e.target.value;
+          updateAll();
+        });
+      });
+
+      el.skuListContainer.querySelectorAll('[data-del]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const i = parseInt(e.target.dataset.del, 10);
+          state.mixedBoxes.splice(i, 1);
+          renderMixedSkus();
+          updateAll();
+        });
+      });
+    }
+
+    function renderAutoSuggest() {
+      const candidates = TRUCK_PRESETS.filter(p => p.l !== null).map(p => {
+        const res = calculateForTruck(p.l * CM_PER_FT, p.w * CM_PER_FT, p.h * CM_PER_FT, p.wt);
+        return { preset: p, res };
+      });
+
+      // Rank: 1-truck fits without weight overload first (highest spaceUsedPct first), then multi-truck
+      candidates.sort((a, b) => {
+        const aOk = a.res.fitsVolume && !a.res.weightOverload ? 1 : 0;
+        const bOk = b.res.fitsVolume && !b.res.weightOverload ? 1 : 0;
+        if (aOk !== bOk) return bOk - aOk;
+        if (aOk === 1) return b.res.spaceUsedPct - a.res.spaceUsedPct;
+        return (a.res.trucksNeeded || 999) - (b.res.trucksNeeded || 999);
+      });
+
+      const cur = state.lastResult;
+      el.suggestSummary.textContent = cur ? `${cur.qty} boxes • ${round2(cur.totalWt)} kg` : '';
+
+      el.suggestList.innerHTML = '';
+      candidates.forEach((c, idx) => {
+        const ok = c.res.fitsVolume && !c.res.weightOverload;
+        const card = document.createElement('div');
+        card.className = `suggest-card ${idx === 0 && ok ? 'best' : ''}`;
+        const pct = round2(c.res.mode === 'mixed' ? (c.res.rawSpacePct || 0) : c.res.spaceUsedPct);
+
+        card.innerHTML = `
+          <div>
+            ${idx === 0 && ok ? '<div class="badge-best">BEST FIT</div>' : ''}
+            ${!ok ? `<div class="badge-multi">${c.res.missingDim ? 'BOX SIZE MISSING' : c.res.weightOverload ? 'WEIGHT OVER' : `${c.res.trucksNeeded} TRUCKS NEEDED`}</div>` : ''}
+            <div style="font-size: 16px; font-weight: 700;">${c.preset.name}</div>
+            <div style="font-size: 12px; color: var(--ios-text-secondary); margin-top: 2px;">
+              ${c.preset.l} × ${c.preset.w} × ${c.preset.h} ft • Max ${c.preset.wt} kg
+            </div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 18px; font-weight: 700; color: ${ok ? 'var(--ios-green)' : 'var(--ios-red)'};">
+              ${Math.min(100, pct)}%
+            </div>
+            <div style="font-size: 12px; color: var(--ios-text-secondary);">
+              ${ok ? '1 Truck' : `${c.res.boxesFit}/${c.res.qty} fit`}
+            </div>
+          </div>
+        `;
+        card.onclick = () => {
+          selectPreset(c.preset.id);
+          switchTab('calculator');
+          showToast(`Applied ${c.preset.name}`);
+        };
+        el.suggestList.appendChild(card);
+      });
+    }
+
+    /* ==========================================================================
+       HISTORY (LOCALSTORAGE) & WHATSAPP EXPORT
+       ========================================================================== */
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistoryItem() {
+      const res = state.lastResult;
+      if (!res) return;
+      const preset = TRUCK_PRESETS.find(p => p.id === state.presetId);
+      const entry = {
+        id: uuid(),
+        ts: Date.now(),
+        date: new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+        poRef: (el.poRefInput.value || 'DISPATCH LOAD').toUpperCase(),
+        truckName: preset ? preset.name : 'Custom',
+        presetId: state.presetId,
+        truckUnit: state.truckUnit,
+        boxUnit: state.boxUnit,
+        boxMode: state.boxMode,
+        truckL: el.truckL.value,
+        truckW: el.truckW.value,
+        truckH: el.truckH.value,
+        truckMaxWt: el.truckMaxWt.value,
+        boxL: el.boxL.value,
+        boxW: el.boxW.value,
+        boxH: el.boxH.value,
+        boxQty: el.boxQty.value,
+        boxWt: el.boxWt.value,
+        mixedBoxes: JSON.parse(JSON.stringify(state.mixedBoxes)),
+        verdict: res.missingDim ? 'SIZE MISSING' : res.fitsVolume && !res.weightOverload ? 'FIT' : 'OVERLOAD',
+        spacePct: round2(res.spaceUsedPct),
+        totalWt: round2(res.totalWt),
+        qty: res.qty,
+        _dirty: true
+      };
+
+      const list = getHistory();
+      list.unshift(entry);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 200)));
+      showToast(CLOUD.ready && !CLOUD.noMig ? 'Saved' : 'Saved on this device');
+      renderHistory();
+      // push to the server (best effort); stays _dirty and retries on the next sync if offline
+      if (CLOUD.ready && !CLOUD.noMig) {
+        tlRpc('tl_save', { p_row: cloudRowOf(entry) }).then(() => {
+          const l = getHistory(); const it = l.find(x => x.id === entry.id); if (it) { delete it._dirty; localStorage.setItem(HISTORY_KEY, JSON.stringify(l)); }
+        }).catch(err => { if (err.missing) CLOUD.noMig = true; });
+      }
+    }
+
+    function renderHistory() {
+      const list = getHistory();
+      if (!list.length) {
+        el.historyList.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">🗂️</div>
+            <div style="font-weight: 600; color: var(--ios-text);">No Saved Loads Yet</div>
+            <div style="font-size: 13px; margin-top: 4px;">Tap "Save History" in the Calculator tab to store dispatch plans offline.</div>
+          </div>
+        `;
+        return;
+      }
+
+      el.historyList.innerHTML = '';
+      list.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'history-card';
+        card.innerHTML = `
+          <div class="history-top">
+            <div>
+              <div style="font-size: 15px; font-weight: 700;">${esc(item.poRef)}</div>
+              <div style="font-size: 12px; color: var(--ios-text-secondary); margin-top: 2px;">${esc(item.date)} • ${esc(item.truckName)}</div>
+            </div>
+            <span style="font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: ${item.verdict === 'FIT' ? 'var(--ios-green-soft)' : 'var(--ios-red-soft)'}; color: ${item.verdict === 'FIT' ? 'var(--ios-green)' : 'var(--ios-red)'};">
+              ${esc(item.verdict)} (${esc(item.spacePct)}%)
+            </span>
+          </div>
+          <div style="font-size: 13px; color: var(--ios-text-secondary);">
+            Truck: ${esc(item.truckL)}×${esc(item.truckW)}×${esc(item.truckH)} ${esc(item.truckUnit)} • Boxes: ${esc(item.qty)} (${esc(String(item.boxMode || '').toUpperCase())})
+          </div>
+          <div class="history-actions">
+            <button type="button" class="history-btn" style="background: var(--ios-blue-soft); color: var(--ios-blue);" data-load="${esc(item.id)}">Load Plan</button>
+            <button type="button" class="history-btn" style="background: var(--ios-red-soft); color: var(--ios-red);" data-del="${esc(item.id)}">Delete</button>
+          </div>
+        `;
+        el.historyList.appendChild(card);
+      });
+
+      el.historyList.querySelectorAll('[data-load]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.load;
+          const item = getHistory().find(x => String(x.id) === String(id));
+          if (!item) return;
+          state.presetId = item.presetId;
+          state.truckUnit = item.truckUnit;
+          state.boxUnit = item.boxUnit;
+          state.boxMode = item.boxMode;
+          el.truckL.value = item.truckL;
+          el.truckW.value = item.truckW;
+          el.truckH.value = item.truckH;
+          el.truckMaxWt.value = item.truckMaxWt;
+          el.boxL.value = item.boxL;
+          el.boxW.value = item.boxW;
+          el.boxH.value = item.boxH;
+          el.boxQty.value = item.boxQty;
+          el.boxWt.value = item.boxWt;
+          el.poRefInput.value = item.poRef;
+          if (item.mixedBoxes) state.mixedBoxes = item.mixedBoxes;
+
+          syncUnitUI();
+          syncModeUI();
+          renderPresets();
+          renderMixedSkus();
+          updateAll();
+          switchTab('calculator');
+          showToast('Loaded from History');
+        };
+      });
+
+      el.historyList.querySelectorAll('[data-del]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.del;
+          const filtered = getHistory().filter(x => String(x.id) !== String(id));
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(filtered));
+          renderHistory();
+          showToast('Deleted');
+          if (CLOUD.ready && !CLOUD.noMig && isUuid(id)) tlRpc('tl_delete', { p_id: id }).catch(() => {});
+        };
+      });
+    }
+
+    function copyWhatsAppSummary() {
+      const res = state.lastResult;
+      if (!res) return;
+      const preset = TRUCK_PRESETS.find(p => p.id === state.presetId);
+      const po = (el.poRefInput.value || 'N/A').toUpperCase();
+      const status = res.missingDim ? '⚠️ BOX SIZE MISSING' : res.fitsVolume && !res.weightOverload
+        ? '✅ FIT HO JAYEGA (ALL BOXES FIT)'
+        : (res.weightOverload ? '⚠️ WEIGHT OVERLOAD' : `🚫 OVERLOAD (${res.overflow} Extra Boxes, ${res.trucksNeeded} Trucks Needed)`);
+
+      const lines = [
+        `*🚚 TRUCK LOAD PRO — DISPATCH SUMMARY*`,
+        `PO / Ref: ${po}`,
+        `Truck: ${preset ? preset.name : 'Custom'} (${el.truckL.value}×${el.truckW.value}×${el.truckH.value} ${state.truckUnit})`,
+        res.mode === 'single'
+          ? `Box Size: ${el.boxL.value}×${el.boxW.value}×${el.boxH.value} ${state.boxUnit} | Qty: ${res.qty}`
+          : `Mixed SKUs: ${state.mixedBoxes.length} types | Total Qty: ${res.qty}`,
+        `Status: ${status}`,
+        res.mode === 'single' ? `Stacking: L:${res.nx} × W:${res.ny} × H:${res.nz} (Max ${res.maxFit} boxes)` : '',
+        `Space Used: ${round2(res.spaceUsedPct)}% | Free: ${round2(res.freeCft)} CFT`,
+        `Total Weight: ${round2(res.totalWt)} kg`
+      ].filter(Boolean).join('\n');
+
+      // Reliable iframe-safe clipboard copy
+      const ta = document.createElement('textarea');
+      ta.value = lines;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied for WhatsApp!');
+      } catch {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* ==========================================================================
+       UI SYNC & EVENT LISTENERS
+       ========================================================================== */
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      document.querySelectorAll('.tab-item').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabName);
+      });
+      if (tabName === 'suggest') renderAutoSuggest();
+      if (tabName === 'history') { renderHistory(); cloudSync().then(() => { if (state.activeTab === 'history') renderHistory(); }); }
+      if (tabName === 'calculator' && state.lastResult) drawCanvas(state.lastResult);
+    }
+
+    function syncUnitUI() {
+      el.truckUnitSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.unit === state.truckUnit));
+      document.querySelectorAll('.t-unit-lbl').forEach(s => s.textContent = state.truckUnit);
+      el.boxUnitSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.unit === state.boxUnit));
+      document.querySelectorAll('.b-unit-lbl').forEach(s => s.textContent = state.boxUnit);
+    }
+
+    function syncModeUI() {
+      el.boxModeSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === state.boxMode));
+      el.singleBoxArea.style.display = state.boxMode === 'single' ? 'block' : 'none';
+      el.mixedBoxArea.style.display = state.boxMode === 'mixed' ? 'block' : 'none';
+    }
+
+    // Bind Tab Bar
+    document.querySelectorAll('.tab-item[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Bind Truck Unit Switcher (converts existing values cleanly)
+    el.truckUnitSeg.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const newUnit = btn.dataset.unit;
+        if (newUnit === state.truckUnit) return;
+        const lCm = toCm(el.truckL.value, state.truckUnit);
+        const wCm = toCm(el.truckW.value, state.truckUnit);
+        const hCm = toCm(el.truckH.value, state.truckUnit);
+        state.truckUnit = newUnit;
+        el.truckL.value = round2(fromCm(lCm, newUnit));
+        el.truckW.value = round2(fromCm(wCm, newUnit));
+        el.truckH.value = round2(fromCm(hCm, newUnit));
+        syncUnitUI();
+        updateAll();
+      });
+    });
+
+    // Bind Box Unit Switcher (converts the single box AND every mixed row)
+    function setBoxUnit(newUnit) {
+      if (newUnit === state.boxUnit) return;
+      const conv = v => (v === '' || v == null) ? v : round2(fromCm(toCm(v, state.boxUnit), newUnit));
+      [el.boxL, el.boxW, el.boxH].forEach(i => { i.value = conv(i.value); });
+      state.mixedBoxes.forEach(b => { b.l = conv(b.l); b.w = conv(b.w); b.h = conv(b.h); });
+      state.boxUnit = newUnit;
+      syncUnitUI();
+      renderMixedSkus();
+    }
+    el.boxUnitSeg.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => { setBoxUnit(btn.dataset.unit); updateAll(); });
+    });
+
+    // Bind Box Mode Switcher
+    el.boxModeSeg.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.boxMode = btn.dataset.mode;
+        syncModeUI();
+        updateAll();
+      });
+    });
+
+    // Bind Canvas View Mode
+    el.viewModeSeg.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.viewMode = btn.dataset.view;
+        el.viewModeSeg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+        if (state.lastResult) drawCanvas(state.lastResult);
+      });
+    });
+
+    // Bind Inputs
+    [el.truckL, el.truckW, el.truckH, el.truckMaxWt].forEach(inp => {
+      inp.addEventListener('input', () => {
+        state.presetId = 'custom';
+        renderPresets();
+        updateAll();
+      });
+    });
+
+    [el.boxL, el.boxW, el.boxH, el.boxQty, el.boxWt, el.toggleUpright, el.toggleBuffer].forEach(inp => {
+      inp.addEventListener('input', updateAll);
+      inp.addEventListener('change', updateAll);
+    });
+
+    el.poRefInput.addEventListener('input', e => {
+      e.target.value = e.target.value.toUpperCase();
+    });
+
+    document.getElementById('btnAddSku').addEventListener('click', () => {
+      state.mixedBoxes.push({
+        id: Date.now(),
+        name: `SKU-${String.fromCharCode(65 + state.mixedBoxes.length)}`,
+        l: round2(fromCm(45, state.boxUnit)), w: round2(fromCm(35, state.boxUnit)), h: round2(fromCm(30, state.boxUnit)), qty: 40, wt: 8
+      });
+      renderMixedSkus();
+      updateAll();
+    });
+
+    document.getElementById('btnSaveHistory').addEventListener('click', saveHistoryItem);
+    document.getElementById('btnCopyWhatsApp').addEventListener('click', copyWhatsAppSummary);
+    document.getElementById('btnClearHistory').addEventListener('click', () => {
+      const n = getHistory().length;
+      if (!n) return;
+      if (!confirm('Delete all ' + n + ' saved load plans? This cannot be undone.')) return;
+      const ids = getHistory().map(x => x.id).filter(isUuid);
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistory();
+      showToast('History cleared');
+      if (CLOUD.ready && !CLOUD.noMig) ids.forEach(id => tlRpc('tl_delete', { p_id: id }).catch(() => {}));
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      state.truckUnit = 'FT';
+      state.boxUnit = 'CM';
+      state.boxMode = 'single';
+      el.boxL.value = 60;
+      el.boxW.value = 40;
+      el.boxH.value = 40;
+      el.boxQty.value = 140;
+      el.boxWt.value = 12;
+      el.poRefInput.value = '';
+      el.toggleUpright.checked = true;
+      el.toggleBuffer.checked = true;
+      state.mixedBoxes = defaultMixedBoxes();
+      document.getElementById('amzPoSelect').value = '';
+      document.getElementById('amzPoNote').textContent = '';
+      renderMixedSkus();
+      syncUnitUI();
+      syncModeUI();
+      selectPreset('14ft');
+      showToast('Calculator Reset');
+    });
+
+    window.addEventListener('resize', () => {
+      if (state.lastResult && state.activeTab === 'calculator') {
+        drawCanvas(state.lastResult);
+      }
+    });
+
+    /* ==========================================================================
+       AMAZON PO (barcode.html) -> MIXED BOXES
+       A PO's quantities are PIECES; the truck takes CARTONS. Per Parent SKU (its own standard packing and outer box):
+       every Slave SKU's full cartons are a row of their own, and the loose pieces of all its slaves go together into
+       one "<PARENT> MIXED" row. So the carton count is the same as the barcode app's PACKING FINAL QUNATITY.
+       The outer box (L*W*H) is in INCHES. Carton weight = pieces x the Parent's weight per piece.
+       ========================================================================== */
+    const AMZ_KEY = 'tl_amz_po_v1';   // last answer, so a PO can be picked without internet
+    let AMZ = { orders: [], parents: {} };
+
+    function amzDims(text) {
+      const m = String(text || '').split(/[*xX×]/).map(v => parseFloat(v));
+      return [0, 1, 2].map(i => m[i] > 0 ? m[i] : '');
+    }
+    function amzKg(text) {
+      const t = String(text || '').trim().toLowerCase(), n = parseFloat(t) || 0;
+      return /\d\s*(g|gm|gms|gram|grams)\.?$/.test(t) ? n / 1000 : n;
+    }
+
+    // The box counts follow the way the loose pcs were set to be packed on the PO (amz-boxes.js, same as the barcode app)
+    function amzRows(order) {
+      const groups = new Map();
+      (order.items || []).forEach(it => {
+        if (!(parseInt(it.qty, 10) > 0)) return;
+        if (!groups.has(it.parentSku)) groups.set(it.parentSku, []);
+        groups.get(it.parentSku).push(it);
+      });
+      const info = Array.from(groups, ([parentSku, items]) => {
+        const parent = AMZ.parents[parentSku] || {};
+        return {
+          parentSku, items,
+          std: Math.max(1, parseInt(items[0].stdPackingQty || parent.stdPackingQty, 10) || 1),
+          box: items[0].outerBox || parent.outerBox || '',   // filled later on the Parent = used too
+          kg: amzKg(parent.wt),
+          total: items.reduce((t, i) => t + parseInt(i.qty, 10), 0)
+        };
+      });
+      const plan = AmzBoxes.plan(info.map(g => ({ sku: g.parentSku, total: g.total, std: g.std, box: g.box })), order.loosePlan);
+      const rows = [], noSize = [], noWt = [];
+      const add = (name, box, qty, wt, note) => {
+        const [l, w, h] = amzDims(box);
+        rows.push({ id: rows.length + 1, name: String(name).toUpperCase(), l, w, h, qty, wt: round2(wt), note });
+      };
+      info.forEach((g, i) => {
+        const r = plan.rows[i], std = g.std, kg = g.kg;
+        if (!amzDims(g.box).every(v => v)) noSize.push(g.parentSku);
+        if (!kg) noWt.push(g.parentSku);
+        // FILL: the loose pcs sit inside the parent's boxes, so every box is heavier. MIX: they leave for a shared box.
+        const filled = r.method === 'FILL', shared = r.method === 'MIX';
+        const boxKg = filled ? g.total * kg / r.boxes.length : std * kg;
+        const loose = [];
+        g.items.forEach(it => {
+          const qty = parseInt(it.qty, 10), full = Math.floor(qty / std), rem = qty % std;
+          if (full) add(it.sku, g.box, full, boxKg, full + ' carton x ' + std + ' pcs = ' + (full * std) + ' pcs' + (filled ? ' (+ loose pcs: ' + AmzBoxes.text(r.boxes) + ')' : ''));
+          if (rem) loose.push({ sku: it.sku, rem });
+        });
+        const left = loose.reduce((t, x) => t + x.rem, 0);
+        if (!left) return;
+        const n = (filled || shared) ? Math.floor(left / std) : Math.ceil(left / std);
+        if (!n) return;
+        add(g.parentSku + ' MIXED', g.box, n, filled || shared ? boxKg : left * kg / n,
+          left + ' loose pcs: ' + loose.map(x => x.sku + ' ' + x.rem).join(', ')
+          + (filled ? ' (boxes: ' + AmzBoxes.text(r.boxes) + ')' : shared ? ' (' + r.loose + ' of these go in a mixed-Parent box)' : ''));
+      });
+      // boxes shared by several parents: one row per outer box size
+      const sizes = new Map();
+      plan.mixed.forEach(m => { const k = AmzBoxes.boxKey(m.box); if (!sizes.has(k)) sizes.set(k, []); sizes.get(k).push(m); });
+      sizes.forEach(list => {
+        const kgAll = list.reduce((t, m) => t + m.pcs.reduce((s, x) => s + x.qty * (info.find(g => g.parentSku === x.sku).kg), 0), 0);
+        add('MIXED PARENTS', list[0].box, list.length, kgAll / list.length,
+          list.map(m => m.pcs.map(x => x.sku + ' ' + x.qty).join(' + ')).join('; ') + ' pcs');
+      });
+      return {
+        rows, noSize, noWt, undecided: plan.undecided,
+        pieces: info.reduce((t, g) => t + g.total, 0),
+        cartons: rows.reduce((t, r) => t + r.qty, 0)
+      };
+    }
+
+    function applyAmazonPo(id) {
+      const note = document.getElementById('amzPoNote');
+      const order = AMZ.orders.find(o => o.id === id);
+      if (!order) { note.textContent = ''; return; }
+      const r = amzRows(order);
+      if (!r.rows.length) { note.textContent = 'PO ' + order.poNumber + ' has no quantity.'; return; }
+      setBoxUnit('IN');
+      state.mixedBoxes = r.rows;
+      state.boxMode = 'mixed';
+      el.poRefInput.value = String(order.poNumber || '').toUpperCase();
+      syncModeUI();
+      renderMixedSkus();
+      updateAll();
+      note.textContent = 'PO ' + order.poNumber + ': ' + r.pieces + ' pcs = ' + r.cartons + ' cartons (box size in inches).'
+        + (r.noSize.length ? ' Outer box size missing: ' + r.noSize.join(', ') + ' - type L, W, H.' : '')
+        + (r.noWt.length ? ' Weight missing: ' + r.noWt.join(', ') + '.' : '')
+        + (r.undecided.length ? ' Loose pcs not decided for ' + r.undecided.join(', ') + ': counted as a separate box.' : '');
+      showToast('PO ' + order.poNumber + ' added');
+    }
+
+    function paintAmzList(message) {
+      const sel = document.getElementById('amzPoSelect'), cur = sel.value;
+      const label = o => {
+        const pcs = (o.items || []).reduce((t, i) => t + (parseInt(i.qty, 10) || 0), 0);
+        const d = String(o.dispatchDate || '').split('-').reverse().join('/');
+        return o.poNumber + (o.confirmed === false ? ' (not confirmed)' : '') + ' · ' + pcs + ' pcs' + (o.shipToCode ? ' · ' + o.shipToCode : '') + (d ? ' · ' + d : '');
+      };
+      sel.innerHTML = '<option value="">' + esc(message || (AMZ.orders.length ? 'Select a PO No...' : 'No saved Amazon PO')) + '</option>'
+        + AMZ.orders.map(o => `<option value="${esc(o.id)}">${esc(label(o))}</option>`).join('');
+      if (AMZ.orders.some(o => o.id === cur)) sel.value = cur;
+    }
+
+    async function loadAmazonPos() {
+      const note = document.getElementById('amzPoNote');
+      try {
+        const d = await tlRpc('amz_load', {});
+        AMZ = { orders: d.orders || [], parents: {} };
+        (d.catalog || []).forEach(p => { AMZ.parents[p.parentSku] = { stdPackingQty: p.stdPackingQty, outerBox: p.outerBox, wt: p.wt }; });
+        try { localStorage.setItem(AMZ_KEY, JSON.stringify(AMZ)); } catch (e) {}
+        paintAmzList();
+        return true;
+      } catch (e) {
+        if (!e.net && !e.missing) {   // the server said no: this login does not have the Amazon app
+          AMZ = { orders: [], parents: {} };
+          try { localStorage.removeItem(AMZ_KEY); } catch (x) {}
+          paintAmzList('Not available for this login');
+          note.textContent = 'Amazon POs need the Amazon Barcode app. Ask the Admin to switch it on.';
+          return false;
+        }
+        try { AMZ = JSON.parse(localStorage.getItem(AMZ_KEY)) || AMZ; } catch (x) {}
+        paintAmzList(AMZ.orders.length ? '' : 'POs could not be read');
+        note.textContent = e.missing ? 'The Amazon Barcode server is not set up yet.' : 'No internet' + (AMZ.orders.length ? ': showing the last PO list.' : '.');
+        return false;
+      }
+    }
+
+    document.getElementById('amzPoSelect').addEventListener('change', e => applyAmazonPo(e.target.value));
+    // read again and fill the picked PO again (it may have been edited in the barcode app)
+    document.getElementById('amzPoRefresh').addEventListener('click', async () => {
+      const id = document.getElementById('amzPoSelect').value;
+      document.getElementById('amzPoNote').textContent = '';
+      if (await loadAmazonPos()) { if (document.getElementById('amzPoSelect').value === id && id) applyAmazonPo(id); else showToast('PO list updated'); }
+    });
+    window.addEventListener('sarv-sync', e => e.detail.waitFor(loadAmazonPos()));   // Sync button: the list only
+
+    // Initial Boot
+    renderPresets();
+    renderMixedSkus();
+    syncUnitUI();
+    syncModeUI();
+    updateAll();
+
+    // Single sign-on gate (any logged-in ERP user), then start cloud sync of the saved plans.
+    (async function boot() {
+      try { await SARV_GATE.boot({ url: SUPABASE_URL, key: SUPABASE_ANON, app: null, label: 'Truck Load' }); }
+      catch (e) { /* the gate redirects on a real failure */ }
+      finally { if (window.sarvSsoPrebootDone) window.sarvSsoPrebootDone(); }
+      CLOUD.ready = true;
+      loadAmazonPos();
+      cloudSync().then(() => { if (state.activeTab === 'history') renderHistory(); });
+      setInterval(() => {
+        if (document.visibilityState === 'visible' && state.activeTab === 'history') {
+          cloudSync().then(() => { if (state.activeTab === 'history') renderHistory(); });
+        }
+      }, (window.sarvSyncMs ? sarvSyncMs('truck_load', 5000) : 5000));
+    })();
+  </script>
+</body>
+</html>
