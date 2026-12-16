@@ -2,7 +2,7 @@
 
 ## Setup (ek baar)
 1. Apne email se supabase.com par **naya project** banayein.
-2. Naye project ke **SQL Editor** me `sql/` ki files isi kram se chalayein: 01, 02, 03, 04, 05, 06.
+2. Naye project ke **SQL Editor** me `sql/` ki files isi kram se chalayein: 01, 02, 03, 04, 05, 06, 07.
 3. **Data copy:** `sql/OLD_PROJECT_export_data.sql` ko PURANE project ke SQL Editor me chalayein, result wala cell
    copy karke NAYE project ke SQL Editor me paste karke Run karein.
 4. Naye project ke **Project Settings > API** se Project URL aur **anon / publishable** key lekar `www/config.js` me likhein.
