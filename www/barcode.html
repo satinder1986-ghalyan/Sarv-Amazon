@@ -87,6 +87,24 @@
 
         /* Print = the thermal labels only, one label per page. 100 x 100 mm unless the layout says another size (setPageSize) */
         #printContainer { display: none; }
+        /* PO Planning modal (screen only; avoids unbuilt Tailwind classes) */
+        .plan-dlg { max-width: 520px; width: 100%; max-height: 92vh; transition: max-width .18s ease; }
+        .plan-dlg.plan-wide { max-width: 1120px; }
+        .plan-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; display: block; margin: 0 auto; border: 1px solid rgba(148,163,184,.35); }
+        .plan-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 11px; font-weight: 700; color: #1e293b; }
+        .dark .plan-chip { background: #262626; border-color: #404040; color: #f1f5f9; }
+        .plan-chip.off { opacity: .55; }
+        .plan-chip-btn { width: 22px; height: 22px; min-width: 22px !important; min-height: 22px !important; border-radius: 6px; border: 0; background: #e2e8f0; color: #334155; font-size: 11px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+        .dark .plan-chip-btn { background: #404040; color: #e2e8f0; }
+        .plan-chip-btn:disabled { opacity: .3; cursor: not-allowed; }
+        .plan-seg { display: inline-flex; padding: 2px; border-radius: 10px; background: rgba(120,120,128,.16); }
+        .dark .plan-seg { background: rgba(118,118,128,.24); }
+        .plan-seg button { padding: 5px 12px; border-radius: 8px; border: 0; font-size: 11px; font-weight: 700; background: transparent; color: inherit; cursor: pointer; min-height: 28px !important; }
+        .plan-seg button.active { background: #fff; color: #000; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+        .dark .plan-seg button.active { background: #636366; color: #fff; }
+        .plan-tbl { width: 100%; border-collapse: collapse; font-size: var(--plan-fs, 10pt); }
+        .plan-tbl th, .plan-tbl td { padding: 7px 9px; border-bottom: 1px solid rgba(148,163,184,.22); vertical-align: middle; }
+        .plan-tbl th { font-size: 10px; text-transform: uppercase; letter-spacing: .03em; }
         @media print {
             @page { size: 100mm 100mm; margin: 0; }
             html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
@@ -108,7 +126,8 @@
             header input, main input:not([type=checkbox]):not([type=radio]), main select, main textarea,
             #poModal input, #poModal select, #poModal textarea,
             #parentModal input, #parentModal select, #parentModal textarea,
-            #slaveModal input, #slaveModal select, #slaveModal textarea { font-size: 16px !important; }
+            #slaveModal input, #slaveModal select, #slaveModal textarea,
+            #planningModal input:not([type=checkbox]):not([type=range]), #planningModal select { font-size: 16px !important; }
 
             .fl, .fe, .fh,
             main .text-\[9px\]:not(#thermalLabelContainer *), main .text-\[10px\]:not(#thermalLabelContainer *), main .text-\[11px\]:not(#thermalLabelContainer *),
@@ -116,12 +135,12 @@
             #parentModal .text-\[10px\], #parentModal .text-\[11px\],
             #slaveModal .text-\[10px\], #slaveModal .text-\[11px\] { font-size: 12px !important; }
 
-            main button, header button, #poModal button, #parentModal button, #slaveModal button { min-height: 36px; min-width: 36px; }
+            main button, header button, #poModal button, #parentModal button, #slaveModal button, #planningModal button { min-height: 36px; min-width: 36px; }
 
-            #poModal, #parentModal, #slaveModal { padding: 8px !important; }
-            #poModal > div, #parentModal > div, #slaveModal > div { max-height: calc(100vh - 16px) !important; max-height: calc(100dvh - 16px) !important; }
+            #poModal, #parentModal, #slaveModal, #planningModal { padding: 8px !important; }
+            #poModal > div, #parentModal > div, #slaveModal > div, #planningModal > div { max-height: calc(100vh - 16px) !important; max-height: calc(100dvh - 16px) !important; }
             body:has(#poModal:not(.hidden)) #sarvAppBack, body:has(#parentModal:not(.hidden)) #sarvAppBack,
-            body:has(#slaveModal:not(.hidden)) #sarvAppBack { display: none !important; }
+            body:has(#slaveModal:not(.hidden)) #sarvAppBack, body:has(#planningModal:not(.hidden)) #sarvAppBack { display: none !important; }
 
             /* long SKUs wrap instead of ending in "..." */
             #parentCardsContainer .truncate, #poSlavesContainer .truncate { white-space: normal; word-break: break-all; }
@@ -398,6 +417,7 @@
         <button onclick="switchTab('shipto')" id="nav-shipto" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"><i class="fa-solid fa-location-dot text-base"></i><span class="text-[10px] font-semibold mt-0.5">Ship To</span></button>
         <button onclick="window.location.href='Truck-load.html'" id="nav-truck" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition" title="Truck Load Calculator"><i class="fa-solid fa-truck-ramp-box text-base"></i><span class="text-[10px] font-semibold mt-0.5">Truck Load</span></button>
         <button onclick="switchTab('settings')" id="nav-settings" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"><i class="fa-solid fa-sliders text-base"></i><span class="text-[10px] font-semibold mt-0.5">Settings</span></button>
+        <button onclick="openPlanningModal()" id="nav-planning" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition" title="PO Packing Planning (PDF / Excel)"><i class="fa-solid fa-clipboard-list text-base"></i><span class="text-[10px] font-semibold mt-0.5">Planning</span></button>
     </nav>
 
     <!-- MODAL 1: ACCEPT / EDIT AMAZON PO -->
@@ -586,6 +606,65 @@
                 <div class="flex items-center gap-2 ml-auto">
                     <button onclick="closeModal('slaveModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500">Cancel</button>
                     <button id="sfSave" onclick="saveSlaveForm()" class="bg-ios-blue text-white px-5 py-2 rounded-xl text-xs font-bold shadow-sm">Save Slave SKU</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: PO PACKING PLANNING (PDF & EXCEL) -->
+    <div id="planningModal" class="fixed inset-0 z-50 hidden bg-black/60 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div id="planBox" class="plan-dlg bg-white dark:bg-ios-darkCard rounded-3xl flex flex-col shadow-2xl border border-slate-200/80 dark:border-neutral-800 overflow-hidden">
+            <div class="p-4 border-b border-slate-200/60 dark:border-neutral-800 flex items-center justify-between bg-slate-50/50 dark:bg-neutral-800/40">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-ios-blue/10 text-ios-blue flex items-center justify-center font-bold"><i class="fa-solid fa-clipboard-list"></i></div>
+                    <div>
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white">PO PACKING PLANNING</h3>
+                        <p class="text-[11px] text-slate-500">SKU-wise packing sheet with Photo, Qty, Packing Style &amp; PDF / Excel export</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('planningModal')" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-200/60 dark:bg-neutral-800 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+                <div>
+                    <label for="planPoSelect" class="fl">SELECT PURCHASE ORDER <i class="req">*</i></label>
+                    <select id="planPoSelect" onchange="planSelectPO(this.value)" class="fx font-bold"></select>
+                </div>
+                <div id="planEmpty" class="text-center py-6 space-y-3">
+                    <p id="planEmptyMsg" class="text-xs font-semibold text-slate-500">Select a Purchase Order above to view SKU-wise packing details.</p>
+                </div>
+                <div id="planBody" class="hidden space-y-4">
+                    <div id="planSummary" class="bg-slate-100/80 dark:bg-neutral-800/70 rounded-2xl p-3 border border-slate-200/60 dark:border-neutral-700 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+                    <div class="bg-slate-50 dark:bg-neutral-800/50 rounded-2xl p-3 border border-slate-200/60 dark:border-neutral-700 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-slate-700 dark:text-slate-200">PDF &amp; Excel Columns <span class="font-normal text-slate-400">(tick to include · ← → to change order)</span></span>
+                            <button type="button" onclick="planResetPrefs()" class="text-[11px] font-bold text-ios-blue hover:underline">Reset Default Order</button>
+                        </div>
+                        <div id="planColsBar" class="flex flex-wrap gap-2"></div>
+                        <div class="pt-2 border-t border-slate-200/60 dark:border-neutral-700 flex flex-wrap items-center gap-4">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-slate-600 dark:text-slate-300">PDF Page:</span>
+                                <div class="plan-seg">
+                                    <button type="button" id="planOrientL" onclick="planSetOrient('landscape')">Landscape</button>
+                                    <button type="button" id="planOrientP" onclick="planSetOrient('portrait')">Portrait</button>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label for="planFontIn" class="text-xs font-bold text-slate-600 dark:text-slate-300">Font Size (pt):</label>
+                                <button type="button" onclick="planStepFont(-0.5)" class="plan-chip-btn" aria-label="Decrease font size">-</button>
+                                <input type="number" id="planFontIn" min="7" max="15" step="0.5" value="10" onchange="planSetFont(this.value)" class="w-16 text-center font-bold text-xs bg-white dark:bg-neutral-900 p-1.5 rounded-lg border border-slate-300 dark:border-neutral-600 outline-none">
+                                <button type="button" onclick="planStepFont(0.5)" class="plan-chip-btn" aria-label="Increase font size">+</button>
+                                <input type="range" id="planFontRange" min="7" max="15" step="0.5" value="10" oninput="planSetFont(this.value)" class="w-24 cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+                    <div id="planTableWrap" class="bg-white dark:bg-ios-darkCard rounded-2xl border border-slate-200/70 dark:border-neutral-800 overflow-x-auto"></div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-200/60 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50 dark:bg-neutral-800/40">
+                <button type="button" onclick="closeModal('planningModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500">Close</button>
+                <div id="planActions" class="hidden flex items-center gap-2 ml-auto">
+                    <button type="button" id="planExcelBtn" onclick="downloadPlanningExcel()" class="bg-emerald-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm hover:opacity-95 transition flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i> Download Excel</button>
+                    <button type="button" id="planPdfBtn" onclick="downloadPlanningPDF()" class="bg-ios-blue text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm hover:opacity-95 transition flex items-center gap-1.5"><i class="fa-solid fa-file-pdf"></i> Download PDF</button>
                 </div>
             </div>
         </div>
@@ -1012,7 +1091,7 @@
             if (document.visibilityState === 'visible' && DB.loaded && !anyModalOpen() && (!DB.at || Date.now() - new Date(DB.at).getTime() > 60000)) reloadAll(false);
         });
         window.addEventListener('online', () => { if (DB.offline) reloadAll(false); });
-        const anyModalOpen = () => ['poModal', 'parentModal', 'slaveModal', 'shipModal'].some(id => !$(id).classList.contains('hidden')) || !!(window.SarvDesigner && SarvDesigner.isOpen());
+        const anyModalOpen = () => ['poModal', 'parentModal', 'slaveModal', 'shipModal', 'planningModal'].some(id => !$(id).classList.contains('hidden')) || !!(window.SarvDesigner && SarvDesigner.isOpen());
 
         function toggleDarkMode() {
             const isDark = document.documentElement.classList.toggle('dark');
@@ -2284,6 +2363,400 @@
             if (tab === 'tab-skus') renderSKUsTab(query);
             else if (tab === 'tab-orders') renderSavedOrdersTab(query);
             else if (tab === 'tab-shipto') renderShipToTab(query);
+        }
+
+        /* ── PO PACKING PLANNING (POPUP + PDF / EXCEL) ─────────────────── */
+        const PLAN_PREFS_KEY = 'sarv_amz_plan_prefs_v1';
+        const PLAN_DEFAULT_COLS = [
+            { key: 'photo', label: 'Photo', on: true, align: 'center' },
+            { key: 'sku', label: 'SKU Name', on: true, align: 'left' },
+            { key: 'asin', label: 'ASIN', on: true, align: 'left' },
+            { key: 'hsn', label: 'HSN', on: true, align: 'center' },
+            { key: 'mrp', label: 'MRP', on: true, align: 'right' },
+            { key: 'sp', label: 'Selling Price', on: true, align: 'right' },
+            { key: 'stdQty', label: 'Std Packing Qty', on: true, align: 'center' },
+            { key: 'packType', label: 'Slave Packing Type', on: true, align: 'center' },
+            { key: 'poQty', label: 'Total PO Qty', on: true, align: 'center' },
+            { key: 'packStyle', label: 'Packing Style', on: true, align: 'left' },
+            { key: 'parentSku', label: 'Parent SKU', on: false, align: 'left' },
+            { key: 'color', label: 'Design / Colour', on: false, align: 'left' },
+            { key: 'title', label: 'Product Title', on: false, align: 'left' }
+        ];
+        const planCloneCols = list => list.map(c => Object.assign({}, c));
+        function loadPlanPrefs() {
+            const saved = lsGet(PLAN_PREFS_KEY, null);
+            const map = new Map(PLAN_DEFAULT_COLS.map(c => [c.key, c]));
+            let cols = [];
+            if (saved && Array.isArray(saved.cols)) {
+                saved.cols.forEach(s => {
+                    const base = map.get(s && s.key);
+                    if (base && !cols.some(x => x.key === base.key)) cols.push(Object.assign({}, base, { on: !!s.on }));
+                });
+            }
+            PLAN_DEFAULT_COLS.forEach(base => { if (!cols.some(x => x.key === base.key)) cols.push(Object.assign({}, base)); });
+            const fs = Math.min(15, Math.max(7, Number(saved && saved.fontSize) || 10));
+            const orient = saved && saved.orient === 'portrait' ? 'portrait' : 'landscape';
+            return { cols, orient, fontSize: fs };
+        }
+        const planState = Object.assign({ poId: '' }, loadPlanPrefs());
+        function savePlanPrefs() {
+            lsSet(PLAN_PREFS_KEY, { cols: planState.cols.map(c => ({ key: c.key, on: c.on })), orient: planState.orient, fontSize: planState.fontSize });
+        }
+        function openPlanningModal() {
+            planState.poId = '';
+            fillPlanPoSelect();
+            renderPlanning();
+            $('planningModal').classList.remove('hidden');
+            setTimeout(() => { if ($('planPoSelect')) $('planPoSelect').focus(); }, 40);
+        }
+        function fillPlanPoSelect() {
+            const sel = $('planPoSelect');
+            if (!state.orders.length) {
+                sel.innerHTML = '<option value="">No saved PO available</option>';
+                sel.disabled = true;
+                return;
+            }
+            sel.disabled = false;
+            sel.innerHTML = '<option value="">-- Select Purchase Order --</option>' + state.orders.map(o => {
+                const pcs = (o.items || []).reduce((t, i) => t + (parseInt(i.qty, 10) || 0), 0);
+                const d = o.dispatchDate ? ' · Dispatch: ' + dmy(o.dispatchDate) : '';
+                return `<option value="${esc(o.id)}">${esc(o.confirmed === false ? 'TOKEN: ' : 'PO: ')}${esc(o.poNumber)}${o.shipToCode ? ' · ' + esc(o.shipToCode) : ''} · ${pcs} pcs${esc(d)}</option>`;
+            }).join('');
+            sel.value = state.orders.some(o => o.id === planState.poId) ? planState.poId : '';
+        }
+        function planSelectPO(id) {
+            planState.poId = id || '';
+            renderPlanning();
+        }
+        function planData(order) {
+            const groups = {};
+            (order.items || []).forEach(it => {
+                (groups[it.parentSku] = groups[it.parentSku] || { parentSku: it.parentSku, stdPackingQty: it.stdPackingQty, items: [] }).items.push(it);
+            });
+            const gList = Object.values(groups);
+            const plan = AmzBoxes.plan(gList.map(g => ({
+                sku: g.parentSku,
+                total: g.items.reduce((t, i) => t + (parseInt(i.qty, 10) || 0), 0),
+                std: g.stdPackingQty,
+                box: g.items[0].outerBox || (findParent(g.parentSku) || {}).outerBox
+            })), order.loosePlan);
+            const planMap = {};
+            gList.forEach((g, idx) => { planMap[g.parentSku] = plan.rows[idx]; });
+            const rows = (order.items || []).map(it => {
+                const found = findSlave(it.sku);
+                const parent = (found && found.parent) || findParent(it.parentSku) || {};
+                const slave = found && found.slave;
+                const stdQty = Math.max(1, parseInt(it.stdPackingQty || parent.stdPackingQty, 10) || 1);
+                const poQty = parseInt(it.qty, 10) || 0;
+                const full = Math.floor(poQty / stdQty), rem = poQty % stdQty;
+                const pr = planMap[it.parentSku];
+                const styleName = pr && pr.method ? AmzBoxes.NAMES[pr.method] : (pr && pr.loose ? 'A. Separate box' : '');
+                let packStyle = '';
+                if (!rem) packStyle = full + ' Full Carton' + (full === 1 ? '' : 's') + ' (' + full + ' × ' + stdQty + ')';
+                else if (full > 0) packStyle = full + ' Full (' + full + ' × ' + stdQty + ') + ' + rem + ' Loose · ' + styleName;
+                else packStyle = rem + ' Loose · ' + styleName;
+                return {
+                    photo: swatchOf({ color: it.color || (slave && slave.color), customImage: slave && slave.customImage }),
+                    sku: it.sku,
+                    asin: it.asin || (slave && slave.asin) || '-',
+                    hsn: it.hsn || parent.hsn || '-',
+                    mrp: num(it.mrp != null ? it.mrp : (slave && slave.mrp)),
+                    sp: num(it.sp != null ? it.sp : (slave && slave.sp)),
+                    stdQty,
+                    packType: it.slavePackingType || parent.slavePackingType || '-',
+                    poQty,
+                    packStyle,
+                    parentSku: it.parentSku || parent.parentSku || '-',
+                    color: it.color || (slave && slave.color) || '-',
+                    title: it.title || (slave && slave.title) || '-'
+                };
+            });
+            return {
+                rows,
+                totalQty: rows.reduce((t, r) => t + r.poQty, 0),
+                totalBoxes: plan.totalBoxes
+            };
+        }
+        function planCellText(r, key, mode) {
+            if (key === 'mrp' || key === 'sp') {
+                const n = num(r[key]).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+                return mode === 'pdf' ? 'Rs. ' + n : '₹' + n;
+            }
+            return String(r[key] == null ? '' : r[key]);
+        }
+        function planActiveCols() { return planState.cols.filter(c => c.on); }
+        function planToggleCol(idx) {
+            const c = planState.cols[idx]; if (!c) return;
+            if (c.on && planActiveCols().length <= 1) { toast('Keep at least one column selected', true); renderPlanning(); return; }
+            c.on = !c.on; savePlanPrefs(); renderPlanning();
+        }
+        function planMoveCol(idx, dir) {
+            const j = idx + dir;
+            if (j < 0 || j >= planState.cols.length) return;
+            const tmp = planState.cols[idx];
+            planState.cols[idx] = planState.cols[j];
+            planState.cols[j] = tmp;
+            savePlanPrefs(); renderPlanning();
+        }
+        function planSetOrient(o) { planState.orient = o === 'portrait' ? 'portrait' : 'landscape'; savePlanPrefs(); renderPlanning(); }
+        function planSetFont(v) {
+            const n = Math.round(Math.min(15, Math.max(7, Number(v) || 10)) * 2) / 2;
+            planState.fontSize = n; savePlanPrefs(); renderPlanning();
+        }
+        function planStepFont(d) { planSetFont(planState.fontSize + d); }
+        function planResetPrefs() {
+            planState.cols = planCloneCols(PLAN_DEFAULT_COLS);
+            planState.orient = 'landscape';
+            planState.fontSize = 10;
+            savePlanPrefs(); renderPlanning();
+        }
+        function renderPlanning() {
+            const order = state.orders.find(o => o.id === planState.poId) || null;
+            const box = $('planBox'), empty = $('planEmpty'), body = $('planBody'), acts = $('planActions');
+            box.classList.toggle('plan-wide', !!order);
+            empty.classList.toggle('hidden', !!order);
+            body.classList.toggle('hidden', !order);
+            acts.classList.toggle('hidden', !order);
+            if (!order) {
+                $('planEmptyMsg').innerHTML = state.orders.length
+                    ? 'Select a Purchase Order above to view SKU-wise packing details.'
+                    : 'No saved Purchase Order yet. <button type="button" onclick="closeModal(\'planningModal\'); openAcceptPOModal();" class="text-ios-blue font-bold hover:underline" style="margin-left:4px;text-decoration:underline">Create PO</button>';
+                return;
+            }
+            const data = planData(order);
+            const cols = planActiveCols();
+            $('planSummary').innerHTML = `
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono font-extrabold text-sm text-slate-900 dark:text-white">${order.confirmed === false ? 'TOKEN: ' : 'PO: '}${esc(order.poNumber)}</span>
+                    ${order.shipToCode ? `<span class="bg-ios-blue text-white text-[10px] font-bold px-2 py-0.5 rounded-md">${esc(order.shipToCode)}</span>` : ''}
+                    <span class="text-slate-500 font-mono">Packing: ${esc(dmy(order.packingDate) || 'N/A')} | Dispatch: ${esc(dmy(order.dispatchDate) || 'N/A')}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 font-bold">
+                    <span class="bg-white dark:bg-neutral-900 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-neutral-700">${data.rows.length} SKUs</span>
+                    <span class="bg-white dark:bg-neutral-900 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-neutral-700">Total Qty: <b class="text-ios-blue">${data.totalQty}</b> Pcs</span>
+                    <span class="bg-ios-blue text-white px-2.5 py-1 rounded-lg">Master Cartons: ${data.totalBoxes}</span>
+                </div>`;
+            $('planColsBar').innerHTML = planState.cols.map((c, i) => `
+                <div class="plan-chip ${c.on ? '' : 'off'}">
+                    <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                        <input type="checkbox" ${c.on ? 'checked' : ''} onchange="planToggleCol(${i})">
+                        <span>${esc(c.label)}</span>
+                    </label>
+                    <button type="button" onclick="planMoveCol(${i}, -1)" ${i === 0 ? 'disabled' : ''} title="Move left" aria-label="Move ${esc(c.label)} left" class="plan-chip-btn">←</button>
+                    <button type="button" onclick="planMoveCol(${i}, 1)" ${i === planState.cols.length - 1 ? 'disabled' : ''} title="Move right" aria-label="Move ${esc(c.label)} right" class="plan-chip-btn">→</button>
+                </div>`).join('');
+            $('planOrientL').classList.toggle('active', planState.orient === 'landscape');
+            $('planOrientP').classList.toggle('active', planState.orient === 'portrait');
+            $('planFontIn').value = planState.fontSize;
+            $('planFontRange').value = planState.fontSize;
+            $('planTableWrap').style.setProperty('--plan-fs', planState.fontSize + 'pt');
+            $('planTableWrap').innerHTML = `
+                <table class="plan-tbl text-left">
+                    <thead>
+                        <tr class="bg-slate-100/80 dark:bg-neutral-800/80 text-slate-600 dark:text-slate-300 font-bold whitespace-nowrap">
+                            ${cols.map(c => `<th style="text-align:${c.align}">${esc(c.label)}</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${data.rows.map(r => `<tr>${cols.map(c => {
+                            if (c.key === 'photo') return `<td style="text-align:center"><img src="${esc(r.photo)}" alt="${esc(r.sku)}" class="plan-thumb"></td>`;
+                            const cls = (c.key === 'sku' || c.key === 'asin' || c.key === 'hsn' || c.key === 'parentSku') ? 'font-mono font-bold'
+                                : c.key === 'poQty' ? 'font-extrabold text-ios-blue'
+                                : c.key === 'mrp' ? 'no-cut font-bold'
+                                : c.key === 'sp' ? 'no-cut font-extrabold text-emerald-600 dark:text-emerald-400' : '';
+                            return `<td class="${cls}" style="text-align:${c.align}">${esc(planCellText(r, c.key, 'html'))}</td>`;
+                        }).join('')}</tr>`).join('')}
+                    </tbody>
+                    <tfoot>
+                        <tr class="bg-slate-50 dark:bg-neutral-800/60 font-extrabold">
+                            ${cols.map((c, idx) => {
+                                if (c.key === 'poQty') return `<td style="text-align:${c.align};color:#007AFF">Total: ${data.totalQty}</td>`;
+                                if (c.key === 'packStyle') return `<td style="text-align:${c.align}">Cartons: ${data.totalBoxes}</td>`;
+                                return `<td style="text-align:${c.align}">${idx === 0 ? 'TOTAL (' + data.rows.length + ' SKUs)' : ''}</td>`;
+                            }).join('')}
+                        </tr>
+                    </tfoot>
+                </table>`;
+        }
+        const _extLoading = {};
+        function planLoadScript(src, test) {
+            if (test()) return Promise.resolve(true);
+            if (_extLoading[src]) return _extLoading[src];
+            _extLoading[src] = new Promise(res => {
+                let done = false;
+                const fin = () => { if (done) return; done = true; if (!test()) delete _extLoading[src]; res(test()); };
+                const s = document.createElement('script');
+                s.src = src; s.async = true; s.onload = fin; s.onerror = fin;
+                (document.head || document.documentElement).appendChild(s);
+                setTimeout(fin, 15000);
+            });
+            return _extLoading[src];
+        }
+        function toRasterDataUrl(src, px) {
+            return new Promise(res => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    const c = document.createElement('canvas'); c.width = px; c.height = px;
+                    const g = c.getContext('2d');
+                    g.fillStyle = '#ffffff'; g.fillRect(0, 0, px, px);
+                    const k = Math.min(px / img.width, px / img.height), w = img.width * k, h = img.height * k;
+                    g.drawImage(img, (px - w) / 2, (px - h) / 2, w, h);
+                    try { res({ dataUrl: c.toDataURL('image/jpeg', 0.88), fmt: 'JPEG' }); } catch (e) { res(null); }
+                };
+                img.onerror = () => res(null);
+                img.src = src;
+            });
+        }
+        async function downloadPlanningPDF() {
+            const order = state.orders.find(o => o.id === planState.poId);
+            if (!order) return;
+            const cols = planActiveCols();
+            if (!cols.length) { toast('Select at least one column', true); return; }
+            const btn = $('planPdfBtn'); btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Making PDF...';
+            try {
+                const ok1 = await planLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => !!(window.jspdf && window.jspdf.jsPDF));
+                const ok2 = ok1 && await planLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js', () => !!(window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API && window.jspdf.jsPDF.API.autoTable));
+                if (!ok2) { toast('PDF library could not load (check internet connection)', true); return; }
+                const data = planData(order);
+                const photoIdx = cols.findIndex(c => c.key === 'photo');
+                const rowImgs = photoIdx >= 0 ? await Promise.all(data.rows.map(r => toRasterDataUrl(r.photo, 120))) : [];
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: planState.orient === 'portrait' ? 'p' : 'l', unit: 'mm', format: 'a4' });
+                const fs = planState.fontSize;
+                doc.setFontSize(Math.min(18, fs + 4)); doc.setFont('helvetica', 'bold');
+                doc.text((order.confirmed === false ? 'TOKEN: ' : 'PO: ') + order.poNumber + ' — PACKING PLANNING', 10, 12);
+                doc.setFontSize(Math.max(8, fs - 1.5)); doc.setFont('helvetica', 'normal');
+                const meta = [
+                    order.shipToCode ? 'Ship To: ' + order.shipToCode : '',
+                    'Packing: ' + (dmy(order.packingDate) || 'N/A'),
+                    'Dispatch: ' + (dmy(order.dispatchDate) || 'N/A'),
+                    'SKUs: ' + data.rows.length,
+                    'Total Qty: ' + data.totalQty + ' Pcs',
+                    'Master Boxes: ' + data.totalBoxes
+                ].filter(Boolean).join('   |   ');
+                doc.text(meta, 10, 18);
+                const colStyles = {};
+                cols.forEach((c, i) => {
+                    colStyles[i] = { halign: c.align };
+                    if (c.key === 'photo') colStyles[i].cellWidth = 17;
+                });
+                const footRow = cols.map((c, idx) => {
+                    if (c.key === 'poQty') return 'Total: ' + data.totalQty;
+                    if (c.key === 'packStyle') return 'Cartons: ' + data.totalBoxes;
+                    return idx === 0 ? 'TOTAL (' + data.rows.length + ')' : '';
+                });
+                doc.autoTable({
+                    startY: 22,
+                    margin: { left: 10, right: 10, bottom: 10 },
+                    head: [cols.map(c => c.label)],
+                    body: data.rows.map(r => cols.map(c => c.key === 'photo' ? '' : planCellText(r, c.key, 'pdf'))),
+                    foot: [footRow],
+                    theme: 'grid',
+                    styles: { fontSize: fs, cellPadding: 2, valign: 'middle', lineWidth: 0.15, lineColor: [215, 222, 230], overflow: 'linebreak' },
+                    headStyles: { fillColor: [0, 122, 255], textColor: 255, fontStyle: 'bold', fontSize: fs },
+                    footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: fs },
+                    bodyStyles: photoIdx >= 0 ? { minCellHeight: 16 } : {},
+                    columnStyles: colStyles,
+                    didDrawCell: d => {
+                        if (d.section === 'body' && photoIdx >= 0 && d.column.index === photoIdx) {
+                            const im = rowImgs[d.row.index];
+                            if (im && im.dataUrl) {
+                                const sz = Math.min(d.cell.width - 3, d.cell.height - 3, 13);
+                                const x = d.cell.x + (d.cell.width - sz) / 2;
+                                const y = d.cell.y + (d.cell.height - sz) / 2;
+                                try { doc.addImage(im.dataUrl, im.fmt, x, y, sz, sz); } catch (e) {}
+                            }
+                        }
+                    }
+                });
+                doc.save('PO_' + String(order.poNumber || 'PLAN').replace(/[^\w.-]+/g, '_') + '_Planning.pdf');
+            } finally {
+                btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-file-pdf"></i> Download PDF';
+            }
+        }
+        async function downloadPlanningExcel() {
+            const order = state.orders.find(o => o.id === planState.poId);
+            if (!order) return;
+            const cols = planActiveCols();
+            if (!cols.length) { toast('Select at least one column', true); return; }
+            const btn = $('planExcelBtn'); btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Making Excel...';
+            try {
+                const data = planData(order);
+                const photoIdx = cols.findIndex(c => c.key === 'photo');
+                const rowImgs = photoIdx >= 0 ? await Promise.all(data.rows.map(r => toRasterDataUrl(r.photo, 120))) : [];
+                const ok = await planLoadScript('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js', () => !!(window.ExcelJS && window.ExcelJS.Workbook));
+                const fileBase = 'PO_' + String(order.poNumber || 'PLAN').replace(/[^\w.-]+/g, '_') + '_Planning';
+                if (!ok) {
+                    // offline fallback: HTML table saved as .xls so Excel still opens with photos and font size
+                    const html = '<html><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Arial,sans-serif;font-size:' + planState.fontSize + 'pt}th,td{border:1px solid #cbd5e1;padding:6px;vertical-align:middle}th{background:#007AFF;color:#fff}</style></head><body>'
+                        + '<h3>' + esc((order.confirmed === false ? 'TOKEN: ' : 'PO: ') + order.poNumber) + ' — PACKING PLANNING</h3>'
+                        + '<p>Ship To: ' + esc(order.shipToCode || '-') + ' | Packing: ' + esc(dmy(order.packingDate) || 'N/A') + ' | Dispatch: ' + esc(dmy(order.dispatchDate) || 'N/A') + ' | Total Qty: ' + data.totalQty + ' Pcs | Master Boxes: ' + data.totalBoxes + '</p>'
+                        + '<table><thead><tr>' + cols.map(c => '<th>' + esc(c.label) + '</th>').join('') + '</tr></thead><tbody>'
+                        + data.rows.map((r, ri) => '<tr>' + cols.map(c => {
+                            if (c.key === 'photo') {
+                                const im = rowImgs[ri];
+                                return '<td align="center">' + (im ? '<img src="' + im.dataUrl + '" width="48" height="48">' : '') + '</td>';
+                            }
+                            return '<td align="' + c.align + '">' + esc(planCellText(r, c.key, 'excel')) + '</td>';
+                        }).join('') + '</tr>').join('')
+                        + '</tbody></table></body></html>';
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(new Blob([html], { type: 'application/vnd.ms-excel' }));
+                    a.download = fileBase + '.xls'; a.click();
+                    return;
+                }
+                const wb = new window.ExcelJS.Workbook();
+                const ws = wb.addWorksheet('PO Planning');
+                const fs = planState.fontSize;
+                const titleRow = ws.addRow([(order.confirmed === false ? 'TOKEN: ' : 'PO: ') + order.poNumber + ' — PACKING PLANNING']);
+                titleRow.font = { bold: true, size: Math.min(18, fs + 4) };
+                const infoRow = ws.addRow(['Ship To: ' + (order.shipToCode || '-') + ' | Packing: ' + (dmy(order.packingDate) || 'N/A') + ' | Dispatch: ' + (dmy(order.dispatchDate) || 'N/A') + ' | Total Qty: ' + data.totalQty + ' Pcs | Master Boxes: ' + data.totalBoxes]);
+                infoRow.font = { size: Math.max(9, fs - 1) };
+                ws.addRow([]);
+                const hdr = ws.addRow(cols.map(c => c.label));
+                hdr.height = Math.max(22, fs * 1.9);
+                hdr.eachCell((cell, colNumber) => {
+                    const c = cols[colNumber - 1];
+                    cell.font = { bold: true, size: fs, color: { argb: 'FFFFFFFF' } };
+                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF007AFF' } };
+                    cell.alignment = { vertical: 'middle', horizontal: c.align };
+                    cell.border = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } };
+                });
+                data.rows.forEach((r, ri) => {
+                    const dr = ws.addRow(cols.map(c => c.key === 'photo' ? '' : (c.key === 'mrp' || c.key === 'sp' ? planCellText(r, c.key, 'excel') : r[c.key])));
+                    dr.height = photoIdx >= 0 ? 44 : Math.max(20, fs * 1.8);
+                    dr.eachCell((cell, colNumber) => {
+                        const c = cols[colNumber - 1];
+                        cell.font = { size: fs, bold: c.key === 'sku' || c.key === 'poQty' };
+                        cell.alignment = { vertical: 'middle', horizontal: c.align, wrapText: true };
+                        cell.border = { top: { style: 'thin', color: { argb: 'FFE2E8F0' } }, bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } }, left: { style: 'thin', color: { argb: 'FFE2E8F0' } }, right: { style: 'thin', color: { argb: 'FFE2E8F0' } } };
+                    });
+                    if (photoIdx >= 0 && rowImgs[ri] && rowImgs[ri].dataUrl) {
+                        const id = wb.addImage({ base64: rowImgs[ri].dataUrl, extension: 'jpeg' });
+                        ws.addImage(id, { tl: { col: photoIdx + 0.12, row: dr.number - 1 + 0.1 }, ext: { width: 48, height: 48 } });
+                    }
+                });
+                const foot = ws.addRow(cols.map((c, idx) => c.key === 'poQty' ? 'Total: ' + data.totalQty : c.key === 'packStyle' ? 'Cartons: ' + data.totalBoxes : (idx === 0 ? 'TOTAL (' + data.rows.length + ' SKUs)' : '')));
+                foot.height = Math.max(22, fs * 1.8);
+                foot.eachCell((cell, colNumber) => {
+                    const c = cols[colNumber - 1];
+                    cell.font = { bold: true, size: fs };
+                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+                    cell.alignment = { vertical: 'middle', horizontal: c.align };
+                    cell.border = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } };
+                });
+                cols.forEach((c, idx) => {
+                    const wMap = { photo: 10, sku: 28, asin: 16, hsn: 13, mrp: 13, sp: 14, stdQty: 16, packType: 18, poQty: 15, packStyle: 36, parentSku: 20, color: 16, title: 42 };
+                    ws.getColumn(idx + 1).width = wMap[c.key] || 18;
+                });
+                const buf = await wb.xlsx.writeBuffer();
+                const url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+                const a = document.createElement('a'); a.href = url; a.download = fileBase + '.xlsx'; a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+            } finally {
+                btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-file-excel"></i> Download Excel';
+            }
         }
     </script>
 <!-- Floating "‹ Back | Apps" pill (hidden inside the ERP iframe). See app-back.js. -->
