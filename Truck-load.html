@@ -941,9 +941,18 @@
   <div class="app-shell">
     <!-- Frosted Glass Top Navigation Bar -->
     <header class="ios-navbar">
-      <div class="ios-navbar-title">
-        <span>Truck Load Pro</span>
-        <span class="ios-navbar-badge">PRO</span>
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <a href="barcode.html" class="ios-nav-btn" title="Back to Barcode App (Home)" aria-label="Home" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;font-weight:600;padding:6px 8px 6px 2px;">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-5.5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1V21H18a1 1 0 0 0 1-1V9.5" />
+          </svg>
+          <span>Home</span>
+        </a>
+        <div class="ios-navbar-title">
+          <span>Truck Load Pro</span>
+          <span class="ios-navbar-badge">PRO</span>
+        </div>
       </div>
       <button class="ios-nav-btn" id="btnReset" title="Reset all fields">Reset</button>
     </header>
@@ -1215,6 +1224,13 @@
 
     <!-- Bottom iOS Tab Bar -->
     <nav class="ios-tabbar">
+      <a href="barcode.html" class="tab-item" title="Back to Barcode App (Home)" style="text-decoration:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5 12 3l9 7.5" />
+          <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-5.5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1V21H18a1 1 0 0 0 1-1V9.5" />
+        </svg>
+        <span>Home</span>
+      </a>
       <button type="button" class="tab-item active" data-tab="calculator">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
           <rect x="4" y="2" width="16" height="20" rx="2" />
@@ -2276,7 +2292,7 @@
     }
 
     // Bind Tab Bar
-    document.querySelectorAll('.tab-item').forEach(btn => {
+    document.querySelectorAll('.tab-item[data-tab]').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
