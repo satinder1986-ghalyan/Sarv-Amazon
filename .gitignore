@@ -1,0 +1,4 @@
+wa-bridge/node_modules/
+wa-bridge/.wwebjs_auth/
+wa-bridge/.wwebjs_cache/
+.DS_Store

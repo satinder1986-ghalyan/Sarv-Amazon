@@ -232,6 +232,10 @@
         .po-btn-amb { background: rgba(245,158,11,.14); color: #b45309; }
         .dark .po-btn-amb { color: #fbbf24; }
         .po-btn-amb:hover { opacity: .88; }
+        .wa-qr-img { width: 210px; height: 210px; border-radius: 14px; border: 1px solid rgba(148,163,184,.35); background: #fff; padding: 6px; margin: 0 auto; display: block; }
+        .wa-grp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .wa-grp-chip { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid rgba(0,122,255,.35); background: rgba(0,122,255,.08); color: #007AFF; cursor: pointer; }
+        .wa-grp-chip:hover { background: #007AFF; color: #fff; }
         @media screen and (max-width: 760px) {
             .adm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .sf-price-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -881,11 +885,35 @@
                             <p class="text-xs font-bold text-slate-800 dark:text-white">Send / Open Mode</p>
                             <div class="plan-seg">
                                 <button type="button" id="waModeApp" onclick="setWaMode('app')">Laptop WhatsApp App</button>
+                                <button type="button" id="waModeLocal" onclick="setWaMode('local')">Free Local Bridge</button>
                                 <button type="button" id="waModeMake" onclick="setWaMode('make')">Make Automation</button>
                                 <button type="button" id="waModeWeb" onclick="setWaMode('web')">Browser (Web)</button>
                             </div>
                         </div>
                         <button type="button" id="waOpenMainBtn" onclick="openWhatsAppTargetUrl()" class="wa-btn px-4 py-2 rounded-xl text-xs font-bold shadow-sm hover:opacity-95 transition flex items-center gap-1.5"><i class="fa-brands fa-whatsapp"></i> Open WhatsApp App</button>
+                    </div>
+                    <div id="waLocalBox" class="hidden pt-2 border-t border-slate-200/60 dark:border-neutral-700 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span id="waLocalStatus" class="text-xs font-bold text-slate-700 dark:text-slate-200">Checking bridge at http://127.0.0.1:3080 ...</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="pollLocalWaStatus(true)" class="adm-btn"><i class="fa-solid fa-rotate"></i> Check / Refresh</button>
+                                <button type="button" id="waLocalGroupsBtn" onclick="loadLocalWaGroups()" class="hidden adm-btn primary"><i class="fa-solid fa-users"></i> Pick Groups</button>
+                                <button type="button" id="waLocalLogoutBtn" onclick="logoutLocalWa()" class="hidden adm-btn danger">Unlink</button>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label for="waLocalUrl" class="text-[11px] font-bold text-slate-500">Bridge URL:</label>
+                            <input type="url" id="waLocalUrl" data-no-caps oninput="saveWaLocalUrl(this.value)" placeholder="http://127.0.0.1:3080" class="fx font-mono" style="flex:1 1 200px;width:auto">
+                        </div>
+                        <div id="waLocalQrWrap" class="hidden text-center p-2 space-y-1">
+                            <img id="waLocalQrImg" alt="WhatsApp QR Code" class="wa-qr-img">
+                            <p class="text-[11px] font-semibold text-slate-500">Phone WhatsApp → Linked Devices → Link a Device → Scan QR</p>
+                        </div>
+                        <div id="waLocalGroupsBox" class="hidden space-y-1">
+                            <p class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Tap any Group to add it below:</p>
+                            <div id="waLocalGroupsList" class="wa-grp-chips"></div>
+                        </div>
+                        <p class="text-[10px] text-slate-500">100% Free: run <code>wa-bridge/START_WHATSAPP_BRIDGE.bat</code> on your Windows laptop to auto-send PDFs directly to numbers &amp; groups.</p>
                     </div>
                     <div id="waMakeBox" class="hidden pt-2 border-t border-slate-200/60 dark:border-neutral-700 space-y-2">
                         <label for="waMakeUrl" class="fl">MAKE.COM CUSTOM WEBHOOK URL <i class="req">*</i></label>
@@ -894,10 +922,10 @@
                             <button type="button" id="waMakeTestBtn" onclick="testMakeWebhook()" class="bg-ios-blue text-white px-3 py-2 rounded-xl text-xs font-bold shadow-sm whitespace-nowrap"><i class="fa-solid fa-bolt mr-1"></i> Test Webhook</button>
                         </div>
                         <p class="text-[10px] text-slate-500">Sends multipart/form-data to Make.com: <b>file</b> (PDF), <b>pdf_base64</b>, <b>po_number</b>, <b>recipient_type</b>, <b>recipient_name</b>, <b>recipient_phone</b>, <b>group_target</b>, <b>message</b>, <b>items_json</b>.</p>
-                        <div class="flex flex-wrap gap-4 pt-1">
-                            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"><input type="checkbox" id="waAutoPoChk" onchange="saveWaAutoFlags()" class="adm-chk"> Auto-send Make Webhook on New PO Save</label>
-                            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"><input type="checkbox" id="waAutoDispChk" onchange="saveWaAutoFlags()" class="adm-chk"> Auto-send Make Webhook when PO Marked DISPATCHED</label>
-                        </div>
+                    </div>
+                    <div id="waAutoBox" class="hidden pt-2 border-t border-slate-200/60 dark:border-neutral-700 flex flex-wrap gap-4">
+                        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"><input type="checkbox" id="waAutoPoChk" onchange="saveWaAutoFlags()" class="adm-chk"> Auto-send PDF on New PO Save</label>
+                        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"><input type="checkbox" id="waAutoDispChk" onchange="saveWaAutoFlags()" class="adm-chk"> Auto-send PDF when PO Marked DISPATCHED</label>
                     </div>
                 </div>
 
@@ -1841,6 +1869,7 @@
         /* ── form helpers ──────────────────────────────────────────────── */
         function closeModal(id) {
             if (id === 'scanPackModal' && typeof stopScanCamera === 'function') stopScanCamera();
+            if (id === 'waModal' && typeof stopWaLocalPoll === 'function') stopWaLocalPoll();
             $(id).classList.add('hidden');
         }
         function setErr(id, msg) { const e = $(id + 'Err'), f = $(id); if (e) e.textContent = msg || ''; if (f) f.classList.toggle('bad', !!msg); return !msg; }
@@ -4123,6 +4152,7 @@
                 try {
                     const waCfg = typeof WA_STATE !== 'undefined' ? {
                         targets: WA_STATE.targets || [], mode: WA_STATE.mode || 'app', makeUrl: WA_STATE.makeUrl || '',
+                        localUrl: WA_STATE.localUrl || 'http://127.0.0.1:3080',
                         autoPo: !!WA_STATE.autoPo, autoDispatch: !!WA_STATE.autoDispatch
                     } : undefined;
                     await rpc('amz_app_settings_save', { p_settings: { users: ADM_STATE.users, matrix: ADM_STATE.matrix, wa: waCfg } });
@@ -4163,7 +4193,8 @@
             if (s.wa && typeof s.wa === 'object' && typeof WA_STATE !== 'undefined') {
                 if (Array.isArray(s.wa.targets)) { WA_STATE.targets = s.wa.targets; lsSet(WA_KEY, WA_STATE.targets); }
                 if (typeof s.wa.makeUrl === 'string') { WA_STATE.makeUrl = s.wa.makeUrl; lsSet(WA_MAKE_KEY, WA_STATE.makeUrl); }
-                if (s.wa.mode === 'app' || s.wa.mode === 'make' || s.wa.mode === 'web') { WA_STATE.mode = s.wa.mode; lsSet(WA_MODE_KEY, WA_STATE.mode); }
+                if (typeof s.wa.localUrl === 'string') { WA_STATE.localUrl = s.wa.localUrl; lsSet(WA_LOCAL_KEY, WA_STATE.localUrl); }
+                if (s.wa.mode === 'app' || s.wa.mode === 'local' || s.wa.mode === 'make' || s.wa.mode === 'web') { WA_STATE.mode = s.wa.mode; lsSet(WA_MODE_KEY, WA_STATE.mode); }
                 if (typeof s.wa.autoPo === 'boolean') { WA_STATE.autoPo = s.wa.autoPo; lsSet(WA_AUTO_PO_KEY, WA_STATE.autoPo); }
                 if (typeof s.wa.autoDispatch === 'boolean') { WA_STATE.autoDispatch = s.wa.autoDispatch; lsSet(WA_AUTO_DISP_KEY, WA_STATE.autoDispatch); }
                 if (typeof paintWaMode === 'function') paintWaMode();
@@ -4582,12 +4613,14 @@
         const WA_KEY = 'sarv_amz_wa_targets_v1';
         const WA_MODE_KEY = 'sarv_amz_wa_mode_v1';
         const WA_MAKE_KEY = 'sarv_amz_wa_make_url_v1';
+        const WA_LOCAL_KEY = 'sarv_amz_wa_local_url_v1';
         const WA_AUTO_PO_KEY = 'sarv_amz_wa_auto_po_v1';
         const WA_AUTO_DISP_KEY = 'sarv_amz_wa_auto_disp_v1';
         const WA_STATE = {
             targets: lsGet(WA_KEY, []),
-            mode: (m => (m === 'web' || m === 'make' ? m : 'app'))(lsGet(WA_MODE_KEY, 'app')),
+            mode: (m => (m === 'web' || m === 'make' || m === 'local' ? m : 'app'))(lsGet(WA_MODE_KEY, 'app')),
             makeUrl: lsGet(WA_MAKE_KEY, ''),
+            localUrl: lsGet(WA_LOCAL_KEY, 'http://127.0.0.1:3080') || 'http://127.0.0.1:3080',
             autoPo: !!lsGet(WA_AUTO_PO_KEY, false),
             autoDispatch: !!lsGet(WA_AUTO_DISP_KEY, false),
             shareOrderId: '', builtPdf: null
@@ -4595,6 +4628,7 @@
         if (!Array.isArray(WA_STATE.targets)) WA_STATE.targets = [];
         function saveWaTargets() { lsSet(WA_KEY, WA_STATE.targets); syncAppSettingsToServer(); }
         function saveWaMakeUrl(v) { WA_STATE.makeUrl = String(v || '').trim(); lsSet(WA_MAKE_KEY, WA_STATE.makeUrl); syncAppSettingsToServer(); }
+        function saveWaLocalUrl(v) { WA_STATE.localUrl = String(v || '').trim().replace(/\/+$/, '') || 'http://127.0.0.1:3080'; lsSet(WA_LOCAL_KEY, WA_STATE.localUrl); syncAppSettingsToServer(); }
         function saveWaAutoFlags() {
             WA_STATE.autoPo = !!($('waAutoPoChk') && $('waAutoPoChk').checked);
             WA_STATE.autoDispatch = !!($('waAutoDispChk') && $('waAutoDispChk').checked);
@@ -4602,33 +4636,111 @@
             lsSet(WA_AUTO_DISP_KEY, WA_STATE.autoDispatch);
             syncAppSettingsToServer();
         }
+        let _waPollTimer = null;
+        function stopWaLocalPoll() { if (_waPollTimer) { clearInterval(_waPollTimer); _waPollTimer = null; } }
+        function startWaLocalPoll() {
+            stopWaLocalPoll();
+            if (WA_STATE.mode !== 'local') return;
+            pollLocalWaStatus(false);
+            _waPollTimer = setInterval(() => {
+                if (WA_STATE.mode !== 'local' || ($('waModal') && $('waModal').classList.contains('hidden'))) { stopWaLocalPoll(); return; }
+                pollLocalWaStatus(false);
+            }, 3000);
+        }
+        function waLocalBase() { return String(($('waLocalUrl') ? $('waLocalUrl').value : WA_STATE.localUrl) || 'http://127.0.0.1:3080').trim().replace(/\/+$/, ''); }
+        async function pollLocalWaStatus(manual) {
+            const stEl = $('waLocalStatus'), qrWrap = $('waLocalQrWrap'), qrImg = $('waLocalQrImg');
+            const grpBtn = $('waLocalGroupsBtn'), outBtn = $('waLocalLogoutBtn');
+            if (!stEl) return;
+            try {
+                const r = await fetch(waLocalBase() + '/status');
+                const d = await r.json();
+                if (d.ready) {
+                    stEl.textContent = 'Connected: ' + ((d.me && d.me.name) || 'WhatsApp') + (d.me && d.me.number ? ' (+' + d.me.number + ')' : '');
+                    if (qrWrap) qrWrap.classList.add('hidden');
+                    if (grpBtn) grpBtn.classList.remove('hidden');
+                    if (outBtn) outBtn.classList.remove('hidden');
+                } else if (d.qrDataUrl) {
+                    stEl.textContent = 'Scan QR code below with WhatsApp mobile app:';
+                    if (qrImg) qrImg.src = d.qrDataUrl;
+                    if (qrWrap) qrWrap.classList.remove('hidden');
+                    if (grpBtn) grpBtn.classList.add('hidden');
+                    if (outBtn) outBtn.classList.add('hidden');
+                } else {
+                    stEl.textContent = 'Bridge status: ' + (d.status || 'Starting...') + (d.error ? ' — ' + d.error : '');
+                    if (qrWrap) qrWrap.classList.add('hidden');
+                    if (grpBtn) grpBtn.classList.add('hidden');
+                    if (outBtn) outBtn.classList.add('hidden');
+                }
+            } catch (e) {
+                stEl.textContent = 'Bridge offline — double-click wa-bridge/START_WHATSAPP_BRIDGE.bat on your laptop.';
+                if (qrWrap) qrWrap.classList.add('hidden');
+                if (grpBtn) grpBtn.classList.add('hidden');
+                if (outBtn) outBtn.classList.add('hidden');
+                if (manual) toast('Local Bridge not running on ' + waLocalBase(), true);
+            }
+        }
+        async function loadLocalWaGroups() {
+            const box = $('waLocalGroupsBox'), list = $('waLocalGroupsList'); if (!box || !list) return;
+            try {
+                const r = await fetch(waLocalBase() + '/groups');
+                const d = await r.json();
+                if (!r.ok || !d.success) throw new Error(d.error || 'Could not load groups');
+                box.classList.remove('hidden');
+                list.innerHTML = (d.groups || []).length
+                    ? d.groups.map(g => `<button type="button" class="wa-grp-chip" onclick="pickLocalWaGroup(${ja(g.id)}, ${ja(g.name)})">${esc(g.name)}</button>`).join('')
+                    : '<span class="text-xs text-slate-400">No WhatsApp groups found.</span>';
+            } catch (e) { toast(e.message || e, true); }
+        }
+        function pickLocalWaGroup(gid, name) {
+            if (WA_STATE.targets.some(t => t.type === 'group' && t.value === gid)) {
+                toast('Group "' + name + '" is already saved'); return;
+            }
+            WA_STATE.targets.push({ id: 'W-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5), type: 'group', name: String(name || 'GROUP').toUpperCase(), value: gid });
+            saveWaTargets();
+            renderWaTargets();
+            toast('Added group "' + name + '"');
+        }
+        async function logoutLocalWa() {
+            if (!(await askConfirm('Unlink current WhatsApp session on Local Bridge?'))) return;
+            try { await fetch(waLocalBase() + '/logout', { method: 'POST' }); toast('WhatsApp unlinked'); pollLocalWaStatus(true); }
+            catch (e) { toast('Failed: ' + (e.message || e), true); }
+        }
         function setWaMode(m) {
-            WA_STATE.mode = (m === 'web' || m === 'make') ? m : 'app';
+            WA_STATE.mode = (m === 'web' || m === 'make' || m === 'local') ? m : 'app';
             lsSet(WA_MODE_KEY, WA_STATE.mode);
             syncAppSettingsToServer();
             paintWaMode();
+            if (WA_STATE.mode === 'local' && $('waModal') && !$('waModal').classList.contains('hidden')) startWaLocalPoll();
+            else stopWaLocalPoll();
         }
         function paintWaMode() {
             if ($('waModeApp')) $('waModeApp').classList.toggle('active', WA_STATE.mode === 'app');
+            if ($('waModeLocal')) $('waModeLocal').classList.toggle('active', WA_STATE.mode === 'local');
             if ($('waModeMake')) $('waModeMake').classList.toggle('active', WA_STATE.mode === 'make');
             if ($('waModeWeb')) $('waModeWeb').classList.toggle('active', WA_STATE.mode === 'web');
+            if ($('waLocalBox')) $('waLocalBox').classList.toggle('hidden', WA_STATE.mode !== 'local');
             if ($('waMakeBox')) $('waMakeBox').classList.toggle('hidden', WA_STATE.mode !== 'make');
+            if ($('waAutoBox')) $('waAutoBox').classList.toggle('hidden', WA_STATE.mode !== 'make' && WA_STATE.mode !== 'local');
             if ($('waMakeUrl') && $('waMakeUrl').value !== WA_STATE.makeUrl) $('waMakeUrl').value = WA_STATE.makeUrl || '';
+            if ($('waLocalUrl') && $('waLocalUrl').value !== WA_STATE.localUrl) $('waLocalUrl').value = WA_STATE.localUrl || 'http://127.0.0.1:3080';
             if ($('waAutoPoChk')) $('waAutoPoChk').checked = !!WA_STATE.autoPo;
             if ($('waAutoDispChk')) $('waAutoDispChk').checked = !!WA_STATE.autoDispatch;
             if ($('waOpenMainBtn')) {
-                $('waOpenMainBtn').classList.toggle('hidden', WA_STATE.mode === 'make');
+                $('waOpenMainBtn').classList.toggle('hidden', WA_STATE.mode === 'make' || WA_STATE.mode === 'local');
                 $('waOpenMainBtn').innerHTML = WA_STATE.mode === 'app'
                     ? '<i class="fa-brands fa-whatsapp"></i> Open WhatsApp App'
                     : '<i class="fa-brands fa-whatsapp"></i> Open WhatsApp Web';
             }
             if ($('waShareNote')) {
-                $('waShareNote').textContent = WA_STATE.mode === 'make'
+                $('waShareNote').textContent = WA_STATE.mode === 'local'
+                    ? 'Free Local Bridge mode: clicking Send automatically delivers the PDF & summary directly into the selected WhatsApp chat or group!'
+                    : WA_STATE.mode === 'make'
                     ? 'Make Automation mode: clicking Send sends the PDF file + PO details + recipient directly to your Make.com Webhook.'
                     : 'Click Send below: PDF downloads automatically & WhatsApp opens with the PO message ready to attach the PDF.';
             }
         }
-        function validMakeUrl(u) { return /^https:\/\/[a-z0-9.-]+\/.+/i.test(String(u || '').trim()); }
+        function validMakeUrl(u) { return /^(https:\/\/[a-z0-9.-]+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)\/.+/i.test(String(u || '').trim()); }
         function blobToBase64(blob) {
             return new Promise((res, rej) => {
                 const rd = new FileReader();
@@ -4662,10 +4774,13 @@
                 if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-bolt mr-1"></i> Test Webhook'; }
             }
         }
-        async function sendViaMakeWebhook(target, btn) {
-            const url = String(($('waMakeUrl') ? $('waMakeUrl').value : WA_STATE.makeUrl) || '').trim();
-            saveWaMakeUrl(url);
-            if (!validMakeUrl(url)) { toast('Enter your Make.com Webhook URL first', true); if ($('waMakeUrl')) $('waMakeUrl').focus(); return; }
+        async function sendViaMakeWebhook(target, btn, overrideUrl) {
+            const isLocal = !!overrideUrl;
+            const url = overrideUrl || String(($('waMakeUrl') ? $('waMakeUrl').value : WA_STATE.makeUrl) || '').trim();
+            if (!isLocal) {
+                saveWaMakeUrl(url);
+                if (!validMakeUrl(url)) { toast('Enter your Webhook URL first', true); if ($('waMakeUrl')) $('waMakeUrl').focus(); return; }
+            }
             const b = WA_STATE.builtPdf;
             if (!b) { toast('Generate PO Planning PDF first', true); return; }
             const oldHtml = btn ? btn.innerHTML : '';
@@ -4697,10 +4812,11 @@
                     stdQty: r.stdQty, packType: r.packType, poQty: r.poQty, packStyle: r.packStyle
                 }))));
                 const r = await fetch(url, { method: 'POST', body: fd });
-                if (!r.ok) throw new Error('HTTP ' + r.status);
-                toast('Sent ' + b.filename + ' to Make Automation (' + target.name + ')!');
+                const jr = await r.json().catch(() => null);
+                if (!r.ok || (jr && jr.success === false)) throw new Error((jr && jr.error) || ('HTTP ' + r.status));
+                toast('Sent ' + b.filename + (isLocal ? ' on WhatsApp (' : ' to Make Automation (') + target.name + ')!');
             } catch (e) {
-                toast('Make Automation send failed: ' + (e.message || e), true);
+                toast((isLocal ? 'Local WhatsApp send failed: ' : 'Webhook send failed: ') + (e.message || e), true);
             } finally {
                 if (btn) { btn.disabled = false; btn.innerHTML = oldHtml; }
             }
@@ -4782,12 +4898,13 @@
             WA_STATE.shareOrderId = '';
             WA_STATE.builtPdf = null;
             $('waTitle').textContent = 'WHATSAPP';
-            $('waSub').textContent = 'Open installed Laptop WhatsApp app & manage saved Numbers / Groups';
+            $('waSub').textContent = 'Send PO PDFs free via Local Bridge, Make Automation, or Laptop WhatsApp App';
             $('waShareBox').classList.add('hidden');
             paintWaMode();
             waTypeChanged();
             renderWaTargets();
             $('waModal').classList.remove('hidden');
+            if (WA_STATE.mode === 'local') startWaLocalPoll();
         }
         async function openPlanWaShare() {
             const order = state.orders.find(o => o.id === planState.poId);
@@ -4809,6 +4926,7 @@
                 waTypeChanged();
                 renderWaTargets();
                 $('waModal').classList.remove('hidden');
+                if (WA_STATE.mode === 'local') startWaLocalPoll();
             } finally {
                 btn.disabled = false; btn.innerHTML = '<i class="fa-brands fa-whatsapp"></i> Share';
             }
@@ -4834,6 +4952,10 @@
         function sendPlanQuickNumber() {
             const phone = normalizeWaPhone($('waQuickNum').value);
             if (phone.length < 10) { toast('Enter a valid 10+ digit mobile number', true); $('waQuickNum').focus(); return; }
+            if (WA_STATE.mode === 'local') {
+                sendViaMakeWebhook({ type: 'individual', name: '+' + phone, value: phone }, $('waQuickSendBtn'), waLocalBase() + '/send');
+                return;
+            }
             if (WA_STATE.mode === 'make') {
                 sendViaMakeWebhook({ type: 'individual', name: '+' + phone, value: phone }, $('waQuickSendBtn'));
                 return;
@@ -4844,6 +4966,10 @@
         }
         function sendPlanViaWa(id, btn) {
             const t = WA_STATE.targets.find(x => x.id === id); if (!t) return;
+            if (WA_STATE.mode === 'local') {
+                sendViaMakeWebhook(t, btn, waLocalBase() + '/send');
+                return;
+            }
             if (WA_STATE.mode === 'make') {
                 sendViaMakeWebhook(t, btn);
                 return;
@@ -4886,11 +5012,14 @@
             }).join('');
         }
 
-        /* ── PO DISPATCH WORKFLOW, SCAN-TO-PACK, CARTON MANIFEST PDF & AUTO MAKE ── */
+        /* ── PO DISPATCH WORKFLOW, SCAN-TO-PACK, CARTON MANIFEST PDF & AUTO WA ── */
         async function maybeTriggerMakeAuto(eventKind, order) {
-            if (!order || !validMakeUrl(WA_STATE.makeUrl)) return;
+            const useLocal = WA_STATE.mode === 'local';
+            const postUrl = useLocal ? (waLocalBase() + '/send') : (validMakeUrl(WA_STATE.makeUrl) ? WA_STATE.makeUrl : '');
+            if (!order || !postUrl) return;
             if (eventKind === 'po_created' && !WA_STATE.autoPo) return;
             if (eventKind === 'po_dispatched' && !WA_STATE.autoDispatch) return;
+            if (useLocal && !(WA_STATE.targets && WA_STATE.targets.length)) return;
             try {
                 const di = order.dispatchInfo || {};
                 const targets = WA_STATE.targets || [];
@@ -4930,8 +5059,8 @@
                     fd.append('pdf_base64', b64);
                     fd.append('filename', built.filename);
                 }
-                const r = await fetch(WA_STATE.makeUrl, { method: 'POST', body: fd });
-                if (r.ok) toast('Auto-sent ' + (order.poNumber || 'PO') + ' webhook to Make.com');
+                const r = await fetch(postUrl, { method: 'POST', body: fd });
+                if (r.ok) toast('Auto-sent ' + (order.poNumber || 'PO') + (useLocal ? ' on WhatsApp Bridge' : ' webhook to Make.com'));
             } catch (e) {}
         }
         function openOrderDispatchModal(orderId) {
