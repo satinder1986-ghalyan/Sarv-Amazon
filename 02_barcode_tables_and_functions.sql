@@ -47,6 +47,7 @@ create table if not exists public.amz_slaves (
   sp          numeric(12,2) not null default 0 check (sp >= 0),
   image       text,
   custom      jsonb not null default '{}'::jsonb,
+  is_active   boolean not null default true,
   sort_no     int  not null default 0,
   rev         int  not null default 1,
   created_by  text, created_at timestamptz not null default now(),
@@ -140,7 +141,7 @@ $$;
 create or replace function public.amz_slave_json_(r public.amz_slaves)
 returns jsonb language sql stable as $$
   select jsonb_build_object('sku', r.sku, 'parentSku', r.parent_sku, 'asin', r.asin, 'color', r.color, 'title', r.title,
-    'mrp', r.mrp, 'sp', r.sp, 'customImage', r.image, 'custom', r.custom, 'sortNo', r.sort_no, 'rev', r.rev,
+    'mrp', r.mrp, 'sp', r.sp, 'customImage', r.image, 'custom', r.custom, 'active', r.is_active, 'sortNo', r.sort_no, 'rev', r.rev,
     'updatedBy', r.updated_by, 'updatedAt', r.updated_at)
 $$;
 create or replace function public.amz_order_json_(r public.amz_orders)
@@ -199,6 +200,7 @@ declare
   v_mrp numeric := public.amz_num_(p, 'mrp');
   v_sp numeric := public.amz_num_(p, 'sp');
   v_img text := nullif(p->>'customImage', '');
+  v_active boolean := coalesce((p->>'active')::boolean, true);
   old public.amz_slaves; r public.amz_slaves; v_dup text;
 begin
   if v_sku = '' then return jsonb_build_object('success', false, 'error', 'SKU_REQUIRED'); end if;
@@ -217,9 +219,9 @@ begin
     if v_dup is not null then return jsonb_build_object('success', false, 'error', 'ASIN_EXISTS', 'key', v_asin, 'other', v_dup); end if;
     select * into old from public.amz_slaves where sku = v_sku for update;
     if found then return jsonb_build_object('success', false, 'error', 'SKU_EXISTS', 'key', v_sku); end if;
-    insert into public.amz_slaves (sku, parent_sku, asin, color, title, mrp, sp, image, custom, sort_no, created_by, updated_by)
+    insert into public.amz_slaves (sku, parent_sku, asin, color, title, mrp, sp, image, custom, is_active, sort_no, created_by, updated_by)
     values (v_sku, v_par, v_asin, upper(public.amz_txt_(p, 'color', 60)), public.amz_txt_(p, 'title', 500), v_mrp, v_sp, v_img,
-            public.amz_custom_(p->'custom'),
+            public.amz_custom_(p->'custom'), v_active,
             coalesce((select max(sort_no) + 1 from public.amz_slaves where parent_sku = v_par), 0), c->>'name', c->>'name')
     returning * into r;
   else
@@ -236,7 +238,9 @@ begin
     update public.amz_slaves set sku = v_sku, parent_sku = v_par, asin = v_asin, color = upper(public.amz_txt_(p, 'color', 60)),
            title = public.amz_txt_(p, 'title', 500), mrp = v_mrp, sp = v_sp,
            image = case when p ? 'customImage' then v_img else image end,
-           custom = public.amz_custom_(p->'custom'), rev = rev + 1, updated_by = c->>'name', updated_at = now()
+           custom = public.amz_custom_(p->'custom'),
+           is_active = case when p ? 'active' then v_active else is_active end,
+           rev = rev + 1, updated_by = c->>'name', updated_at = now()
      where sku = v_old_sku returning * into r;
   end if;
   insert into public.amz_log (by_name, by_id, kind, key, action, before, after)
@@ -300,6 +304,29 @@ declare c jsonb := public.amz_ctx_(p_token);
 begin
   if not coalesce((c->>'ok')::boolean, false) then return jsonb_build_object('success', false, 'error', c->>'error'); end if;
   return public.amz_slave_put_(c, p_row, coalesce(p_new, false), p_rev);
+end $$;
+
+create or replace function public.amz_slave_toggle(p_token text, p_sku text, p_active boolean, p_rev int default null)
+returns jsonb language plpgsql volatile security definer set search_path to 'public' as $$
+declare
+  c jsonb := public.amz_ctx_(p_token);
+  v_sku text := upper(btrim(coalesce(p_sku, '')));
+  old public.amz_slaves; r public.amz_slaves;
+begin
+  if not coalesce((c->>'ok')::boolean, false) then return jsonb_build_object('success', false, 'error', c->>'error'); end if;
+  if v_sku = '' then return jsonb_build_object('success', false, 'error', 'SKU_REQUIRED'); end if;
+  select * into old from public.amz_slaves where sku = v_sku for update;
+  if not found then return jsonb_build_object('success', false, 'error', 'NOT_FOUND', 'key', v_sku); end if;
+  if p_rev is not null and old.rev <> p_rev then
+    return jsonb_build_object('success', false, 'error', 'CONFLICT', 'row', public.amz_slave_json_(old));
+  end if;
+  update public.amz_slaves
+     set is_active = coalesce(p_active, not is_active),
+         rev = rev + 1, updated_by = c->>'name', updated_at = now()
+   where sku = v_sku returning * into r;
+  insert into public.amz_log (by_name, by_id, kind, key, action, before, after)
+  values (c->>'name', c->>'uid', 'SLAVE', v_sku, 'EDIT', to_jsonb(old) - 'image', to_jsonb(r) - 'image');
+  return jsonb_build_object('success', true, 'row', public.amz_slave_json_(r));
 end $$;
 
 -- Admin: a slave, or a parent that has no slaves left
@@ -453,6 +480,7 @@ end $$;
 revoke all on function public.amz_load(text) from public;
 revoke all on function public.amz_parent_save(text, jsonb, boolean, int, jsonb) from public;
 revoke all on function public.amz_slave_save(text, jsonb, boolean, int) from public;
+revoke all on function public.amz_slave_toggle(text, text, boolean, int) from public;
 revoke all on function public.amz_item_delete(text, text, text) from public;
 revoke all on function public.amz_order_save(text, jsonb, int) from public;
 revoke all on function public.amz_order_delete(text, uuid, text) from public;
@@ -461,6 +489,7 @@ revoke all on function public.amz_import(text, jsonb, jsonb) from public;
 grant execute on function public.amz_load(text) to anon, authenticated;
 grant execute on function public.amz_parent_save(text, jsonb, boolean, int, jsonb) to anon, authenticated;
 grant execute on function public.amz_slave_save(text, jsonb, boolean, int) to anon, authenticated;
+grant execute on function public.amz_slave_toggle(text, text, boolean, int) to anon, authenticated;
 grant execute on function public.amz_item_delete(text, text, text) to anon, authenticated;
 grant execute on function public.amz_order_save(text, jsonb, int) to anon, authenticated;
 grant execute on function public.amz_order_delete(text, uuid, text) to anon, authenticated;
