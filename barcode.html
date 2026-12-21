@@ -117,6 +117,36 @@
         .mc-po-meta { display: block; font-size: 10.5px; color: #64748b; margin-top: 4px; line-height: 1.35; }
         .dark .mc-po-meta { color: #94a3b8; }
         .mc-mt { margin-top: 8px; }
+        /* Ship To autocomplete dropdown inside PO modal */
+        .ship-suggest { position: absolute; left: 0; right: 0; top: 100%; z-index: 30; margin-top: 4px; max-height: 210px; overflow-y: auto; border-radius: 12px; border: 1px solid #cbd5e1; background: #fff; box-shadow: 0 10px 25px rgba(0,0,0,.15); }
+        .dark .ship-suggest { background: #1c1c1e; border-color: #404040; }
+        .ship-opt { width: 100%; text-align: left; padding: 8px 10px; border: 0; border-bottom: 1px solid rgba(148,163,184,.2); background: transparent; cursor: pointer; display: block; }
+        .ship-opt:last-child { border-bottom: 0; }
+        .ship-opt:hover, .ship-opt:focus { background: rgba(0,122,255,.1); outline: none; }
+        /* Slave Active / Deactive rows inside Edit Parent & Slave modals */
+        .sl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(148,163,184,.3); background: #f8fafc; }
+        .dark .sl-row { background: #262626; border-color: #404040; }
+        .sl-row.off { opacity: .76; border-style: dashed; }
+        .sl-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 800; }
+        .sl-badge.on { background: rgba(52,199,89,.16); color: #15803d; }
+        .dark .sl-badge.on { color: #4ade80; }
+        .sl-badge.off { background: rgba(255,59,48,.14); color: #dc2626; }
+        .dark .sl-badge.off { color: #f87171; }
+        .sl-btn { padding: 5px 10px; border-radius: 8px; border: 0; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .sl-btn.act { background: #16a34a; color: #fff; }
+        .sl-btn.deact { background: rgba(255,59,48,.14); color: #dc2626; }
+        .dark .sl-btn.deact { color: #f87171; }
+        .sl-btn.ed { background: #e2e8f0; color: #1e293b; }
+        .dark .sl-btn.ed { background: #404040; color: #f1f5f9; }
+        /* WhatsApp Web & Share modal */
+        .wa-dlg { max-width: 680px; width: 100%; max-height: 92vh; }
+        .wa-btn { background: #16a34a; color: #fff; border: 0; }
+        .wa-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(148,163,184,.3); background: #f8fafc; }
+        .dark .wa-row { background: #262626; border-color: #404040; }
+        .wa-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 800; }
+        .wa-badge.ind { background: rgba(0,122,255,.12); color: #007AFF; }
+        .wa-badge.grp { background: rgba(22,163,74,.14); color: #15803d; }
+        .dark .wa-badge.grp { color: #4ade80; }
         /* Admin & User Settings modal (screen only; avoids unbuilt Tailwind classes) */
         .adm-dlg { max-width: 980px; width: 100%; max-height: 92vh; }
         .adm-card { background: #f8fafc; border: 1px solid rgba(148,163,184,.32); border-radius: 16px; padding: 14px; }
@@ -164,11 +194,51 @@
         .dark .adm-note { color: #94a3b8; }
         .adm-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
         .adm-role-cnt { display: block; font-size: 9.5px; font-weight: 700; color: #007AFF; margin-top: 2px; }
+        .sf-price-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+        .sf-margin-note { border-radius: 10px; padding: 7px 11px; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .sf-margin-note.ok { background: rgba(52,199,89,.12); color: #15803d; }
+        .dark .sf-margin-note.ok { color: #4ade80; }
+        .sf-margin-note.warn { background: rgba(245,158,11,.14); color: #b45309; }
+        .dark .sf-margin-note.warn { color: #fbbf24; }
+        .sf-margin-note.bad { background: rgba(255,59,48,.14); color: #b91c1c; }
+        .dark .sf-margin-note.bad { color: #f87171; }
+        .po-status-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .po-status-pill { padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid rgba(148,163,184,.35); background: #fff; color: #475569; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+        .dark .po-status-pill { background: #1c1c1e; color: #cbd5e1; border-color: #3a3a3c; }
+        .po-status-pill.active { background: #007AFF; border-color: #007AFF; color: #fff; }
+        .st-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 6px; text-transform: uppercase; letter-spacing: .03em; }
+        .st-PENDING { background: rgba(100,116,139,.15); color: #475569; }
+        .dark .st-PENDING { background: rgba(148,163,184,.18); color: #cbd5e1; }
+        .st-PACKING { background: rgba(245,158,11,.16); color: #b45309; }
+        .dark .st-PACKING { color: #fbbf24; }
+        .st-READY { background: rgba(0,122,255,.16); color: #007AFF; }
+        .dark .st-READY { color: #60a5fa; }
+        .st-DISPATCHED { background: rgba(34,197,94,.16); color: #15803d; }
+        .dark .st-DISPATCHED { color: #4ade80; }
+        .pack-prog-wrap { display: flex; align-items: center; gap: 8px; min-width: 150px; }
+        .pack-prog-bar { flex: 1; height: 7px; border-radius: 999px; background: rgba(148,163,184,.25); overflow: hidden; min-width: 72px; }
+        .pack-prog-fill { height: 100%; border-radius: 999px; background: #007AFF; transition: width .2s; }
+        .pack-prog-fill.full { background: #22c55e; }
+        .scan-vid-box { position: relative; border-radius: 14px; overflow: hidden; background: #0f172a; border: 1px solid rgba(148,163,184,.25); }
+        .scan-video { width: 100%; max-height: 210px; object-fit: cover; display: block; }
+        .po-imp-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px dashed rgba(0,122,255,.45); background: rgba(0,122,255,.06); }
+        .scan-fb { border-radius: 12px; padding: 8px 12px; font-size: 12px; font-weight: 700; }
+        .scan-fb.ok { background: rgba(34,197,94,.14); color: #15803d; }
+        .dark .scan-fb.ok { color: #4ade80; }
+        .scan-fb.warn { background: rgba(245,158,11,.15); color: #b45309; }
+        .dark .scan-fb.warn { color: #fbbf24; }
+        .scan-fb.bad { background: rgba(255,59,48,.14); color: #b91c1c; }
+        .dark .scan-fb.bad { color: #f87171; }
+        .po-btn-amb { background: rgba(245,158,11,.14); color: #b45309; }
+        .dark .po-btn-amb { color: #fbbf24; }
+        .po-btn-amb:hover { opacity: .88; }
         @media screen and (max-width: 760px) {
             .adm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .sf-price-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media screen and (max-width: 480px) {
             .adm-grid { grid-template-columns: 1fr; }
+            .sf-price-grid { grid-template-columns: 1fr; }
         }
         @media print {
             @page { size: 100mm 100mm; margin: 0; }
@@ -193,7 +263,10 @@
             #parentModal input, #parentModal select, #parentModal textarea,
             #slaveModal input, #slaveModal select, #slaveModal textarea,
             #planningModal input:not([type=checkbox]):not([type=range]), #planningModal select,
-            #adminModal input:not([type=checkbox]):not([type=radio]), #adminModal select { font-size: 16px !important; }
+            #adminModal input:not([type=checkbox]):not([type=radio]), #adminModal select,
+            #waModal input:not([type=checkbox]):not([type=radio]), #waModal select,
+            #dispatchModal input, #dispatchModal select,
+            #scanPackModal input { font-size: 16px !important; }
 
             .fl, .fe, .fh,
             main .text-\[9px\]:not(#thermalLabelContainer *), main .text-\[10px\]:not(#thermalLabelContainer *), main .text-\[11px\]:not(#thermalLabelContainer *),
@@ -201,13 +274,14 @@
             #parentModal .text-\[10px\], #parentModal .text-\[11px\],
             #slaveModal .text-\[10px\], #slaveModal .text-\[11px\] { font-size: 12px !important; }
 
-            main button, header button, #poModal button, #parentModal button, #slaveModal button, #planningModal button, #adminModal button { min-height: 36px; min-width: 36px; }
+            main button, header button, #poModal button, #parentModal button, #slaveModal button, #planningModal button, #adminModal button, #waModal button, #dispatchModal button, #scanPackModal button { min-height: 36px; min-width: 36px; }
 
-            #poModal, #parentModal, #slaveModal, #planningModal, #adminModal { padding: 8px !important; }
-            #poModal > div, #parentModal > div, #slaveModal > div, #planningModal > div, #adminModal > div { max-height: calc(100vh - 16px) !important; max-height: calc(100dvh - 16px) !important; }
+            #poModal, #parentModal, #slaveModal, #planningModal, #adminModal, #waModal, #dispatchModal, #scanPackModal { padding: 8px !important; }
+            #poModal > div, #parentModal > div, #slaveModal > div, #planningModal > div, #adminModal > div, #waModal > div, #dispatchModal > div, #scanPackModal > div { max-height: calc(100vh - 16px) !important; max-height: calc(100dvh - 16px) !important; }
             body:has(#poModal:not(.hidden)) #sarvAppBack, body:has(#parentModal:not(.hidden)) #sarvAppBack,
             body:has(#slaveModal:not(.hidden)) #sarvAppBack, body:has(#planningModal:not(.hidden)) #sarvAppBack,
-            body:has(#adminModal:not(.hidden)) #sarvAppBack { display: none !important; }
+            body:has(#adminModal:not(.hidden)) #sarvAppBack, body:has(#waModal:not(.hidden)) #sarvAppBack,
+            body:has(#dispatchModal:not(.hidden)) #sarvAppBack, body:has(#scanPackModal:not(.hidden)) #sarvAppBack { display: none !important; }
 
             /* long SKUs wrap instead of ending in "..." */
             #parentCardsContainer .truncate, #poSlavesContainer .truncate { white-space: normal; word-break: break-all; }
@@ -340,13 +414,14 @@
 
         <!-- TAB 2: SAVED AMAZON ORDERS -->
         <section id="tab-orders" class="tab-content hidden space-y-4">
-            <div class="flex items-center justify-between bg-white dark:bg-ios-darkCard p-4 rounded-2xl shadow-sm border border-slate-200/60 dark:border-neutral-800">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-ios-darkCard p-4 rounded-2xl shadow-sm border border-slate-200/60 dark:border-neutral-800">
                 <div>
                     <h2 class="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2"><span>Saved Amazon Orders</span><span id="savedOrdersBadge" class="bg-ios-blue text-white text-xs px-2.5 py-0.5 rounded-full font-bold">0</span></h2>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Saved purchase orders, quantities and their thermal labels.</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Saved purchase orders, scan-to-pack verification, dispatch status &amp; thermal labels.</p>
                 </div>
                 <button onclick="openAcceptPOModal()" class="bg-ios-blue text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-sm hover:bg-ios-blue/90 transition"><i class="fa-solid fa-plus mr-1"></i> New Amazon PO</button>
             </div>
+            <div id="poStatusFilterBar" class="po-status-pills"></div>
             <div id="savedOrdersList" class="space-y-4"></div>
         </section>
 
@@ -437,8 +512,11 @@
         <!-- TAB 5: CUSTOM FIELDS & SETTINGS -->
         <section id="tab-shipto" class="tab-content hidden space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <div><h2 class="font-extrabold text-base text-slate-900 dark:text-white">Ship To Locations</h2><p class="text-xs text-slate-500">The code picked on a PO fills its address from here.</p></div>
-                <button onclick="openShipForm()" class="bg-ios-blue text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-sm"><i class="fa-solid fa-plus mr-1"></i> Add Location</button>
+                <div><h2 class="font-extrabold text-base text-slate-900 dark:text-white">Ship To Locations</h2><p class="text-xs text-slate-500">Type any code like DED4, DEL5, BOM5 on a PO to auto-fill the Etrade location &amp; address.</p></div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="shipEtradeBtn" onclick="saveAllEtradeShipTo()" class="bg-emerald-600 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-sm"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Save Etrade India List</button>
+                    <button onclick="openShipForm()" class="bg-ios-blue text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-sm"><i class="fa-solid fa-plus mr-1"></i> Add Location</button>
+                </div>
             </div>
             <div id="shipToList" class="space-y-2"></div>
         </section>
@@ -501,6 +579,7 @@
         <button onclick="openTruckLoad()" id="nav-truck" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition" title="Truck Load Calculator"><i class="fa-solid fa-truck-ramp-box text-base"></i><span class="text-[10px] font-semibold mt-0.5">Truck Load</span></button>
         <button onclick="switchTab('settings')" id="nav-settings" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"><i class="fa-solid fa-sliders text-base"></i><span class="text-[10px] font-semibold mt-0.5">Settings</span></button>
         <button onclick="openPlanningModal()" id="nav-planning" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition" title="PO Packing Planning (PDF / Excel)"><i class="fa-solid fa-clipboard-list text-base"></i><span class="text-[10px] font-semibold mt-0.5">Planning</span></button>
+        <button onclick="openWaModal()" id="nav-whatsapp" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition" title="WhatsApp Web &amp; Contacts / Groups"><i class="fa-brands fa-whatsapp text-base"></i><span class="text-[10px] font-semibold mt-0.5">WhatsApp</span></button>
         <button onclick="openAdminModal()" id="nav-admin" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition" title="Admin &amp; User Settings"><i class="fa-solid fa-user-shield text-base"></i><span class="text-[10px] font-semibold mt-0.5">Admin</span></button>
     </nav>
 
@@ -532,6 +611,16 @@
             </div>
             <div class="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
                 <input type="hidden" id="poEditingId" value="">
+                <div class="po-imp-bar">
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-900 dark:text-white"><i class="fa-solid fa-file-import text-ios-blue mr-1"></i> Auto-Import Amazon PO (Excel / CSV)</p>
+                        <p id="poImportStatus" class="text-[11px] text-slate-500">Upload Amazon Vendor / PO Excel or CSV to auto-fill PO No, Ship To &amp; SKU quantities.</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <input type="file" id="poImportFile" accept=".csv,.xlsx,.xls" onchange="importAmazonPoFile(event)" class="hidden">
+                        <button type="button" id="poImportBtn" onclick="$('poImportFile').click()" class="bg-ios-blue text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm hover:opacity-90 transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-file-excel"></i> Import Excel / CSV</button>
+                    </div>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                     <div>
                         <span class="fl" id="poConfLbl">PO CONFIRMATION <i class="req">*</i></span>
@@ -546,7 +635,7 @@
                         <input type="text" id="poNumberInput" onkeydown="preventSpaceKey(event)" oninput="handlePOSpaceFilter(this)" placeholder="e.g. 4X98A1B2" class="fx font-mono font-bold uppercase">
                         <span class="fe" id="poNumberInputErr"></span>
                     </div>
-                    <div><label for="poShipToCodeInput" class="fl">SHIP TO LOCATION CODE</label><input type="text" id="poShipToCodeInput" maxlength="60" list="dlShipTo" autocomplete="off" oninput="this.value=this.value.toUpperCase(); poShipToChanged()" onchange="poShipToChanged()" placeholder="e.g. DED4-GURUGRAM, HARYANA" class="fx font-mono uppercase"><datalist id="dlShipTo"></datalist><span class="fh" id="poShipToHint"></span></div>
+                    <div class="relative" id="poShipWrap"><label for="poShipToCodeInput" class="fl">SHIP TO LOCATION CODE</label><input type="text" id="poShipToCodeInput" maxlength="60" list="dlShipTo" autocomplete="off" oninput="this.value=this.value.toUpperCase(); poShipToChanged(false)" onchange="poShipToChanged(true)" onfocus="renderPOShipSuggest()" onkeydown="poShipKey(event)" placeholder="Search e.g. DED4, DEL5, BOM5..." class="fx font-mono uppercase"><datalist id="dlShipTo"></datalist><div id="poShipSuggest" class="ship-suggest hidden"></div><span class="fh" id="poShipToHint"></span></div>
                     <div><label for="poPackingDate" class="fl">PACKING DATE</label><input type="date" id="poPackingDate" class="fx"></div>
                     <div><label for="poDispatchDate" class="fl">DISPATCH DATE</label><input type="date" id="poDispatchDate" class="fx"><span class="fe" id="poDispatchDateErr"></span></div>
                     <div><label for="poCheckInDate" class="fl">CHECK-IN DATE &amp; TIME</label><input type="datetime-local" id="poCheckInDate" class="fx"></div>
@@ -639,6 +728,14 @@
                     </div>
                     <div id="pfRows" class="space-y-2"></div>
                 </div>
+                <!-- edit parent only: all Active & Deactive Slave SKUs of this parent -->
+                <div id="pfEditSlavesBox" class="hidden space-y-2 pt-3 border-t border-slate-200/60 dark:border-neutral-800">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-[11px] font-extrabold uppercase tracking-wide text-slate-400">All Slave SKUs of this Parent (Active &amp; Deactive)</p>
+                        <span id="pfEditSlavesStats" class="text-[11px] font-bold text-slate-500"></span>
+                    </div>
+                    <div id="pfEditSlavesList" class="space-y-2"></div>
+                </div>
                 <p id="pfErr" class="fe"></p>
             </div>
             <div class="p-4 border-t border-slate-200/60 dark:border-neutral-800 flex items-center justify-between gap-2">
@@ -676,13 +773,22 @@
                         <div><label for="sfSku" class="fl">SLAVE SKU <i class="req">*</i></label><input id="sfSku" class="fx font-mono font-bold uppercase" placeholder="PARENT-CODE-COLOUR" oninput="this.dataset.typed='1'"><span class="fh" id="sfSkuHint">Filled from the Parent SKU + colour; change it if needed</span><span class="fe" id="sfSkuErr"></span></div>
                     </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sf-price-grid">
                     <div><label for="sfAsin" class="fl">ASIN <i class="req">*</i></label><input id="sfAsin" class="fx font-mono font-bold uppercase" placeholder="B0XXXXXXXX" oninput="this.value=this.value.toUpperCase().replace(/\s+/g,'')"><span class="fh">10 letters / digits</span><span class="fe" id="sfAsinErr"></span></div>
                     <div><label for="sfMrp" class="fl">MRP (₹) <i class="req">*</i></label><input id="sfMrp" type="number" min="0" step="0.01" class="fx font-bold"><span class="fe" id="sfMrpErr"></span></div>
-                    <div><label for="sfSp" class="fl">SELLING PRICE (₹) <i class="req">*</i></label><input id="sfSp" type="number" min="0" step="0.01" class="fx font-bold"><span class="fe" id="sfSpErr"></span></div>
+                    <div><label for="sfSp" class="fl">SELLING PRICE (₹) <i class="req">*</i></label><input id="sfSp" type="number" min="0" step="0.01" oninput="sfPaintMargin()" class="fx font-bold"><span class="fe" id="sfSpErr"></span></div>
+                    <div><label for="sfCost" class="fl">COST PRICE (₹)</label><input id="sfCost" type="number" min="0" step="0.01" oninput="sfPaintMargin()" placeholder="Optional" class="fx font-bold"><span class="fh">For margin &amp; loss alert</span></div>
                 </div>
+                <div id="sfMarginNote" class="hidden"></div>
                 <div data-no-caps><label for="sfTitleIn" class="fl">PRODUCT TITLE <i class="req">*</i> <span class="font-normal text-slate-400">(exact casing kept, prints on the label)</span></label><textarea id="sfTitleIn" rows="3" class="fx"></textarea><span class="fe" id="sfTitleInErr"></span></div>
                 <div id="sfCustom" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                <label class="fx flex items-center justify-between gap-3 cursor-pointer">
+                    <span>
+                        <span class="block text-xs font-bold text-slate-800 dark:text-slate-100">Active Slave SKU</span>
+                        <span id="sfActiveHint" class="block text-[11px] text-slate-500">Active SKUs show in the main window. Untick to Deactivate (remains editable inside Edit Parent SKU).</span>
+                    </span>
+                    <input type="checkbox" id="sfActive" checked class="w-5 h-5 shrink-0">
+                </label>
                 <p id="sfErr" class="fe"></p>
             </div>
             <div class="p-4 border-t border-slate-200/60 dark:border-neutral-800 flex items-center justify-between gap-2">
@@ -746,10 +852,101 @@
             </div>
             <div class="p-4 border-t border-slate-200/60 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50 dark:bg-neutral-800/40">
                 <button type="button" onclick="closeModal('planningModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500">Close</button>
-                <div id="planActions" class="hidden flex items-center gap-2 ml-auto">
+                <div id="planActions" class="hidden flex items-center gap-2 ml-auto flex-wrap">
                     <button type="button" id="planExcelBtn" onclick="downloadPlanningExcel()" class="bg-emerald-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm hover:opacity-95 transition flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i> Download Excel</button>
                     <button type="button" id="planPdfBtn" onclick="downloadPlanningPDF()" class="bg-ios-blue text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm hover:opacity-95 transition flex items-center gap-1.5"><i class="fa-solid fa-file-pdf"></i> Download PDF</button>
+                    <button type="button" id="planShareWaBtn" onclick="openPlanWaShare()" class="wa-btn px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm hover:opacity-95 transition flex items-center gap-1.5"><i class="fa-brands fa-whatsapp"></i> Share</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4B: WHATSAPP WEB & SHARE PLANNING PDF -->
+    <div id="waModal" class="fixed inset-0 z-50 hidden bg-black/60 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="wa-dlg bg-white dark:bg-ios-darkCard rounded-3xl flex flex-col shadow-2xl border border-slate-200/80 dark:border-neutral-800 overflow-hidden">
+            <div class="p-4 border-b border-slate-200/60 dark:border-neutral-800 flex items-center justify-between bg-slate-50/50 dark:bg-neutral-800/40">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-bold text-lg"><i class="fa-brands fa-whatsapp"></i></div>
+                    <div>
+                        <h3 id="waTitle" class="font-bold text-base text-slate-900 dark:text-white">WHATSAPP APP</h3>
+                        <p id="waSub" class="text-[11px] text-slate-500">Opens your installed Laptop WhatsApp app &amp; saved Mobile Numbers / Groups</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('waModal')" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-200/60 dark:bg-neutral-800 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
+                <div class="space-y-3 bg-slate-100/80 dark:bg-neutral-800/60 rounded-2xl p-3 border border-slate-200/60 dark:border-neutral-700">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="min-w-0 space-y-1">
+                            <p class="text-xs font-bold text-slate-800 dark:text-white">Send / Open Mode</p>
+                            <div class="plan-seg">
+                                <button type="button" id="waModeApp" onclick="setWaMode('app')">Laptop WhatsApp App</button>
+                                <button type="button" id="waModeMake" onclick="setWaMode('make')">Make Automation</button>
+                                <button type="button" id="waModeWeb" onclick="setWaMode('web')">Browser (Web)</button>
+                            </div>
+                        </div>
+                        <button type="button" id="waOpenMainBtn" onclick="openWhatsAppTargetUrl()" class="wa-btn px-4 py-2 rounded-xl text-xs font-bold shadow-sm hover:opacity-95 transition flex items-center gap-1.5"><i class="fa-brands fa-whatsapp"></i> Open WhatsApp App</button>
+                    </div>
+                    <div id="waMakeBox" class="hidden pt-2 border-t border-slate-200/60 dark:border-neutral-700 space-y-2">
+                        <label for="waMakeUrl" class="fl">MAKE.COM CUSTOM WEBHOOK URL <i class="req">*</i></label>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="url" id="waMakeUrl" data-no-caps oninput="saveWaMakeUrl(this.value)" placeholder="https://hook.eu2.make.com/xxxxxxxx..." class="fx font-mono" style="flex:1 1 240px;width:auto">
+                            <button type="button" id="waMakeTestBtn" onclick="testMakeWebhook()" class="bg-ios-blue text-white px-3 py-2 rounded-xl text-xs font-bold shadow-sm whitespace-nowrap"><i class="fa-solid fa-bolt mr-1"></i> Test Webhook</button>
+                        </div>
+                        <p class="text-[10px] text-slate-500">Sends multipart/form-data to Make.com: <b>file</b> (PDF), <b>pdf_base64</b>, <b>po_number</b>, <b>recipient_type</b>, <b>recipient_name</b>, <b>recipient_phone</b>, <b>group_target</b>, <b>message</b>, <b>items_json</b>.</p>
+                        <div class="flex flex-wrap gap-4 pt-1">
+                            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"><input type="checkbox" id="waAutoPoChk" onchange="saveWaAutoFlags()" class="adm-chk"> Auto-send Make Webhook on New PO Save</label>
+                            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"><input type="checkbox" id="waAutoDispChk" onchange="saveWaAutoFlags()" class="adm-chk"> Auto-send Make Webhook when PO Marked DISPATCHED</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="waShareBox" class="hidden space-y-3 bg-emerald-500/10 rounded-2xl p-3 border border-slate-200/60 dark:border-neutral-700">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p id="waShareFileLbl" class="text-xs font-extrabold text-slate-900 dark:text-white font-mono truncate"></p>
+                            <p id="waShareNote" class="text-[11px] text-slate-600 dark:text-slate-300">Click Send below: PDF downloads automatically &amp; your Laptop WhatsApp app opens with the PO message ready to attach/drop the PDF.</p>
+                        </div>
+                        <button type="button" id="waNativeShareBtn" onclick="sharePlanNative()" class="hidden bg-ios-blue text-white px-3 py-2 rounded-xl text-xs font-bold shadow-sm flex items-center gap-1.5"><i class="fa-solid fa-share-nodes"></i> Direct File Share</button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="tel" id="waQuickNum" inputmode="numeric" data-no-caps placeholder="Quick mobile no (e.g. 9876543210)" class="fx font-mono" style="flex:1 1 200px;width:auto">
+                        <button type="button" id="waQuickSendBtn" onclick="sendPlanQuickNumber()" class="wa-btn px-4 py-2 rounded-xl text-xs font-bold shadow-sm flex items-center gap-1.5"><i class="fa-brands fa-whatsapp"></i> Send to Number</button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 dark:bg-neutral-800/50 rounded-2xl p-3 border border-slate-200/60 dark:border-neutral-700 space-y-3">
+                    <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Save Individual Mobile No or WhatsApp Group</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div>
+                            <label for="waNewType" class="fl">TYPE</label>
+                            <select id="waNewType" onchange="waTypeChanged()" class="fx font-bold">
+                                <option value="individual">Individual (Mobile No)</option>
+                                <option value="group">WhatsApp Group</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="waNewName" class="fl">NAME <i class="req">*</i></label>
+                            <input type="text" id="waNewName" placeholder="e.g. PACKING TEAM" class="fx font-bold uppercase">
+                        </div>
+                        <div>
+                            <label for="waNewTarget" id="waNewTargetLbl" class="fl">MOBILE NO <i class="req">*</i></label>
+                            <input type="text" id="waNewTarget" data-no-caps placeholder="9876543210 (or 91...)" class="fx font-mono">
+                        </div>
+                    </div>
+                    <p id="waNewHint" class="text-[11px] text-slate-400">10-digit Indian mobile numbers automatically get +91.</p>
+                    <div class="flex justify-end">
+                        <button type="button" onclick="addWaTarget()" class="bg-ios-blue text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm"><i class="fa-solid fa-plus mr-1"></i> Save Contact / Group</button>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <p class="text-xs font-bold text-slate-600 dark:text-slate-300">Saved Numbers &amp; Groups</p>
+                    <div id="waTargetList" class="space-y-2"></div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-200/60 dark:border-neutral-800 flex items-center justify-end gap-2 bg-slate-50/50 dark:bg-neutral-800/40">
+                <button type="button" onclick="closeModal('waModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500">Close</button>
             </div>
         </div>
     </div>
@@ -805,6 +1002,7 @@
                             <div class="plan-seg">
                                 <button type="button" id="admTabUsersBtn" class="active" onclick="switchAdminTab('users')"><i class="fa-solid fa-users mr-1"></i> Users (<span id="admUserCount">1</span>)</button>
                                 <button type="button" id="admTabMatrixBtn" onclick="switchAdminTab('matrix')"><i class="fa-solid fa-table-cells mr-1"></i> Access Matrix</button>
+                                <button type="button" id="admTabLogsBtn" onclick="switchAdminTab('logs')"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Activity Log</button>
                             </div>
                             <button type="button" class="adm-btn" onclick="lockAdminPanel()" title="Lock Admin Panel"><i class="fa-solid fa-lock"></i> Lock</button>
                         </div>
@@ -874,7 +1072,7 @@
                             <button type="button" class="adm-btn" onclick="cancelResetUserPin()">Cancel</button>
                             <span class="fe" id="admResetPinErr"></span>
                         </div>
-                        <p class="adm-note"><i class="fa-solid fa-circle-info mr-1"></i> Default user: <b>ADMIN</b> (Password: <b>1986</b>) cannot be deleted or deactivated. Admin can view or reset any user's 4-digit password here. Note: Users and role permissions are saved in this browser (<code>localStorage</code>).</p>
+                        <p class="adm-note"><i class="fa-solid fa-circle-info mr-1"></i> Default user: <b>ADMIN</b> (Password: <b>1986</b>) cannot be deleted or deactivated. Admin users, role permissions &amp; WhatsApp/Make settings sync across devices when connected to the database (plus browser fallback).</p>
                     </div>
 
                     <!-- TAB B: ACCESS MATRIX -->
@@ -890,11 +1088,135 @@
                             </table>
                         </div>
                     </div>
+
+                    <!-- TAB C: ACTIVITY LOG -->
+                    <div id="admLogsPane" class="hidden space-y-3">
+                        <div class="adm-bar">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label for="admLogKind" class="text-xs font-bold text-slate-600 dark:text-slate-300">Filter:</label>
+                                <select id="admLogKind" onchange="loadAdminLogs()" class="fx font-bold" style="width:160px;padding:6px 10px;">
+                                    <option value="">All Actions</option>
+                                    <option value="ORDER">Orders / POs</option>
+                                    <option value="SLAVE">Slave SKUs</option>
+                                    <option value="PARENT">Parent SKUs</option>
+                                    <option value="SHIPTO">Ship To</option>
+                                    <option value="LAYOUT">Layouts</option>
+                                    <option value="CONFIG">Settings / Users</option>
+                                </select>
+                            </div>
+                            <button type="button" class="adm-btn" onclick="loadAdminLogs()"><i class="fa-solid fa-rotate"></i> Refresh Logs</button>
+                        </div>
+                        <div class="adm-tbl-wrap">
+                            <table class="adm-tbl">
+                                <thead><tr><th>Time</th><th>User</th><th>Type</th><th>Action</th><th>Item</th><th>Details</th></tr></thead>
+                                <tbody id="admLogsTbody"><tr><td colspan="6" class="adm-c adm-note">Click Refresh Logs to view recent activity.</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="p-4 border-t border-slate-200/60 dark:border-neutral-800 flex items-center justify-between gap-2 bg-slate-50/50 dark:bg-neutral-800/40">
                 <span class="adm-note" id="admFooterNote">Default Admin: username <b>ADMIN</b></span>
                 <button type="button" onclick="closeModal('adminModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 6: PO STATUS & DISPATCH DETAILS -->
+    <div id="dispatchModal" class="fixed inset-0 z-50 hidden bg-black/60 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-ios-darkCard rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200/80 dark:border-neutral-800 overflow-hidden">
+            <div class="p-4 border-b border-slate-200/60 dark:border-neutral-800 flex items-center justify-between bg-slate-50/50 dark:bg-neutral-800/40">
+                <div>
+                    <h3 id="dispTitle" class="font-bold text-base text-slate-900 dark:text-white">PO STATUS &amp; DISPATCH DETAILS</h3>
+                    <p id="dispSub" class="text-[11px] text-slate-500">Update workflow stage, transporter &amp; LR / vehicle info</p>
+                </div>
+                <button type="button" onclick="closeModal('dispatchModal')" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-200/60 dark:bg-neutral-800 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 sm:p-6 space-y-3 overflow-y-auto flex-1">
+                <input type="hidden" id="dispOrderId" value="">
+                <div>
+                    <label for="dispStatus" class="fl">PO WORKFLOW STATUS</label>
+                    <select id="dispStatus" class="fx font-bold">
+                        <option value="PENDING">PENDING</option>
+                        <option value="PACKING">PACKING</option>
+                        <option value="READY">READY TO DISPATCH</option>
+                        <option value="DISPATCHED">DISPATCHED</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label for="dispCarrier" class="fl">CARRIER / TRANSPORTER</label><input type="text" id="dispCarrier" placeholder="e.g. ATS / BLUE DART / VRL" oninput="this.value=this.value.toUpperCase()" class="fx uppercase font-bold"></div>
+                    <div><label for="dispLrNo" class="fl">LR / DOCKET NO</label><input type="text" id="dispLrNo" placeholder="e.g. LR-904521" oninput="this.value=this.value.toUpperCase()" class="fx font-mono uppercase font-bold"></div>
+                    <div><label for="dispVehicle" class="fl">VEHICLE NO</label><input type="text" id="dispVehicle" placeholder="e.g. HR55AB1234" oninput="this.value=this.value.toUpperCase()" class="fx font-mono uppercase font-bold"></div>
+                    <div><label for="dispAppt" class="fl">AMAZON APPOINTMENT ID</label><input type="text" id="dispAppt" placeholder="e.g. ISA-882190" oninput="this.value=this.value.toUpperCase()" class="fx font-mono uppercase font-bold"></div>
+                </div>
+                <div><label for="dispPackedBy" class="fl">PACKED / CHECKED BY</label><input type="text" id="dispPackedBy" placeholder="Staff / Incharge name" oninput="this.value=this.value.toUpperCase()" class="fx uppercase font-bold"></div>
+                <div><label for="dispNote" class="fl">DISPATCH NOTE / REMARKS</label><textarea id="dispNote" rows="2" placeholder="Optional dispatch remarks..." class="fx"></textarea></div>
+                <p id="dispErr" class="fe"></p>
+            </div>
+            <div class="p-4 border-t border-slate-200/60 dark:border-neutral-800 flex items-center justify-end gap-2 bg-slate-50/50 dark:bg-neutral-800/40">
+                <button type="button" onclick="closeModal('dispatchModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500">Cancel</button>
+                <button type="button" id="dispSaveBtn" onclick="saveOrderDispatch()" class="bg-ios-blue text-white px-5 py-2 rounded-xl text-xs font-bold shadow-sm hover:opacity-90 transition">Save Status &amp; Dispatch</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 7: SCAN-TO-PACK BARCODE VERIFICATION -->
+    <div id="scanPackModal" class="fixed inset-0 z-50 hidden bg-black/60 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-ios-darkCard rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200/80 dark:border-neutral-800 overflow-hidden">
+            <div class="p-4 border-b border-slate-200/60 dark:border-neutral-800 flex items-center justify-between bg-slate-50/50 dark:bg-neutral-800/40">
+                <div>
+                    <h3 id="scanTitle" class="font-bold text-base text-slate-900 dark:text-white">SCAN TO PACK VERIFICATION</h3>
+                    <p id="scanSub" class="text-[11px] text-slate-500">Scan ASIN or SKU barcode via USB scanner or camera to verify packed quantities</p>
+                </div>
+                <button type="button" onclick="closeModal('scanPackModal')" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-200/60 dark:bg-neutral-800 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
+                <input type="hidden" id="scanOrderId" value="">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-neutral-800/50 rounded-2xl p-3 border border-slate-200/60 dark:border-neutral-700">
+                    <div class="flex-1" style="min-width:200px;">
+                        <label for="scanInput" class="fl">SCAN BARCODE / ASIN / SKU (ENTER)</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="scanInput" autocomplete="off" placeholder="Scan or type ASIN / SKU &amp; press Enter..." oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter'){event.preventDefault();submitScanCode();}" class="fx font-mono font-bold uppercase flex-1 min-w-0">
+                            <button type="button" onclick="submitScanCode()" class="bg-ios-blue text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm whitespace-nowrap">Match</button>
+                            <button type="button" id="scanCamBtn" onclick="toggleScanCamera()" class="adm-btn whitespace-nowrap"><i class="fa-solid fa-camera"></i> Camera</button>
+                        </div>
+                    </div>
+                    <div class="pack-prog-wrap">
+                        <div>
+                            <span class="block text-[10px] font-bold text-slate-400">PACKED PROGRESS</span>
+                            <span id="scanProgressText" class="text-sm font-extrabold text-ios-blue">0 / 0 pcs</span>
+                        </div>
+                        <div class="pack-prog-bar"><div id="scanProgressFill" class="pack-prog-fill" style="width:0%"></div></div>
+                    </div>
+                </div>
+                <div id="scanCamBox" class="hidden space-y-2">
+                    <div class="scan-vid-box">
+                        <video id="scanVideo" playsinline muted class="scan-video"></video>
+                        <canvas id="scanCanvas" class="hidden"></canvas>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] text-slate-500">
+                        <span>Point camera at ASIN / Code 128 barcode</span>
+                        <button type="button" onclick="stopScanCamera()" class="text-ios-red font-bold">Stop Camera</button>
+                    </div>
+                </div>
+                <div id="scanFeedback" class="hidden rounded-xl px-3 py-2 text-xs font-bold"></div>
+                <div class="adm-tbl-wrap">
+                    <table class="adm-tbl">
+                        <thead><tr><th>SKU</th><th>ASIN</th><th>Design</th><th class="adm-c">Ordered</th><th class="adm-c">Packed</th><th class="adm-c">Remaining</th><th class="adm-c">Status</th></tr></thead>
+                        <tbody id="scanTbody"></tbody>
+                    </table>
+                </div>
+                <p id="scanErr" class="fe"></p>
+            </div>
+            <div class="p-4 border-t border-slate-200/60 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50 dark:bg-neutral-800/40">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="scanResetAll()" class="adm-btn danger">Reset All</button>
+                    <button type="button" onclick="scanFillAll()" class="adm-btn">Mark All Packed</button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeModal('scanPackModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500">Cancel</button>
+                    <button type="button" id="scanSaveBtn" onclick="saveScanPackProgress()" class="bg-ios-blue text-white px-5 py-2 rounded-xl text-xs font-bold shadow-sm hover:opacity-90 transition">Save Packed Progress</button>
+                </div>
             </div>
         </div>
     </div>
@@ -1173,7 +1495,12 @@
         const ja = s => esc(JSON.stringify(String(s == null ? '' : s)));
         const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
         const money = v => '₹' + num(v).toLocaleString('en-IN', { maximumFractionDigits: 2 });
-        const tokenOf = () => (window.SARV_GATE && SARV_GATE.token) || (function () { try { return localStorage.getItem('sarv_sso_token') || ''; } catch (e) { return ''; } })();
+        const tokenOf = () => {
+            const sso = (window.SARV_GATE && SARV_GATE.token) || (function () { try { return localStorage.getItem('sarv_sso_token') || ''; } catch (e) { return ''; } })();
+            if (sso) return sso;
+            const u = (typeof ADM_STATE !== 'undefined' && ADM_STATE.activeUser) ? ADM_STATE.activeUser : lsGet('sarv_amz_active_user_v1', 'ADMIN');
+            return u ? 'user:' + u : '';
+        };
         function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
         function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
         // local date (toISOString would give yesterday before 5:30 am in India)
@@ -1252,10 +1579,11 @@
             }
         }
         function applyServer(d) {
-            state.catalog = (d.catalog || []).map(p => Object.assign({}, p, { slaves: (p.slaves || []).map(s => Object.assign({}, s, { mrp: num(s.mrp), sp: num(s.sp) })) }));
+            state.catalog = (d.catalog || []).map(p => Object.assign({}, p, { slaves: (p.slaves || []).map(s => Object.assign({}, s, { mrp: num(s.mrp), sp: num(s.sp), costPrice: num(s.costPrice), active: s.active !== false })) }));
             state.orders = d.orders || [];
             state.customFields = d.customFields && typeof d.customFields === 'object' ? { parent: d.customFields.parent || [], slave: d.customFields.slave || [] } : { parent: [], slave: [] };
             if (d.me) state.me = d.me;
+            if (d.appSettings && typeof applyAppSettingsFromServer === 'function') applyAppSettingsFromServer(d.appSettings);
         }
         function paintStatus() {
             const s = $('dbStatus'), b = $('dbBanner');
@@ -1324,7 +1652,7 @@
             if (document.visibilityState === 'visible' && DB.loaded && !anyModalOpen() && (!DB.at || Date.now() - new Date(DB.at).getTime() > 60000)) reloadAll(false);
         });
         window.addEventListener('online', () => { if (DB.offline) reloadAll(false); });
-        const anyModalOpen = () => ['poModal', 'parentModal', 'slaveModal', 'shipModal', 'planningModal', 'adminModal'].some(id => !$(id).classList.contains('hidden')) || !!(window.SarvDesigner && SarvDesigner.isOpen());
+        const anyModalOpen = () => ['poModal', 'parentModal', 'slaveModal', 'shipModal', 'planningModal', 'adminModal', 'waModal', 'dispatchModal', 'scanPackModal'].some(id => !$(id).classList.contains('hidden')) || !!(window.SarvDesigner && SarvDesigner.isOpen());
 
         function toggleDarkMode() {
             const isDark = document.documentElement.classList.toggle('dark');
@@ -1370,6 +1698,7 @@
             ctx.fillStyle = grad; ctx.fillRect(0, 0, 120, 120);
             const url = canvas.toDataURL(); SWATCH.set(key, url); return url;
         }
+        const isSlaveActive = s => !s || s.active !== false;
         const swatchOf = s => (s && s.customImage) || generateProceduralSwatch(s && s.color);
         const findParent = sku => state.catalog.find(p => p.parentSku === sku);
         function findSlave(sku) { for (const p of state.catalog) { const s = p.slaves.find(x => x.sku === sku); if (s) return { parent: p, slave: s }; } return null; }
@@ -1401,8 +1730,10 @@
             }
             const cards = [];
             state.catalog.forEach(parent => {
+                const activeSlaves = parent.slaves.filter(isSlaveActive);
+                const inactiveCount = parent.slaves.length - activeSlaves.length;
                 const pHit = hit(parentHay(parent), filterQuery);
-                const slaves = pHit ? parent.slaves : parent.slaves.filter(s => hit(slaveHay(s), filterQuery));
+                const slaves = pHit ? activeSlaves : activeSlaves.filter(s => hit(slaveHay(s), filterQuery));
                 if (filterQuery && !pHit && !slaves.length) return;
                 const isExpanded = state.expandedParents[parent.parentSku] !== false || (!!filterQuery && !pHit);
                 const P = ja(parent.parentSku);
@@ -1417,7 +1748,8 @@
                                     <div class="flex items-center gap-2 flex-wrap">
                                         <h3 class="font-black text-base tracking-tight text-slate-900 dark:text-white font-mono uppercase">${esc(parent.parentSku)}</h3>
                                         <span class="bg-slate-900 text-white dark:bg-slate-100 dark:text-black text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider">${esc(parent.brand)}</span>
-                                        <span class="bg-ios-blue/10 text-ios-blue text-xs font-semibold px-2 py-0.5 rounded-full">${parent.slaves.length} Slaves</span>
+                                        <span class="bg-ios-blue/10 text-ios-blue text-xs font-semibold px-2 py-0.5 rounded-full">${activeSlaves.length} Slaves</span>
+                                        ${inactiveCount ? `<button type="button" onclick="openParentForm(${P})" class="sl-badge off" title="View deactivated slaves inside Edit Parent SKU">${inactiveCount} Deactive</button>` : ''}
                                     </div>
                                     <p class="text-xs text-slate-500 font-mono mt-0.5">Parent ASIN: ${esc(parent.parentAsin || '-')} | Size: ${esc(parent.size || '-')} | Wt: ${esc(parent.wt || '-')} | HSN: ${esc(parent.hsn || '-')}</p>
                                     ${customLine(state.customFields.parent, parent.custom)}
@@ -1432,7 +1764,7 @@
                         </div>
                         <div class="${isExpanded ? 'block' : 'hidden'} p-4 bg-slate-100/50 dark:bg-black/40">
                             ${slaves.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${slaves.map(s => renderSlaveCardHtml(parent, s)).join('')}</div>`
-                                : '<p class="text-xs text-slate-400 font-semibold">No Slave SKU yet.</p>'}
+                                : `<p class="text-xs text-slate-400 font-semibold">${inactiveCount ? 'All Slave SKUs are deactivated. Click Edit Parent SKU to reactivate.' : 'No Slave SKU yet.'}</p>`}
                             <div class="mt-3 flex justify-end">
                                 <button onclick="openSlaveForm(${P}, null)" class="text-xs font-bold text-ios-blue bg-white dark:bg-neutral-800 border border-slate-200 dark:border-neutral-700 px-3 py-1.5 rounded-xl shadow-sm hover:bg-slate-50 transition">+ Add New Slave to ${esc(parent.parentSku)}</button>
                             </div>
@@ -1469,6 +1801,7 @@
                             </div>
                             <div class="flex items-center gap-1">
                                 <button onclick="quickPrintStudio(${S})" class="text-slate-500 hover:text-ios-blue p-1 text-xs" title="Open in 4x4 Studio" aria-label="Open in 4x4 Studio"><i class="fa-solid fa-barcode"></i></button>
+                                <button onclick="toggleSlaveActive(${P}, ${S}, false)" class="text-slate-500 hover:text-ios-red p-1 text-xs" title="Deactivate Slave SKU" aria-label="Deactivate Slave SKU"><i class="fa-solid fa-eye-slash"></i></button>
                                 <button onclick="openSlaveForm(${P}, ${S})" class="text-slate-500 hover:text-slate-800 dark:hover:text-white p-1 text-xs" title="Edit Slave SKU" aria-label="Edit Slave SKU"><i class="fa-solid fa-pen"></i></button>
                             </div>
                         </div>
@@ -1479,7 +1812,7 @@
             const rows = [];
             state.catalog.forEach(parent => {
                 const pHit = hit(parentHay(parent), filterQuery);
-                parent.slaves.forEach(slave => {
+                parent.slaves.filter(isSlaveActive).forEach(slave => {
                     if (filterQuery && !pHit && !hit(slaveHay(slave), filterQuery)) return;
                     rows.push(`<tr class="hover:bg-slate-50 dark:hover:bg-neutral-800/50 transition">
                         <td class="p-3"><img src="${esc(swatchOf(slave))}" alt="" class="w-9 h-9 rounded-lg object-cover border border-slate-200 dark:border-neutral-700"></td>
@@ -1506,7 +1839,10 @@
         }
 
         /* ── form helpers ──────────────────────────────────────────────── */
-        function closeModal(id) { $(id).classList.add('hidden'); }
+        function closeModal(id) {
+            if (id === 'scanPackModal' && typeof stopScanCamera === 'function') stopScanCamera();
+            $(id).classList.add('hidden');
+        }
         function setErr(id, msg) { const e = $(id + 'Err'), f = $(id); if (e) e.textContent = msg || ''; if (f) f.classList.toggle('bad', !!msg); return !msg; }
         function clearErrs(root) { root.querySelectorAll('.fe').forEach(e => e.textContent = ''); root.querySelectorAll('.fx.bad').forEach(e => e.classList.remove('bad')); }
         // a field typed in again: its own message goes away at once
@@ -1536,12 +1872,89 @@
             $('pfSize').value = p ? p.size : ''; $('pfWt').value = p ? p.wt : ''; $('pfAsin').value = p ? p.parentAsin : '';
             $('pfCustom').innerHTML = customInputsHtml(state.customFields.parent, p && p.custom, 'pfCf');
             $('pfSlavesBox').classList.toggle('hidden', !!p);
+            $('pfEditSlavesBox').classList.toggle('hidden', !p);
             $('pfRows').innerHTML = '';
             if (!p) pfAddRow();
+            else renderParentEditSlaves(p);
             $('pfDelete').classList.toggle('hidden', !(p && state.me.admin));
             $('pfSave').textContent = p ? 'Save Changes' : 'Save Parent SKU';
             m.classList.remove('hidden');
             setTimeout(() => (p ? $('pfBrand') : $('pfSku')).focus(), 50);
+        }
+        function renderParentEditSlaves(parent) {
+            const box = $('pfEditSlavesList'), stats = $('pfEditSlavesStats');
+            if (!box || !parent) return;
+            const list = parent.slaves || [];
+            const activeCnt = list.filter(isSlaveActive).length, deactiveCnt = list.length - activeCnt;
+            if (stats) stats.textContent = `${activeCnt} Active · ${deactiveCnt} Deactive`;
+            if (!list.length) {
+                box.innerHTML = '<p class="text-xs text-slate-400 font-semibold">This Parent SKU has no Slave SKU yet.</p>';
+                return;
+            }
+            const P = ja(parent.parentSku);
+            box.innerHTML = list.map(s => {
+                const act = isSlaveActive(s), S = ja(s.sku);
+                return `<div class="sl-row ${act ? '' : 'off'}">
+                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                        <img src="${esc(swatchOf(s))}" alt="" class="w-10 h-10 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-neutral-700">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-mono font-bold text-xs uppercase text-slate-900 dark:text-white">${esc(s.sku)}</span>
+                                <span class="sl-badge ${act ? 'on' : 'off'}">${act ? 'ACTIVE' : 'DEACTIVE'}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 font-mono truncate">ASIN: ${esc(s.asin)} | ${esc(s.color)} | SP: ${money(s.sp)} | MRP: ${money(s.mrp)}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="toggleSlaveActive(${P}, ${S}, ${!act})" class="sl-btn ${act ? 'deact' : 'act'}">${act ? 'Deactivate' : 'Activate'}</button>
+                        <button type="button" onclick="openSlaveForm(${P}, ${S})" class="sl-btn ed">Edit</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        async function askAdminPassword(actionLabel) {
+            if (!ADM_STATE.users.length) initAdminUsers();
+            const admins = ADM_STATE.users.filter(u => u.active && u.role === 'ADMIN');
+            const msg = actionLabel || 'Enter 4-digit Admin password to continue.';
+            const typed = (window.IosDialog && IosDialog.prompt)
+                ? await IosDialog.prompt(msg, '', { title: 'Admin Password Required', type: 'password', inputMode: 'numeric', placeholder: '4-digit Admin PIN', ok: 'Verify' })
+                : window.prompt(msg, '');
+            if (typed == null) return false;
+            const pin = String(typed).replace(/\D/g, '').slice(0, 4);
+            if (!/^\d{4}$/.test(pin) || !admins.some(u => u.password === pin)) {
+                toast('Wrong Admin password.', true);
+                return false;
+            }
+            return true;
+        }
+        async function toggleSlaveActive(parentSku, sku, nextActive) {
+            if (!requirePerm('skus_edit')) return;
+            if (!canSave()) return;
+            const f = findSlave(sku); if (!f) return;
+            if (!nextActive && !(await askAdminPassword('Deactivate Slave SKU ' + sku + '?\nEnter 4-digit Admin password.'))) return;
+            try {
+                const d = await rpc('amz_slave_toggle', { p_sku: sku, p_active: !!nextActive, p_rev: f.slave.rev });
+                if (d && d.row) {
+                    f.slave.active = d.row.active !== false;
+                    f.slave.rev = d.row.rev;
+                } else {
+                    f.slave.active = !!nextActive;
+                }
+                toast(sku + (f.slave.active ? ' activated' : ' deactivated'));
+                if (PF && PF.edit === parentSku && !$('parentModal').classList.contains('hidden')) renderParentEditSlaves(f.parent);
+                renderAll();
+                await reloadAll(false);
+                if (PF && PF.edit === parentSku && !$('parentModal').classList.contains('hidden')) {
+                    const pNow = findParent(parentSku);
+                    if (pNow) renderParentEditSlaves(pNow);
+                }
+            } catch (e) {
+                if (e.missing) toast('Server needs sql/09_slave_active_status.sql in Supabase SQL Editor.', true);
+                else {
+                    toast(errText(e), true);
+                    if (e.code === 'CONFLICT' || e.code === 'NOT_FOUND') await reloadAll(false);
+                }
+            }
         }
         let PF_ROW = 0;
         function pfAddRow() {
@@ -1651,14 +2064,26 @@
             $('sfColor').value = s ? s.color : ''; $('sfSku').value = s ? s.sku : ''; $('sfSku').readOnly = false;
             $('sfSku').dataset.typed = s ? '1' : ''; $('sfSkuHint').classList.toggle('hidden', !!s);
             $('sfAsin').value = s ? s.asin : ''; $('sfMrp').value = s ? s.mrp : ''; $('sfSp').value = s ? s.sp : '';
+            if ($('sfCost')) $('sfCost').value = s && s.costPrice > 0 ? s.costPrice : '';
             $('sfTitleIn').value = s ? s.title : '';
             $('sfCustom').innerHTML = customInputsHtml(state.customFields.slave, s && s.custom, 'sfCf');
+            $('sfActive').checked = s ? isSlaveActive(s) : true;
             $('sfPhoto').value = '';
             $('sfDelete').classList.toggle('hidden', !(s && state.me.admin));
             $('sfSave').textContent = s ? 'Save Changes' : 'Save Slave SKU';
-            sfSwatchPaint(); sfAutoSku();
+            sfSwatchPaint(); sfAutoSku(); sfPaintMargin();
             m.classList.remove('hidden');
             setTimeout(() => $('sfColor').focus(), 50);
+        }
+        function sfPaintMargin() {
+            const box = $('sfMarginNote'); if (!box) return;
+            const sp = num($('sfSp') && $('sfSp').value), cost = num($('sfCost') && $('sfCost').value);
+            if (!(cost > 0 && sp > 0)) { box.className = 'hidden'; box.innerHTML = ''; return; }
+            const diff = sp - cost, pct = (diff / sp) * 100;
+            const cls = diff < 0 ? 'bad' : pct < 15 ? 'warn' : 'ok';
+            const tag = diff < 0 ? 'LOSS ALERT' : pct < 15 ? 'LOW MARGIN' : 'HEALTHY MARGIN';
+            box.className = 'sf-margin-note ' + cls;
+            box.innerHTML = `<span><i class="fa-solid ${diff < 0 ? 'fa-triangle-exclamation' : 'fa-chart-line'} mr-1"></i> ${tag}: ${diff >= 0 ? '+' : ''}₹${diff.toFixed(2)} (${pct.toFixed(1)}% of SP)</span><span>Cost ₹${cost.toFixed(2)} vs SP ₹${sp.toFixed(2)}</span>`;
         }
         function sfAutoSku() { const s = $('sfSku'); if (!SF || SF.edit || s.dataset.typed) return; const p = $('sfParent').value, c = cleanSku($('sfColor').value); s.value = p && c ? p + '-' + c : ''; }
         function sfImg() { return SF.img === undefined ? SF.cur : SF.img; }
@@ -1685,12 +2110,15 @@
             if (!SF || !canSave()) return;
             const m = $('slaveModal'); clearErrs(m);
             const o = { parentSku: $('sfParent').value, color: cleanSku($('sfColor').value), sku: cleanSku($('sfSku').value), asin: $('sfAsin').value.trim().toUpperCase(),
-                        mrp: num($('sfMrp').value), sp: num($('sfSp').value), title: $('sfTitleIn').value.trim(), custom: readCustom($('sfCustom')) };
+                        mrp: num($('sfMrp').value), sp: num($('sfSp').value), costPrice: num($('sfCost') ? $('sfCost').value : 0),
+                        title: $('sfTitleIn').value.trim(), custom: readCustom($('sfCustom')),
+                        active: $('sfActive') ? $('sfActive').checked : true };
             let ok = !!o.parentSku || setErr('sfParent', 'Choose the Parent SKU');
             ok = vSlaveRow(o, { c: 'sfColor', s: 'sfSku', a: 'sfAsin', m: 'sfMrp', p: 'sfSp', t: 'sfTitleIn', self: SF.edit }, { sku: new Set(), asin: new Set() }) && ok;
             if (!ok) { $('sfErr').textContent = 'Correct the fields marked in red.'; const b = m.querySelector('.fx.bad'); if (b) b.focus(); return; }
             const was = SF.edit && findSlave(SF.edit);
             if (!ASIN_RE.test(o.asin) && !(was && was.slave.asin === o.asin) && !(await askConfirm('ASIN ' + o.asin + ' is not 10 letters / digits. Save anyway?'))) return;
+            if (was && isSlaveActive(was.slave) && !o.active && !(await askAdminPassword('Deactivate Slave SKU ' + o.sku + '?\nEnter 4-digit Admin password.'))) return;
             if (SF.edit) o.oldSku = SF.edit;
             if (SF.img !== undefined) o.customImage = SF.img;   // only a changed photo is sent (null = removed)
             const btn = $('sfSave'); btn.disabled = true; btn.textContent = 'Saving...';
@@ -1707,6 +2135,10 @@
                 }
                 closeModal('slaveModal'); toast(o.sku + (SF.edit ? ' saved' : ' added'));
                 await reloadAll(false);
+                if (PF && PF.edit && !$('parentModal').classList.contains('hidden')) {
+                    const pNow = findParent(PF.edit);
+                    if (pNow) renderParentEditSlaves(pNow);
+                }
             } catch (e) {
                 if (SF.edit && o.sku !== SF.edit && e.code === 'NOT_FOUND' && e.data && e.data.key === o.sku) {
                     $('sfErr').textContent = 'Server needs sql/07_edit_slave_sku.sql to rename a Slave SKU.';
@@ -1725,26 +2157,106 @@
         }
 
         /* ── SHIP TO LOCATIONS + PO CONFIRMATION (server: sql/AMAZON_PO_CONFIRM_MIGRATION.sql) ── */
+        const ETRADE_SHIP_TO = [
+            { code: 'DED4-GURUGRAM, HARYANA', address: 'ETRADE MARKETING PRIVATE LIMITED EMPORIUM INDUSTRIAL PARK INDIA PVT LTD RAHAKA AND RANIKA SINGHOLA, VILLAGE RAHAKA, GURUGRAM 122103 INDIA' },
+            { code: 'DED1-ALIPUR, NEW DELHI', address: 'ETRADE MARKETING PRIVATE LIMITED BLOCK C, HORIZON URBAN LOGISTICS PARK - WEST DELHI, VILLAGE NANGLI PUNA, TEHSIL ALIPUR, NORTH WEST DELHI, NEW DELHI 110036 INDIA' },
+            { code: 'DED3-FARUKHNAGAR, HARYANA', address: 'ETRADE MARKETING PRIVATE LIMITED BLOCK J2, FARUKHNAGAR LOGISTICS PARKS LLP, FARUKHNAGAR, GURUGRAM, HARYANA 122506 INDIA' },
+            { code: 'DED5-SOHNA, HARYANA', address: 'ETRADE MARKETING PRIVATE LIMITED EMPORIUM INDUSTRIAL PARKS INDIA PVT LTD, ESR SOHNA LOGISTICS PARK, VILLAGE RAHAKA, TEHSIL SOHNA, GURUGRAM, HARYANA 122103 INDIA' },
+            { code: 'DEL2-TAURU, HARYANA', address: 'ETRADE MARKETING PRIVATE LIMITED UNIT NO. 1, KHEWAT/KHATA NO. 373/400, MUSTATIL NO. 31, KILLA NO. 14/2, VILLAGE TAURU, MEWAT (NUH), HARYANA 122105 INDIA' },
+            { code: 'DEL3-SONIPAT, HARYANA', address: 'ETRADE MARKETING PRIVATE LIMITED AGSON GLOBAL LOGISTICS PARK, VILLAGE KISHORA, MAIN G.T. ROAD, SONIPAT, HARYANA 131021 INDIA' },
+            { code: 'DEL4-JAMALPUR, HARYANA', address: 'ETRADE MARKETING PRIVATE LIMITED KH NO. 18//21, 19//25, 34//5, 6, 7/1 MIN, 14/2/2 MIN, 15/1 MIN, 27, 35//1, 7, 8, 9/1, 9/2, 10/1, 10/2, 11 MIN, 12, 13, 14, VILLAGE JAMALPUR, GURUGRAM, HARYANA 122503 INDIA' },
+            { code: 'DEL5-BINOLA, HARYANA', address: 'ETRADE MARKETING PRIVATE LIMITED RECT/KILLA NOS. 38//8/2 MIN, 192//22/1, 196//2/1/1, 37//15/1, 15/2, ADJACENT TO STAREX SCHOOL, VILLAGE BINOLA, NH-8, TEHSIL MANESAR, GURUGRAM, HARYANA 122413 INDIA' },
+            { code: 'DEL8-SOHNA, HARYANA', address: 'ETRADE MARKETING PRIVATE LIMITED EMPORIUM INDUSTRIAL PARKS INDIA PVT LTD, ESR SOHNA LOGISTICS PARK, VILLAGE RAHAKA, TEHSIL SOHNA, SOHNA-BALLABGARH ROAD, GURUGRAM, HARYANA 122103 INDIA' },
+            { code: 'DEX3-BADARPUR, NEW DELHI', address: 'ETRADE MARKETING PRIVATE LIMITED PLOT NO. A-28 (LOWER GROUND FLOOR), MOHAN CO-OPERATIVE INDUSTRIAL ESTATE, MATHURA ROAD, NEW DELHI 110044 INDIA' },
+            { code: 'DEX8-BADARPUR, NEW DELHI', address: 'ETRADE MARKETING PRIVATE LIMITED A-29, MOHAN CO-OPERATIVE INDUSTRIAL ESTATE, MATHURA ROAD, BADARPUR, NEW DELHI 110044 INDIA' },
+            { code: 'BOM3-BHIWANDI, MAHARASHTRA', address: 'ETRADE MARKETING PRIVATE LIMITED 52 K-SQUARE INDUSTRIAL AND LOGISTICS PARK, NEAR PUSHKAR MELA, OFF NH-3, VILLAGE KURUND, TALUKA BHIWANDI, THANE, MAHARASHTRA 421302 INDIA' },
+            { code: 'BOM4-BHIWANDI, MAHARASHTRA', address: 'ETRADE MARKETING PRIVATE LIMITED WB 10/11, RENAISSANCE INDUSTRIAL PARK, VILLAGE VASHERE, POST AMANE, TALUKA BHIWANDI, DIST. THANE, MAHARASHTRA 421302 INDIA' },
+            { code: 'BOM5-BHIWANDI, MAHARASHTRA', address: 'ETRADE MARKETING PRIVATE LIMITED RENAISSANCE INDUSTRIAL SMART CITY, KALYAN SAPE ROAD, VASHERE VILLAGE, AMANE POST, BHIWANDI TALUKA, THANE DISTRICT, MAHARASHTRA 421302 INDIA' },
+            { code: 'BOM7-BHIWANDI, MAHARASHTRA', address: 'ETRADE MARKETING PRIVATE LIMITED BUILDING NO. 5, BGR WAREHOUSING COMPLEX, NEAR SHIV SAGAR HOTEL, VILLAGE VAHULI, BHIWANDI, THANE, MAHARASHTRA 421302 INDIA' },
+            { code: 'BOM8-AMRAVATI, MAHARASHTRA', address: 'ETRADE MARKETING PRIVATE LIMITED 134/1, KOKARDA, ANJANGAON SURJI BRTS ROAD, AMRAVATI, MAHARASHTRA 444814 INDIA' },
+            { code: 'ISK3-BHIWANDI, MAHARASHTRA', address: 'ETRADE MARKETING PRIVATE LIMITED ROYAL WAREHOUSING AND LOGISTICS LLP, SURVEY NO 45, HISSA NO 4A, VILLAGE PISE, AMANE POST, TALUKA BHIWANDI, SAVAD-PISE ROAD, THANE, MAHARASHTRA 421302 INDIA' },
+            { code: 'NAG1-NAGPUR, MAHARASHTRA', address: 'ETRADE MARKETING PRIVATE LIMITED TCI SUPPLY CHAIN SOLUTIONS, PLOT NO. 3, KHASRA NO. 104 (PART), 111 (PART), HINGNA P.S., KHAPRI POST OFFICE, NAGPUR, MAHARASHTRA 441108 INDIA' },
+            { code: 'PNQ3-CHAKAN, PUNE', address: 'ETRADE MARKETING PRIVATE LIMITED BUILDING NO. B01, ESR PUNE ESTATES PVT. LTD., OPP. GRAMPANCHAYAT GODOWN, VILLAGE AMBETHAN, TALUKA KHED, DISTRICT PUNE, MAHARASHTRA 410501 INDIA' },
+            { code: 'AMD2-BAVLA, AHMEDABAD', address: 'ETRADE MARKETING PRIVATE LIMITED PLOT NO. 120 X AND 119 W2, GALLOPS INDUSTRIAL PARK 1, VILLAGE RAJODA, TALUKA BAVLA, DISTRICT AHMEDABAD, GUJARAT 382220 INDIA' },
+            { code: 'BLR4-DEVANAHALLI, BENGALURU', address: 'ETRADE MARKETING PRIVATE LIMITED PLOT 12/P2 (IT SECTOR), HITECH DEFENCE AND AEROSPACE PARK, DEVANAHALLI, BENGALURU, KARNATAKA 562149 INDIA' },
+            { code: 'BLR5-HOSKOTE, BENGALURU', address: 'ETRADE MARKETING PRIVATE LIMITED SURVEY NO. 38/2, 39 & 40, SOUKYA ROAD, KACHARAKANAHALLI VILLAGE, JADIGENAHALLI HOBLI, HOSKOTE TALUKA, BENGALURU RURAL, KARNATAKA 562114 INDIA' },
+            { code: 'BLR7-ANEKAL, BENGALURU', address: 'ETRADE MARKETING PRIVATE LIMITED SY. NO. 524/1-6, 525/1-6, 526/3-6, 527 MADIVALA VILLAGE & SY. NO. 51/1 THATAHANALLI VILLAGE, KASABA HOBLI, ANEKAL TALUK, BENGALURU, KARNATAKA 562107 INDIA' },
+            { code: 'BLR8-DEVANAHALLI, BENGALURU', address: 'ETRADE MARKETING PRIVATE LIMITED BUILDING 2 (WH 2), PLOT NO. 12/P2 (IT SECTOR), HITECH, DEFENCE AND AEROSPACE PARK, DEVANAHALLI, BENGALURU, KARNATAKA 562149 INDIA' },
+            { code: 'BLR9-HOSKOTE, BENGALURU', address: 'ETRADE MARKETING PRIVATE LIMITED SURVEY NO. 01, DASARATHIMMANAHALLI VILLAGE, KASABA HOBLI, HOSKOTE, BENGALURU RURAL, KARNATAKA 562122 INDIA' },
+            { code: 'MAA4-PONNERI, CHENNAI', address: 'ETRADE MARKETING PRIVATE LIMITED NO. 1/B, INDOSPACE AS LOGISTICS PARK, SURVEY NO. 139-157/2, DURAINALLUR VILLAGE, PUDUVOYAL POST, PONNERI TALUK, THIRUVALLUR, TAMIL NADU 601206 INDIA' },
+            { code: 'MAA5-VIRUGAMBAKKAM, CHENNAI', address: 'ETRADE MARKETING PRIVATE LIMITED CENTRAL WAREHOUSE, NO. 1, ARCOT ROAD, VIRUGAMBAKKAM, CHENNAI, TAMIL NADU 600092 INDIA' },
+            { code: 'CJB1-COIMBATORE, TAMIL NADU', address: 'ETRADE MARKETING PRIVATE LIMITED CHETTIPALAYAM, ORATAKUPPAI VILLAGE, PALLADAM MAIN ROAD, COIMBATORE, TAMIL NADU 641201 INDIA' },
+            { code: 'HYD3-SHAMSHABAD, HYDERABAD', address: 'ETRADE MARKETING PRIVATE LIMITED SURVEY NO. 99/1, MAMIDIPALLY VILLAGE, SHAMSHABAD, HYDERABAD, TELANGANA 500108 INDIA' },
+            { code: 'HYD7-KOTTUR, TELANGANA', address: 'ETRADE MARKETING PRIVATE LIMITED SY. NOS. 241-244, 275-284, PENJERLA VILLAGE, KOTTUR MANDAL, MAHABUBNAGAR, HYDERABAD REGION, TELANGANA 509228 INDIA' },
+            { code: 'HYD8-SHAMSHABAD, HYDERABAD', address: 'ETRADE MARKETING PRIVATE LIMITED GMR AIRPORT CITY, SURVEY NO. 99/1, MAMIDIPALLY VILLAGE, SHAMSHABAD, HYDERABAD, TELANGANA 500108 INDIA' },
+            { code: 'CCX1-PANCHLA, HOWRAH', address: 'ETRADE MARKETING PRIVATE LIMITED NDR VANSHIL WAREHOUSE PARK LLP, RAGHUDEVPUR, PANCHLA, HOWRAH, WEST BENGAL 711322 INDIA' },
+            { code: 'CCX2-PANCHLA, HOWRAH', address: 'ETRADE MARKETING PRIVATE LIMITED GANESH COMPLEX, PANCHLA, HOWRAH, WEST BENGAL 711322 INDIA' },
+            { code: 'LKO1-LUCKNOW, UTTAR PRADESH', address: 'ETRADE MARKETING PRIVATE LIMITED KHASRA NO. 472 AND OTHERS, VILLAGE BHUKAPUR, TEHSIL SAROJINI NAGAR, LUCKNOW, UTTAR PRADESH 226401 INDIA' },
+            { code: 'JAI1-BAGRU, JAIPUR', address: 'ETRADE MARKETING PRIVATE LIMITED BAGRU INDUSTRIAL AREA, JAIPUR, RAJASTHAN 303007 INDIA' },
+            { code: 'BBI1-BHUBANESWAR, ODISHA', address: 'ETRADE MARKETING PRIVATE LIMITED IDCO INDUSTRIAL ESTATE, PLOT NO. 920 (P) / 922/2815 (P), GIRINGAPUT, PS CHANDAKA, BHUBANESWAR, KHORDHA, ODISHA 752054 INDIA' },
+            { code: 'KARNAL-HQ, HARYANA', address: 'ETRADE MARKETING PRIVATE LIMITED SCO-205, SECOND FLOOR, SECTOR-12, URBAN ESTATE, KARNAL, HARYANA 132001 INDIA' }
+        ];
         const SHIP_KEY = 'sarv_amz_shipto_v1';
         const extra = { noSql: false };
         const NO_SQL_MSG = 'The Admin must run sql/AMAZON_PO_CONFIRM_MIGRATION.sql in the Supabase SQL Editor first.';
+        function mergeEtradeShipTo(serverRows) {
+            const list = (serverRows || []).map(r => Object.assign({}, r, { preset: false }));
+            const have = new Set(list.map(r => String(r.code || '').toUpperCase()));
+            ETRADE_SHIP_TO.forEach(p => {
+                if (!have.has(p.code)) list.push({ code: p.code, address: p.address, rev: 0, preset: true });
+            });
+            return list.sort((a, b) => a.code.localeCompare(b.code));
+        }
         async function loadShipTo() {
+            let serverRows = [];
             try {
                 const d = await rpc('amz_shipto_list');
-                extra.noSql = false; state.shipTo = d.rows || []; state.nextToken = d.nextToken || ''; lsSet(SHIP_KEY, state.shipTo);
+                extra.noSql = false; serverRows = d.rows || []; state.nextToken = d.nextToken || ''; lsSet(SHIP_KEY, serverRows);
             } catch (e) {
-                if (e.missing) { extra.noSql = true; state.shipTo = []; } else state.shipTo = lsGet(SHIP_KEY, []);
+                if (e.missing) extra.noSql = true;
+                else serverRows = lsGet(SHIP_KEY, []);
             }
+            state.shipTo = mergeEtradeShipTo(serverRows);
             $('dlShipTo').innerHTML = state.shipTo.map(s => `<option value="${esc(s.code)}">${esc(s.address.slice(0, 60))}</option>`).join('');
         }
         function renderShipToTab(query) {
             const list = state.shipTo.filter(s => hit(s.code + ' ' + s.address, query));
-            $('shipToList').innerHTML = extra.noSql ? `<p class="text-xs font-semibold text-red-600">${NO_SQL_MSG}</p>`
-                : !list.length ? `<p class="text-sm font-semibold text-slate-500">${query ? 'No location matches the search.' : 'No Ship To location yet. Add the first one.'}</p>`
-                : list.map(s => `<div class="bg-white dark:bg-ios-darkCard rounded-2xl p-3 border border-slate-200/70 dark:border-neutral-800 flex items-start justify-between gap-3" data-ship="${esc(s.code)}">
-                    <div class="min-w-0"><p class="font-mono font-extrabold text-sm text-slate-900 dark:text-white">${esc(s.code)}</p><p class="text-xs text-slate-500 break-words">${esc(s.address)}</p><p class="text-[11px] text-slate-400">${esc(s.updatedBy || '')}${s.updatedAt ? ' · ' + esc(whenTxt(s.updatedAt)) : ''}</p></div>
-                    <div class="flex gap-2 shrink-0"><button onclick="openShipForm(${ja(s.code)})" class="text-xs font-bold text-ios-blue px-2 py-1">Edit</button>${state.me.admin ? `<button onclick="deleteShipTo(${ja(s.code)})" class="text-xs font-bold text-ios-red px-2 py-1">Delete</button>` : ''}</div>
+            const unsavedCount = state.shipTo.filter(s => s.preset).length;
+            const eBtn = $('shipEtradeBtn');
+            if (eBtn) {
+                eBtn.classList.toggle('hidden', extra.noSql || !unsavedCount);
+                eBtn.innerHTML = `<i class="fa-solid fa-cloud-arrow-up mr-1"></i> Save Etrade India List (${unsavedCount})`;
+            }
+            $('shipToList').innerHTML = !list.length
+                ? `<p class="text-sm font-semibold text-slate-500">${query ? 'No location matches the search.' : 'No Ship To location yet. Add the first one.'}</p>`
+                : (extra.noSql ? `<p class="text-xs font-semibold text-amber-600 mb-2">${NO_SQL_MSG} (Built-in Etrade India list is still ready to use in POs.)</p>` : '')
+                + list.map(s => `<div class="bg-white dark:bg-ios-darkCard rounded-2xl p-3 border border-slate-200/70 dark:border-neutral-800 flex items-start justify-between gap-3" data-ship="${esc(s.code)}">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <p class="font-mono font-extrabold text-sm text-slate-900 dark:text-white">${esc(s.code)}</p>
+                            ${s.preset ? '<span class="bg-ios-blue/10 text-ios-blue text-[10px] font-bold px-2 py-0.5 rounded-md">ETRADE PRESET</span>' : ''}
+                        </div>
+                        <p class="text-xs text-slate-500 break-words">${esc(s.address)}</p>
+                        <p class="text-[11px] text-slate-400">${s.preset ? 'Built-in Etrade India list (click Edit or Save Etrade India List to store on server)' : (esc(s.updatedBy || '') + (s.updatedAt ? ' · ' + esc(whenTxt(s.updatedAt)) : ''))}</p>
+                    </div>
+                    <div class="flex gap-2 shrink-0"><button onclick="openShipForm(${ja(s.code)})" class="text-xs font-bold text-ios-blue px-2 py-1">Edit</button>${!s.preset && state.me.admin ? `<button onclick="deleteShipTo(${ja(s.code)})" class="text-xs font-bold text-ios-red px-2 py-1">Delete</button>` : ''}</div>
                 </div>`).join('');
+        }
+        async function saveAllEtradeShipTo() {
+            if (!requirePerm('shipto_manage')) return;
+            if (!canSave()) return;
+            if (extra.noSql) { toast(NO_SQL_MSG, true); return; }
+            const missing = state.shipTo.filter(s => s.preset);
+            if (!missing.length) { toast('All Etrade India locations are already saved'); return; }
+            const btn = $('shipEtradeBtn'); if (btn) { btn.disabled = true; btn.textContent = 'Saving...'; }
+            let ok = 0, fail = 0;
+            for (const s of missing) {
+                try { await rpc('amz_shipto_save', { p_row: { code: s.code, address: s.address }, p_new: true, p_rev: null }); ok++; }
+                catch (e) { if (e.code === 'CODE_EXISTS') ok++; else fail++; }
+            }
+            if (btn) btn.disabled = false;
+            await loadShipTo(); renderShipToTab(curQuery());
+            toast(ok + ' Etrade India location(s) saved' + (fail ? ' (' + fail + ' failed)' : ''));
         }
         let SHIP_EDIT = null;
         function openShipForm(code) {
@@ -1752,8 +2264,8 @@
             if (extra.noSql) { toast(NO_SQL_MSG, true); return; }
             SHIP_EDIT = code ? state.shipTo.find(s => s.code === code) : null;
             clearErrs($('shipModal'));
-            $('shipTitle').textContent = SHIP_EDIT ? 'EDIT SHIP TO LOCATION' : 'ADD SHIP TO LOCATION';
-            $('shipCode').value = SHIP_EDIT ? SHIP_EDIT.code : ''; $('shipCode').readOnly = !!SHIP_EDIT;
+            $('shipTitle').textContent = SHIP_EDIT && !SHIP_EDIT.preset ? 'EDIT SHIP TO LOCATION' : 'ADD SHIP TO LOCATION';
+            $('shipCode').value = SHIP_EDIT ? SHIP_EDIT.code : ''; $('shipCode').readOnly = !!(SHIP_EDIT && !SHIP_EDIT.preset);
             $('shipAddr').value = SHIP_EDIT ? SHIP_EDIT.address : '';
             $('shipModal').classList.remove('hidden');
         }
@@ -1765,9 +2277,10 @@
             if (!row.code) ok = setErr('shipCode', 'Required') && ok;
             if (!row.address) ok = setErr('shipAddr', 'Required') && ok;
             if (!ok) return;
+            const isNew = !(SHIP_EDIT && !SHIP_EDIT.preset);
             const btn = $('shipSaveBtn'); btn.disabled = true;
             try {
-                await rpc('amz_shipto_save', { p_row: row, p_new: !SHIP_EDIT, p_rev: SHIP_EDIT ? SHIP_EDIT.rev : null });
+                await rpc('amz_shipto_save', { p_row: row, p_new: isNew, p_rev: isNew ? null : SHIP_EDIT.rev });
                 closeModal('shipModal'); toast(row.code + ' saved');
                 await loadShipTo(); renderShipToTab(curQuery());
             } catch (e) { $('shipErr').textContent = errText(e); }
@@ -1803,16 +2316,75 @@
             $('poDemandNote').textContent = asked ? 'Demanded shipping address: ' + asked : '';
             $('poDemandNote').classList.toggle('hidden', !asked);
             const target = $(no ? 'poDemandedInput' : 'poShippingAddressInput');
-            if (!target.value.trim()) poShipToChanged();
+            if (!target.value.trim()) poShipToChanged(false);
         }
-        // a saved code fills the address in use (Demanded one while not confirmed)
-        function poShipToChanged() {
-            const code = $('poShipToCodeInput').value.trim().toUpperCase();
-            const found = state.shipTo.find(s => s.code === code);
+        function matchPOShipToList(q) {
+            const u = String(q || '').trim().toUpperCase();
+            if (!u) return state.shipTo.slice(0, 15);
+            const exact = state.shipTo.filter(s => s.code === u || s.code.split('-')[0] === u);
+            const pref = state.shipTo.filter(s => !exact.includes(s) && s.code.indexOf(u) === 0);
+            const rest = state.shipTo.filter(s => !exact.includes(s) && !pref.includes(s) && hit(s.code + ' ' + s.address, u));
+            return exact.concat(pref, rest).slice(0, 15);
+        }
+        function renderPOShipSuggest() {
+            const box = $('poShipSuggest'), inp = $('poShipToCodeInput');
+            if (!box || !inp) return;
+            const q = inp.value.trim().toUpperCase();
+            const exact = state.shipTo.find(s => s.code === q);
+            if (exact) { box.classList.add('hidden'); return; }
+            const list = matchPOShipToList(q);
+            if (!list.length) { box.classList.add('hidden'); return; }
+            box.innerHTML = list.map(s => `<button type="button" class="ship-opt" onmousedown="event.preventDefault(); pickPOShipTo(${ja(s.code)})">
+                <span class="block font-mono font-bold text-xs text-slate-900 dark:text-white">${esc(s.code)}</span>
+                <span class="block text-[10px] text-slate-500 truncate">${esc(s.address)}</span>
+            </button>`).join('');
+            box.classList.remove('hidden');
+        }
+        function hidePOShipSuggest() { const b = $('poShipSuggest'); if (b) b.classList.add('hidden'); }
+        function pickPOShipTo(code) {
+            const s = state.shipTo.find(x => x.code === code);
+            if (!s) return;
+            $('poShipToCodeInput').value = s.code;
             const target = $(PO_CONF === false ? 'poDemandedInput' : 'poShippingAddressInput');
-            if (found) { if (target.value !== found.address) { target.value = found.address; setErr(target.id, ''); } PO_FILLED = found.address; }
-            else if (PO_FILLED && target.value === PO_FILLED) target.value = '';
-            $('poShipToHint').textContent = found ? 'Address filled from the Ship To list.' : code && !extra.noSql ? 'Not in the Ship To list (add it in the Ship To tab).' : '';
+            if (target) { target.value = s.address; setErr(target.id, ''); }
+            PO_FILLED = s.address;
+            $('poShipToHint').textContent = 'Address filled from the Ship To list.';
+            hidePOShipSuggest();
+        }
+        function poShipKey(e) {
+            if (e.key === 'Escape') { hidePOShipSuggest(); return; }
+            if (e.key === 'Enter') {
+                const list = matchPOShipToList($('poShipToCodeInput').value);
+                if (list.length) { e.preventDefault(); pickPOShipTo(list[0].code); }
+            }
+        }
+        document.addEventListener('click', e => {
+            const w = $('poShipWrap');
+            if (w && !w.contains(e.target)) hidePOShipSuggest();
+        });
+        // a saved code fills the address in use (Demanded one while not confirmed)
+        function poShipToChanged(commit) {
+            const inp = $('poShipToCodeInput');
+            const code = inp.value.trim().toUpperCase();
+            let found = state.shipTo.find(s => s.code === code);
+            if (!found && commit && code) {
+                const prefixMatches = state.shipTo.filter(s => s.code.split('-')[0] === code);
+                if (prefixMatches.length === 1) {
+                    found = prefixMatches[0];
+                    inp.value = found.code;
+                }
+            }
+            const target = $(PO_CONF === false ? 'poDemandedInput' : 'poShippingAddressInput');
+            if (found) {
+                if (target.value !== found.address) { target.value = found.address; setErr(target.id, ''); }
+                PO_FILLED = found.address;
+                hidePOShipSuggest();
+            } else {
+                if (PO_FILLED && target.value === PO_FILLED) target.value = '';
+                if (!commit && document.activeElement === inp) renderPOShipSuggest();
+                else if (commit) hidePOShipSuggest();
+            }
+            $('poShipToHint').textContent = found ? 'Address filled from the Ship To list.' : code ? 'Pick from dropdown or add in Ship To tab.' : '';
         }
 
         /* ── ACCEPT AMAZON PO ──────────────────────────────────────────── */
@@ -1847,6 +2419,8 @@
                 });
             }
             $('poParentSearch').value = '';
+            if ($('poImportFile')) $('poImportFile').value = '';
+            if ($('poImportStatus')) $('poImportStatus').textContent = 'Upload Amazon Vendor / PO Excel or CSV to auto-fill PO No, Ship To & SKU quantities.';
             togglePOParentPanel(false);
             renderPOParentList();
             renderPOSlaves();
@@ -1857,6 +2431,150 @@
             if (!DB.offline) loadShipTo().then(() => { if (PO_CONF === false && !(PO_ORDER && PO_ORDER.token)) $('poNumberInput').value = state.nextToken || 'AUTO'; });
         }
         function closePOModal() { $('poModal').classList.add('hidden'); }
+        function parseCsvRows(text) {
+            const rows = []; let row = [], cell = '', inQ = false;
+            const s = String(text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+            for (let i = 0; i < s.length; i++) {
+                const ch = s[i];
+                if (inQ) {
+                    if (ch === '"' && s[i + 1] === '"') { cell += '"'; i++; }
+                    else if (ch === '"') inQ = false;
+                    else cell += ch;
+                } else {
+                    if (ch === '"') inQ = true;
+                    else if (ch === ',') { row.push(cell.trim()); cell = ''; }
+                    else if (ch === '\n') { row.push(cell.trim()); if (row.some(Boolean)) rows.push(row); row = []; cell = ''; }
+                    else cell += ch;
+                }
+            }
+            if (cell.length || row.length) { row.push(cell.trim()); if (row.some(Boolean)) rows.push(row); }
+            return rows;
+        }
+        function parseImportDate(raw) {
+            const s = String(raw || '').trim(); if (!s) return '';
+            let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+            if (m) return m[1] + '-' + m[2] + '-' + m[3];
+            m = /^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})/.exec(s);
+            if (m) {
+                const y = m[3].length === 2 ? '20' + m[3] : m[3];
+                const a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+                // Prefer DD/MM/YYYY in India unless middle token > 12 (MM/DD/YYYY)
+                const dd = b > 12 ? b : a, mm = b > 12 ? a : b;
+                if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) return y + '-' + String(mm).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+            }
+            const d = new Date(s);
+            if (!isNaN(d)) { const p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+            return '';
+        }
+        function findShipToByCodeHint(raw) {
+            const q = String(raw || '').trim().toUpperCase(); if (!q) return null;
+            const list = allShipTo();
+            const tok = q.split(/[\s,\-/]+/)[0];
+            return list.find(x => x.code.toUpperCase() === q)
+                || list.find(x => tok.length >= 3 && x.code.toUpperCase().startsWith(tok))
+                || list.find(x => tok.length >= 3 && x.code.toUpperCase().includes(tok))
+                || null;
+        }
+        async function importAmazonPoFile(event) {
+            const file = event && event.target && event.target.files && event.target.files[0];
+            if (!file) return;
+            const statusEl = $('poImportStatus'), btn = $('poImportBtn');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Reading...'; }
+            try {
+                let sheetsAoa = [];
+                if (/\.csv$/i.test(file.name)) {
+                    const txt = await file.text();
+                    sheetsAoa = [parseCsvRows(txt)];
+                } else {
+                    const ok = await planLoadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js', () => !!(window.XLSX && window.XLSX.read));
+                    if (!ok) { toast('Excel reader library failed to load (check internet) or save file as .CSV', true); return; }
+                    const buf = await file.arrayBuffer();
+                    const wb = window.XLSX.read(buf, { type: 'array' });
+                    sheetsAoa = wb.SheetNames.map(n => window.XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' }));
+                }
+                let aoa = sheetsAoa[0] || [], hdrIdx = -1, colSku = -1, colAsin = -1, colQty = -1, colPo = -1, colShip = -1, colPack = -1, colDisp = -1;
+                const normH = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+                for (const sRows of sheetsAoa) {
+                    for (let r = 0; r < Math.min(25, sRows.length); r++) {
+                        const cells = (sRows[r] || []).map(normH);
+                        const idxQty = cells.findIndex(h => /^(ordered quantity|order quantity|quantity requested|quantity|qty|ordered|order qty|units|pcs)$/.test(h) || /\bqty\b|ordered quantity/.test(h));
+                        const idxSku = cells.findIndex(h => /^(merchant sku|vendor sku|seller sku|slave sku|sku|model number|model|item code)$/.test(h) || /\bsku\b/.test(h));
+                        const idxAsin = cells.findIndex(h => /^(asin|external id|amazon asin)$/.test(h) || /\basin\b/.test(h));
+                        if (idxQty >= 0 && (idxSku >= 0 || idxAsin >= 0)) {
+                            aoa = sRows; hdrIdx = r; colQty = idxQty; colSku = idxSku; colAsin = idxAsin;
+                            colPo = cells.findIndex(h => /^(po|po no|po number|purchase order|purchase order number)$/.test(h) || /\bpo\b|purchase order/.test(h));
+                            colShip = cells.findIndex(h => /^(ship to|ship to location|fulfillment center|fc|warehouse|destination)$/.test(h) || /ship to|fulfillment/.test(h));
+                            colPack = cells.findIndex(h => /packing date|window start|order date/.test(h));
+                            colDisp = cells.findIndex(h => /dispatch date|window end|expected ship|delivery date/.test(h));
+                            break;
+                        }
+                    }
+                    if (hdrIdx >= 0) break;
+                }
+                if (hdrIdx < 0) {
+                    toast('Could not find SKU/ASIN and Quantity columns in ' + file.name, true);
+                    if (statusEl) statusEl.textContent = 'Header not detected — make sure file has SKU or ASIN column + Quantity column.';
+                    return;
+                }
+                // Scan metadata rows above header for PO # or Ship To FC
+                let metaPo = '', metaShip = '', metaPack = '', metaDisp = '';
+                for (let r = 0; r < hdrIdx; r++) {
+                    const row = aoa[r] || [];
+                    for (let c = 0; c < row.length; c++) {
+                        const k = normH(row[c]), v = String(row[c + 1] || '').trim();
+                        if (!metaPo && /^(po|po no|po number|purchase order|purchase order number)$/.test(k) && v) metaPo = v.replace(/\s+/g, '').toUpperCase();
+                        if (!metaShip && /(ship to|fulfillment center|fc|warehouse)/.test(k) && v) metaShip = v;
+                        if (!metaPack && /packing date|window start|order date/.test(k) && v) metaPack = parseImportDate(v);
+                        if (!metaDisp && /dispatch date|window end|expected ship/.test(k) && v) metaDisp = parseImportDate(v);
+                    }
+                }
+                const bySku = new Map(), byAsin = new Map();
+                state.catalog.forEach(p => (p.slaves || []).forEach(s => {
+                    bySku.set(cleanSku(s.sku), { p, s });
+                    if (s.asin) byAsin.set(String(s.asin).trim().toUpperCase(), { p, s });
+                }));
+                let matchedRows = 0, totalPcs = 0; const unmatched = [];
+                for (let r = hdrIdx + 1; r < aoa.length; r++) {
+                    const row = aoa[r] || [];
+                    const rawQty = String(row[colQty] || '').replace(/[^0-9.-]/g, '');
+                    const qty = Math.max(0, Math.round(Number(rawQty) || 0));
+                    const skuVal = colSku >= 0 ? cleanSku(row[colSku]) : '';
+                    const asinVal = colAsin >= 0 ? String(row[colAsin] || '').trim().toUpperCase() : '';
+                    if (!skuVal && !asinVal) continue;
+                    if (!metaPo && colPo >= 0 && row[colPo]) metaPo = String(row[colPo]).replace(/\s+/g, '').toUpperCase();
+                    if (!metaShip && colShip >= 0 && row[colShip]) metaShip = String(row[colShip]).trim();
+                    if (!metaPack && colPack >= 0 && row[colPack]) metaPack = parseImportDate(row[colPack]);
+                    if (!metaDisp && colDisp >= 0 && row[colDisp]) metaDisp = parseImportDate(row[colDisp]);
+                    if (qty <= 0) continue;
+                    const hitItem = (skuVal && bySku.get(skuVal)) || (asinVal && byAsin.get(asinVal)) || null;
+                    if (!hitItem) { unmatched.push(skuVal || asinVal); continue; }
+                    if (state.poParents.indexOf(hitItem.p.parentSku) < 0) state.poParents.push(hitItem.p.parentSku);
+                    state.poTempQuantities[hitItem.s.sku] = (parseInt(state.poTempQuantities[hitItem.s.sku], 10) || 0) + qty;
+                    matchedRows++; totalPcs += qty;
+                }
+                if (metaPo && !$('poEditingId').value) {
+                    setPOConfirmed(true);
+                    $('poNumberInput').value = metaPo;
+                }
+                if (metaShip) {
+                    const st = findShipToByCodeHint(metaShip);
+                    $('poShipToCodeInput').value = st ? st.code : metaShip.toUpperCase();
+                    poShipToChanged(true);
+                }
+                if (metaPack) $('poPackingDate').value = metaPack;
+                if (metaDisp) $('poDispatchDate').value = metaDisp;
+                renderPOParentList();
+                renderPOSlaves();
+                const summary = 'Imported ' + matchedRows + ' line(s) (' + totalPcs + ' pcs)' + (metaPo ? ' · PO ' + metaPo : '') + (unmatched.length ? ' · Unmatched (' + unmatched.length + '): ' + unmatched.slice(0, 4).join(', ') + (unmatched.length > 4 ? '...' : '') : '');
+                if (statusEl) statusEl.textContent = summary;
+                toast(matchedRows ? 'Imported ' + matchedRows + ' SKU line(s) (' + totalPcs + ' pcs)' : 'No catalog SKUs matched in file', matchedRows === 0);
+            } catch (e) {
+                toast('Import failed: ' + (e.message || e), true);
+            } finally {
+                if (event && event.target) event.target.value = '';
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-file-excel"></i> Import Excel / CSV'; }
+            }
+        }
         function preventSpaceKey(e) { if (e.key === ' ' || e.keyCode === 32) { e.preventDefault(); return false; } }
         function handlePOSpaceFilter(input) { input.value = input.value.replace(/\s+/g, '').toUpperCase(); }
         // The ticked Parent SKUs, in the order they were ticked. What is listed is what gets saved: a parent that is
@@ -1914,19 +2632,19 @@
                         <span class="min-w-0 truncate font-mono font-extrabold text-xs text-ios-blue">${esc(parent.parentSku)} <span class="font-sans font-medium text-slate-400">${esc(parent.brand)}</span></span>
                         <button type="button" onclick="togglePOParent(${ja(parent.parentSku)}, false)" aria-label="Remove ${esc(parent.parentSku)}" class="shrink-0 text-[11px] font-bold text-slate-400">✕ Remove</button>
                     </div>
-                    ${parent.slaves.length ? parent.slaves.map(slave => `
+                ${(() => { const list = parent.slaves.filter(s => isSlaveActive(s) || (state.poTempQuantities[s.sku] || 0) > 0); return list.length ? list.map(slave => `
                     <div class="flex items-center justify-between gap-2 bg-slate-100 dark:bg-neutral-800 p-2.5 rounded-xl border border-slate-200 dark:border-neutral-700">
                         <div class="flex items-center gap-3 min-w-0">
                             <img src="${esc(swatchOf(slave))}" alt="" class="w-8 h-8 rounded-lg object-cover shrink-0">
                             <div class="min-w-0">
-                                <span class="block font-mono font-bold text-xs uppercase truncate text-slate-900 dark:text-white">${esc(slave.sku)}</span>
+                                <span class="block font-mono font-bold text-xs uppercase truncate text-slate-900 dark:text-white">${esc(slave.sku)}${isSlaveActive(slave) ? '' : ' <span class="text-ios-red">(DEACTIVE)</span>'}</span>
                                 <span class="text-[10px] text-slate-500 font-mono">ASIN: ${esc(slave.asin)} | ${esc(slave.color)}</span>
                             </div>
                         </div>
                         <label class="flex items-center gap-2 shrink-0"><span class="text-xs font-semibold text-slate-500">Qty</span>
                             <input type="number" min="0" step="1" data-po-qty="${esc(slave.sku)}" value="${esc(state.poTempQuantities[slave.sku] || 0)}" onfocus="this.select()" oninput="updatePOSlaveQty(${ja(slave.sku)}, this.value)" class="w-20 text-center font-bold text-xs bg-white dark:bg-neutral-900 p-1.5 rounded-lg border border-slate-300 dark:border-neutral-600 outline-none focus:ring-2 focus:ring-ios-blue">
                         </label>
-                    </div>`).join('') : '<p class="text-xs text-slate-400 font-semibold px-1">This Parent SKU has no Slave SKU yet.</p>'}
+                    </div>`).join('') : '<p class="text-xs text-slate-400 font-semibold px-1">This Parent SKU has no active Slave SKU.</p>'; })()}
                 </div>`).join('') : '<p class="text-xs text-slate-400 font-semibold">Select one or more Parent SKUs above.</p>';
             calculatePOMasterPacking();
         }
@@ -2030,6 +2748,7 @@
             }
             row.loosePlan = {};
             plan.rows.forEach(r => { if (r.method) row.loosePlan[r.sku] = r.method; });
+            const isNewPo = !row.id;
             const btn = $('poSaveBtn'); btn.disabled = true; btn.textContent = 'Saving...';
             try {
                 const saved = await rpc('amz_order_save', { p_row: row, p_rev: PO_REV });
@@ -2037,6 +2756,7 @@
                 const savedNo = (saved && saved.row && saved.row.poNumber) || row.poNumber;
                 closePOModal(); toast(row.confirmed ? 'PO ' + savedNo + ' saved' : 'Saved with token ' + savedNo + ' (not confirmed)');
                 await reloadAll(false); switchTab('orders');
+                if (isNewPo && saved && saved.row) maybeTriggerMakeAuto('po_created', saved.row);
                 if (notKept) alert('PO saved, but the loose pcs choice was NOT saved. The Admin must run sql/AMAZON_LOOSE_PLAN_MIGRATION.sql in the Supabase SQL Editor, then choose it again with Edit PO.');
             } catch (e) {
                 $('poSaveErr').textContent = errText(e);
@@ -2044,15 +2764,45 @@
             } finally { btn.disabled = false; btn.textContent = 'Save Order'; }
         }
 
-        /* ── SAVED ORDERS ──────────────────────────────────────────────── */
+        /* ── SAVED ORDERS & WORKFLOW / SCAN / MANIFEST ─────────────────── */
+        let orderStatusFilter = 'ALL';
+        const ORDER_STATUSES = [
+            { key: 'ALL', label: 'All POs' },
+            { key: 'PENDING', label: 'Pending' },
+            { key: 'PACKING', label: 'Packing' },
+            { key: 'READY', label: 'Ready' },
+            { key: 'DISPATCHED', label: 'Dispatched' }
+        ];
+        function setOrderStatusFilter(st) { orderStatusFilter = st || 'ALL'; renderSavedOrdersTab(curQuery()); }
+        const normOrderStatus = o => String((o && o.status) || 'PENDING').toUpperCase();
+        function orderPackedTotals(o) {
+            const pk = (o && o.packedQty && typeof o.packedQty === 'object') ? o.packedQty : {};
+            let ordered = 0, packed = 0;
+            (o && o.items || []).forEach(it => {
+                const q = parseInt(it.qty, 10) || 0;
+                ordered += q;
+                packed += Math.min(q, parseInt(pk[it.sku], 10) || 0);
+            });
+            return { ordered, packed, pct: ordered ? Math.min(100, Math.round((packed / ordered) * 100)) : 0 };
+        }
         function renderSavedOrdersTab(filterQuery = "") {
+            const bar = $('poStatusFilterBar');
+            if (bar) {
+                const counts = { ALL: state.orders.length, PENDING: 0, PACKING: 0, READY: 0, DISPATCHED: 0 };
+                state.orders.forEach(o => { const st = normOrderStatus(o); if (st in counts) counts[st]++; });
+                bar.innerHTML = ORDER_STATUSES.map(s => `<button type="button" onclick="setOrderStatusFilter(${ja(s.key)})" class="po-status-pill ${orderStatusFilter === s.key ? 'active' : ''}">${esc(s.label)} <span class="font-mono">(${counts[s.key] || 0})</span></button>`).join('');
+            }
             const container = $('savedOrdersList');
-            const list = state.orders.filter(o => hit([o.poNumber, o.token, o.shipToCode, o.remarks, o.shippingAddress, o.demandedAddress, o.confirmed === false ? 'not confirmed' : ''].concat(o.items.map(i => i.sku + ' ' + i.asin)).join(' '), filterQuery));
+            const list = state.orders.filter(o => {
+                if (orderStatusFilter !== 'ALL' && normOrderStatus(o) !== orderStatusFilter) return false;
+                const d = o.dispatchInfo || {};
+                return hit([o.poNumber, o.token, o.shipToCode, o.status, d.lrNo, d.vehicleNo, d.apptId, d.carrier, o.remarks, o.shippingAddress, o.demandedAddress, o.confirmed === false ? 'not confirmed' : ''].concat(o.items.map(i => i.sku + ' ' + i.asin)).join(' '), filterQuery);
+            });
             if (!list.length) {
                 container.innerHTML = `<div class="bg-white dark:bg-ios-darkCard rounded-2xl p-8 text-center border border-slate-200/60 dark:border-neutral-800">
                     <i class="fa-solid fa-file-circle-xmark text-4xl text-slate-300 dark:text-neutral-700 mb-2"></i>
-                    <p class="text-sm font-semibold text-slate-500">${filterQuery ? 'No PO matches the search.' : 'No saved Amazon Purchase Order.'}</p>
-                    ${filterQuery ? '' : '<button onclick="openAcceptPOModal()" class="mt-3 text-xs bg-ios-blue text-white font-bold px-4 py-2 rounded-xl">+ Create First Amazon PO</button>'}
+                    <p class="text-sm font-semibold text-slate-500">${(filterQuery || orderStatusFilter !== 'ALL') ? 'No PO matches this filter.' : 'No saved Amazon Purchase Order.'}</p>
+                    ${(filterQuery || orderStatusFilter !== 'ALL') ? '' : '<button onclick="openAcceptPOModal()" class="mt-3 text-xs bg-ios-blue text-white font-bold px-4 py-2 rounded-xl">+ Create First Amazon PO</button>'}
                 </div>`;
                 return;
             }
@@ -2062,6 +2812,8 @@
                 const O = ja(order.id);
                 const plan = AmzBoxes.plan(Object.values(groups).map(g => ({ sku: g.parentSku, total: g.items.reduce((t, i) => t + (parseInt(i.qty) || 0), 0), std: g.stdPackingQty,
                     box: g.items[0].outerBox || (findParent(g.parentSku) || {}).outerBox })), order.loosePlan);
+                const st = normOrderStatus(order), di = order.dispatchInfo || {}, prog = orderPackedTotals(order);
+                const dispParts = [di.carrier ? 'Carrier: ' + di.carrier : '', di.lrNo ? 'LR: ' + di.lrNo : '', di.vehicleNo ? 'Vehicle: ' + di.vehicleNo : '', di.apptId ? 'Appt: ' + di.apptId : '', di.packedBy ? 'By: ' + di.packedBy : ''].filter(Boolean);
                 return `<div class="bg-white dark:bg-ios-darkCard rounded-2xl shadow-sm border border-slate-200/70 dark:border-neutral-800 overflow-hidden">
                     <div class="p-4 bg-slate-50/80 dark:bg-neutral-800/60 border-b border-slate-200/60 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
@@ -2069,17 +2821,29 @@
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <h3 class="font-extrabold text-base tracking-tight text-slate-900 dark:text-white font-mono uppercase">${order.confirmed === false ? 'TOKEN' : 'PO'}: ${esc(order.poNumber)}</h3>
+                                    <span class="st-badge st-${esc(st)}">${esc(st)}</span>
                                     ${order.confirmed === false ? '<span class="bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">NOT CONFIRMED</span>' : order.token ? `<span class="text-[10px] font-mono text-slate-400">was ${esc(order.token)}</span>` : ''}
                                     ${order.shipToCode ? `<span class="bg-ios-blue text-white text-[10px] font-bold px-2 py-0.5 rounded-md uppercase">${esc(order.shipToCode)}</span>` : ''}
                                 </div>
                                 <p class="text-xs text-slate-500 font-mono mt-0.5">Packing: ${esc(dmy(order.packingDate) || 'N/A')} | Dispatch: ${esc(dmy(order.dispatchDate) || 'N/A')}${order.checkInDate ? ' | Check-in: ' + esc(String(order.checkInDate).replace('T', ' ')) : ''}</p>
+                                <div class="flex items-center gap-3 flex-wrap mt-1">
+                                    <div class="pack-prog-wrap">
+                                        <span class="text-[10px] font-bold text-slate-500">Packed: ${prog.packed}/${prog.ordered} (${prog.pct}%)</span>
+                                        <div class="pack-prog-bar"><div class="pack-prog-fill ${prog.pct >= 100 ? 'full' : ''}" style="width:${prog.pct}%"></div></div>
+                                    </div>
+                                    ${dispParts.length ? `<span class="text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">${esc(dispParts.join(' | '))}</span>` : ''}
+                                </div>
                                 <p class="text-[11px] text-slate-400">${esc(order.createdBy || '')}${order.createdAt ? ' · ' + esc(whenTxt(order.createdAt)) : ''}${order.updatedBy && order.updatedAt !== order.createdAt ? ' · edited by ' + esc(order.updatedBy) + ' ' + esc(whenTxt(order.updatedAt)) : ''}</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <button onclick="quickPrintMasterPO(${O})" class="bg-ios-indigo/10 text-ios-indigo hover:bg-ios-indigo/20 text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5"><i class="fa-solid fa-box"></i> Master Sticker</button>
-                            <button onclick="sendPOToQueue(${O})" class="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5"><i class="fa-solid fa-print"></i> Send to 4x4 Queue</button>
-                            <button onclick="openAcceptPOModal(${O})" class="bg-slate-200/70 dark:bg-neutral-700 text-slate-700 dark:text-slate-200 text-xs font-bold px-3 py-1.5 rounded-xl hover:bg-slate-300">Edit PO</button>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button onclick="openScanPackModal(${O})" class="bg-ios-blue/10 text-ios-blue hover:opacity-90 text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5"><i class="fa-solid fa-barcode"></i> Scan &amp; Pack</button>
+                            <button onclick="openOrderDispatchModal(${O})" class="po-btn-amb text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5"><i class="fa-solid fa-truck-fast"></i> Status / Dispatch</button>
+                            <button onclick="downloadOrderManifestPDF(${O})" class="bg-slate-200/70 dark:bg-neutral-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300 text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5"><i class="fa-solid fa-boxes-packing"></i> Manifest PDF</button>
+                            <button onclick="openTruckLoad(${O})" class="bg-ios-blue text-white hover:opacity-90 text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5"><i class="fa-solid fa-truck-ramp-box"></i> Truck Load</button>
+                            <button onclick="quickPrintMasterPO(${O})" class="bg-ios-indigo/10 text-ios-indigo hover:bg-ios-indigo/20 text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5"><i class="fa-solid fa-box"></i> Master Sticker</button>
+                            <button onclick="sendPOToQueue(${O})" class="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:opacity-90 text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5"><i class="fa-solid fa-print"></i> 4x4 Queue</button>
+                            <button onclick="openAcceptPOModal(${O})" class="bg-slate-200/70 dark:bg-neutral-700 text-slate-700 dark:text-slate-200 text-xs font-bold px-2.5 py-1.5 rounded-xl hover:bg-slate-300">Edit PO</button>
                             ${state.me.admin ? `<button onclick="deleteAmazonPO(${O})" title="Delete PO (Admin)" aria-label="Delete PO" class="bg-ios-red/10 text-ios-red hover:bg-ios-red/20 text-xs font-bold px-2.5 py-1.5 rounded-xl"><i class="fa-solid fa-trash"></i></button>` : ''}
                         </div>
                     </div>
@@ -2296,9 +3060,11 @@
         }
         function populateStudioSelect() {
             const select = $('studioSkuSelect'), keep = state.studioCurrentSku && state.studioCurrentSku.slave.sku;
-            select.innerHTML = state.catalog.filter(p => p.slaves.length).map(p => `<optgroup label="${esc(p.parentSku + ' (' + p.brand + ')')}">${p.slaves.map(s => `<option value="${esc(s.sku)}">${esc(s.sku + ' - ' + s.color)}</option>`).join('')}</optgroup>`).join('');
+            select.innerHTML = state.catalog.filter(p => p.slaves.some(isSlaveActive)).map(p => `<optgroup label="${esc(p.parentSku + ' (' + p.brand + ')')}">${p.slaves.filter(isSlaveActive).map(s => `<option value="${esc(s.sku)}">${esc(s.sku + ' - ' + s.color)}</option>`).join('')}</optgroup>`).join('');
             $('studioDesignBtn').classList.toggle('hidden', !state.me.admin);
-            const first = keep && findSlave(keep) ? keep : (state.catalog.find(p => p.slaves.length) || { slaves: [{}] }).slaves[0].sku;
+            const firstActive = (state.catalog.find(p => p.slaves.some(isSlaveActive)) || { slaves: [] }).slaves.find(isSlaveActive);
+            const keepFound = keep && findSlave(keep);
+            const first = (keepFound && isSlaveActive(keepFound.slave)) ? keep : (firstActive && firstActive.sku);
             if (first) { select.value = first; loadStudioSku(first, state.studioKind !== 'slave'); } else { state.studioCurrentSku = null; if (state.studioKind === 'slave') paintStudio(); }
         }
         function populateStudioPoSelect() {
@@ -2643,8 +3409,8 @@
         const DEMO = { parent: { parentSku: 'SARV-DEMO', brand: 'SARV', hsn: '63014000', size: '220X240 CM', stdPackingQty: 6, slaves: [] },
             slave: { sku: 'SARV-DEMO-CAMEL', asin: 'B0DEMO1234', color: 'CAMEL', title: 'SARV INDIA Mink Blanket Double Bed Ultra Soft Embossed Design', mrp: 2999, sp: 1499 } };
         function designSamples(kind) {
-            const list = kind === 'master' ? state.catalog.filter(p => p.slaves.length).map(p => ({ id: p.parentSku, label: p.parentSku + ' (' + p.brand + ')' }))
-                : state.catalog.reduce((a, p) => a.concat(p.slaves.map(s => ({ id: s.sku, label: s.sku + ' - ' + s.color }))), []);
+            const list = kind === 'master' ? state.catalog.filter(p => p.slaves.some(isSlaveActive)).map(p => ({ id: p.parentSku, label: p.parentSku + ' (' + p.brand + ')' }))
+                : state.catalog.reduce((a, p) => a.concat(p.slaves.filter(isSlaveActive).map(s => ({ id: s.sku, label: s.sku + ' - ' + s.color }))), []);
             return list.length ? list : [{ id: '', label: 'Sample data' }];
         }
         // real catalog data; a field with nothing in it shows its own name, so every box can be seen while designing
@@ -2881,6 +3647,8 @@
             { key: 'hsn', label: 'HSN', on: true, align: 'center' },
             { key: 'mrp', label: 'MRP', on: true, align: 'right' },
             { key: 'sp', label: 'Selling Price', on: true, align: 'right' },
+            { key: 'costPrice', label: 'Cost Price', on: false, align: 'right' },
+            { key: 'margin', label: 'Margin (Rs / %)', on: false, align: 'right' },
             { key: 'stdQty', label: 'Std Packing Qty', on: true, align: 'center' },
             { key: 'packType', label: 'Slave Packing Type', on: true, align: 'center' },
             { key: 'poQty', label: 'Total PO Qty', on: true, align: 'center' },
@@ -2963,13 +3731,20 @@
                 if (!rem) packStyle = full + ' Full Carton' + (full === 1 ? '' : 's') + ' (' + full + ' × ' + stdQty + ')';
                 else if (full > 0) packStyle = full + ' Full (' + full + ' × ' + stdQty + ') + ' + rem + ' Loose · ' + styleName;
                 else packStyle = rem + ' Loose · ' + styleName;
+                const mrp = num(it.mrp != null ? it.mrp : (slave && slave.mrp));
+                const sp = num(it.sp != null ? it.sp : (slave && slave.sp));
+                const costPrice = num(slave && slave.costPrice);
+                const marginRs = costPrice > 0 ? (sp - costPrice) : null;
+                const marginPct = (costPrice > 0 && sp > 0) ? ((sp - costPrice) / sp) * 100 : null;
                 return {
                     photo: swatchOf({ color: it.color || (slave && slave.color), customImage: slave && slave.customImage }),
                     sku: it.sku,
                     asin: it.asin || (slave && slave.asin) || '-',
                     hsn: it.hsn || parent.hsn || '-',
-                    mrp: num(it.mrp != null ? it.mrp : (slave && slave.mrp)),
-                    sp: num(it.sp != null ? it.sp : (slave && slave.sp)),
+                    mrp,
+                    sp,
+                    costPrice,
+                    margin: marginRs === null ? '-' : (marginRs >= 0 ? '+' : '') + marginRs.toFixed(0) + ' (' + marginPct.toFixed(0) + '%)',
                     stdQty,
                     packType: it.slavePackingType || parent.slavePackingType || '-',
                     poQty,
@@ -2986,7 +3761,8 @@
             };
         }
         function planCellText(r, key, mode) {
-            if (key === 'mrp' || key === 'sp') {
+            if (key === 'mrp' || key === 'sp' || key === 'costPrice') {
+                if (key === 'costPrice' && !(num(r[key]) > 0)) return '-';
                 const n = num(r[key]).toLocaleString('en-IN', { maximumFractionDigits: 2 });
                 return mode === 'pdf' ? 'Rs. ' + n : '₹' + n;
             }
@@ -3116,69 +3892,80 @@
                 img.src = src;
             });
         }
+        async function buildPlanningPdf(order) {
+            const cols = planActiveCols();
+            if (!cols.length) { toast('Select at least one column', true); return null; }
+            const ok1 = await planLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => !!(window.jspdf && window.jspdf.jsPDF));
+            const ok2 = ok1 && await planLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js', () => !!(window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API && window.jspdf.jsPDF.API.autoTable));
+            if (!ok2) { toast('PDF library could not load (check internet connection)', true); return null; }
+            const data = planData(order);
+            const photoIdx = cols.findIndex(c => c.key === 'photo');
+            const rowImgs = photoIdx >= 0 ? await Promise.all(data.rows.map(r => toRasterDataUrl(r.photo, 120))) : [];
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: planState.orient === 'portrait' ? 'p' : 'l', unit: 'mm', format: 'a4' });
+            const fs = planState.fontSize;
+            doc.setFontSize(Math.min(18, fs + 4)); doc.setFont('helvetica', 'bold');
+            doc.text((order.confirmed === false ? 'TOKEN: ' : 'PO: ') + order.poNumber + ' — PACKING PLANNING', 10, 12);
+            doc.setFontSize(Math.max(8, fs - 1.5)); doc.setFont('helvetica', 'normal');
+            const meta = [
+                order.shipToCode ? 'Ship To: ' + order.shipToCode : '',
+                'Packing: ' + (dmy(order.packingDate) || 'N/A'),
+                'Dispatch: ' + (dmy(order.dispatchDate) || 'N/A'),
+                'SKUs: ' + data.rows.length,
+                'Total Qty: ' + data.totalQty + ' Pcs',
+                'Master Boxes: ' + data.totalBoxes
+            ].filter(Boolean).join('   |   ');
+            doc.text(meta, 10, 18);
+            const colStyles = {};
+            cols.forEach((c, i) => {
+                colStyles[i] = { halign: c.align };
+                if (c.key === 'photo') colStyles[i].cellWidth = 17;
+            });
+            const footRow = cols.map((c, idx) => {
+                if (c.key === 'poQty') return 'Total: ' + data.totalQty;
+                if (c.key === 'packStyle') return 'Cartons: ' + data.totalBoxes;
+                return idx === 0 ? 'TOTAL (' + data.rows.length + ')' : '';
+            });
+            doc.autoTable({
+                startY: 22,
+                margin: { left: 10, right: 10, bottom: 10 },
+                head: [cols.map(c => c.label)],
+                body: data.rows.map(r => cols.map(c => c.key === 'photo' ? '' : planCellText(r, c.key, 'pdf'))),
+                foot: [footRow],
+                theme: 'grid',
+                styles: { fontSize: fs, cellPadding: 2, valign: 'middle', lineWidth: 0.15, lineColor: [215, 222, 230], overflow: 'linebreak' },
+                headStyles: { fillColor: [0, 122, 255], textColor: 255, fontStyle: 'bold', fontSize: fs },
+                footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: fs },
+                bodyStyles: photoIdx >= 0 ? { minCellHeight: 16 } : {},
+                columnStyles: colStyles,
+                didDrawCell: d => {
+                    if (d.section === 'body' && photoIdx >= 0 && d.column.index === photoIdx) {
+                        const im = rowImgs[d.row.index];
+                        if (im && im.dataUrl) {
+                            const sz = Math.min(d.cell.width - 3, d.cell.height - 3, 13);
+                            const x = d.cell.x + (d.cell.width - sz) / 2;
+                            const y = d.cell.y + (d.cell.height - sz) / 2;
+                            try { doc.addImage(im.dataUrl, im.fmt, x, y, sz, sz); } catch (e) {}
+                        }
+                    }
+                }
+            });
+            const filename = 'PO_' + String(order.poNumber || 'PLAN').replace(/[^\w.-]+/g, '_') + '_Planning.pdf';
+            const summaryText = [
+                (order.confirmed === false ? 'TOKEN: ' : 'PO: ') + order.poNumber + ' — PACKING PLANNING',
+                order.shipToCode ? 'Ship To: ' + order.shipToCode : '',
+                'SKUs: ' + data.rows.length + ' | Total Qty: ' + data.totalQty + ' Pcs | Master Boxes: ' + data.totalBoxes,
+                'PDF File: ' + filename
+            ].filter(Boolean).join('\n');
+            return { doc, filename, blob: doc.output('blob'), summaryText, order, data };
+        }
         async function downloadPlanningPDF() {
             const order = state.orders.find(o => o.id === planState.poId);
             if (!order) return;
-            const cols = planActiveCols();
-            if (!cols.length) { toast('Select at least one column', true); return; }
             const btn = $('planPdfBtn'); btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Making PDF...';
             try {
-                const ok1 = await planLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => !!(window.jspdf && window.jspdf.jsPDF));
-                const ok2 = ok1 && await planLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js', () => !!(window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API && window.jspdf.jsPDF.API.autoTable));
-                if (!ok2) { toast('PDF library could not load (check internet connection)', true); return; }
-                const data = planData(order);
-                const photoIdx = cols.findIndex(c => c.key === 'photo');
-                const rowImgs = photoIdx >= 0 ? await Promise.all(data.rows.map(r => toRasterDataUrl(r.photo, 120))) : [];
-                const { jsPDF } = window.jspdf;
-                const doc = new jsPDF({ orientation: planState.orient === 'portrait' ? 'p' : 'l', unit: 'mm', format: 'a4' });
-                const fs = planState.fontSize;
-                doc.setFontSize(Math.min(18, fs + 4)); doc.setFont('helvetica', 'bold');
-                doc.text((order.confirmed === false ? 'TOKEN: ' : 'PO: ') + order.poNumber + ' — PACKING PLANNING', 10, 12);
-                doc.setFontSize(Math.max(8, fs - 1.5)); doc.setFont('helvetica', 'normal');
-                const meta = [
-                    order.shipToCode ? 'Ship To: ' + order.shipToCode : '',
-                    'Packing: ' + (dmy(order.packingDate) || 'N/A'),
-                    'Dispatch: ' + (dmy(order.dispatchDate) || 'N/A'),
-                    'SKUs: ' + data.rows.length,
-                    'Total Qty: ' + data.totalQty + ' Pcs',
-                    'Master Boxes: ' + data.totalBoxes
-                ].filter(Boolean).join('   |   ');
-                doc.text(meta, 10, 18);
-                const colStyles = {};
-                cols.forEach((c, i) => {
-                    colStyles[i] = { halign: c.align };
-                    if (c.key === 'photo') colStyles[i].cellWidth = 17;
-                });
-                const footRow = cols.map((c, idx) => {
-                    if (c.key === 'poQty') return 'Total: ' + data.totalQty;
-                    if (c.key === 'packStyle') return 'Cartons: ' + data.totalBoxes;
-                    return idx === 0 ? 'TOTAL (' + data.rows.length + ')' : '';
-                });
-                doc.autoTable({
-                    startY: 22,
-                    margin: { left: 10, right: 10, bottom: 10 },
-                    head: [cols.map(c => c.label)],
-                    body: data.rows.map(r => cols.map(c => c.key === 'photo' ? '' : planCellText(r, c.key, 'pdf'))),
-                    foot: [footRow],
-                    theme: 'grid',
-                    styles: { fontSize: fs, cellPadding: 2, valign: 'middle', lineWidth: 0.15, lineColor: [215, 222, 230], overflow: 'linebreak' },
-                    headStyles: { fillColor: [0, 122, 255], textColor: 255, fontStyle: 'bold', fontSize: fs },
-                    footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: fs },
-                    bodyStyles: photoIdx >= 0 ? { minCellHeight: 16 } : {},
-                    columnStyles: colStyles,
-                    didDrawCell: d => {
-                        if (d.section === 'body' && photoIdx >= 0 && d.column.index === photoIdx) {
-                            const im = rowImgs[d.row.index];
-                            if (im && im.dataUrl) {
-                                const sz = Math.min(d.cell.width - 3, d.cell.height - 3, 13);
-                                const x = d.cell.x + (d.cell.width - sz) / 2;
-                                const y = d.cell.y + (d.cell.height - sz) / 2;
-                                try { doc.addImage(im.dataUrl, im.fmt, x, y, sz, sz); } catch (e) {}
-                            }
-                        }
-                    }
-                });
-                doc.save('PO_' + String(order.poNumber || 'PLAN').replace(/[^\w.-]+/g, '_') + '_Planning.pdf');
+                const built = await buildPlanningPdf(order);
+                if (built) built.doc.save(built.filename);
             } finally {
                 btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-file-pdf"></i> Download PDF';
             }
@@ -3255,7 +4042,7 @@
                     cell.border = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } };
                 });
                 cols.forEach((c, idx) => {
-                    const wMap = { photo: 10, sku: 28, asin: 16, hsn: 13, mrp: 13, sp: 14, stdQty: 16, packType: 18, poQty: 15, packStyle: 36, parentSku: 20, color: 16, title: 42 };
+                    const wMap = { photo: 10, sku: 28, asin: 16, hsn: 13, mrp: 13, sp: 14, costPrice: 13, margin: 16, stdQty: 16, packType: 18, poQty: 15, packStyle: 36, parentSku: 20, color: 16, title: 42 };
                     ws.getColumn(idx + 1).width = wMap[c.key] || 18;
                 });
                 const buf = await wb.xlsx.writeBuffer();
@@ -3325,9 +4112,70 @@
             unlocked: false, tab: 'users', revealAll: false, revealed: {}, resetTarget: ''
         };
         const roleLabel = k => (ADM_ROLES.find(r => r.key === k) || { label: k || 'User' }).label;
-        function saveAdminUsers() { lsSet(ADM_USERS_KEY, ADM_STATE.users); }
-        function saveAdminMatrix() { lsSet(ADM_MATRIX_KEY, ADM_STATE.matrix); }
+        function saveAdminUsers(sync = true) { lsSet(ADM_USERS_KEY, ADM_STATE.users); if (sync) syncAppSettingsToServer(); }
+        function saveAdminMatrix(sync = true) { lsSet(ADM_MATRIX_KEY, ADM_STATE.matrix); if (sync) syncAppSettingsToServer(); }
         function saveActiveLocalUser() { lsSet(ADM_ACTIVE_KEY, ADM_STATE.activeUser); }
+        let _settingsSyncTimer = null;
+        function syncAppSettingsToServer() {
+            if (DB.offline || DB.nomig) return;
+            clearTimeout(_settingsSyncTimer);
+            _settingsSyncTimer = setTimeout(async () => {
+                try {
+                    const waCfg = typeof WA_STATE !== 'undefined' ? {
+                        targets: WA_STATE.targets || [], mode: WA_STATE.mode || 'app', makeUrl: WA_STATE.makeUrl || '',
+                        autoPo: !!WA_STATE.autoPo, autoDispatch: !!WA_STATE.autoDispatch
+                    } : undefined;
+                    await rpc('amz_app_settings_save', { p_settings: { users: ADM_STATE.users, matrix: ADM_STATE.matrix, wa: waCfg } });
+                } catch (e) {}
+            }, 400);
+        }
+        function applyAppSettingsFromServer(s) {
+            if (!s || typeof s !== 'object') return;
+            let changed = false;
+            if (Array.isArray(s.users) && s.users.length) {
+                const users = s.users.map(u => ({
+                    username: String(u.username || '').replace(/[^A-Za-z]/g, '').toUpperCase(),
+                    password: String(u.password || '').replace(/\D/g, '').slice(0, 4).padStart(4, '0'),
+                    role: ADM_ROLES.some(r => r.key === u.role) ? u.role : 'VIEW_ONLY',
+                    active: u.isDefault ? true : u.active !== false,
+                    isDefault: !!u.isDefault || String(u.username || '').toUpperCase() === 'ADMIN',
+                    createdAt: u.createdAt || new Date().toISOString()
+                })).filter(u => u.username);
+                const def = users.find(u => u.username === 'ADMIN');
+                if (!def) users.unshift({ username: 'ADMIN', password: '1986', role: 'ADMIN', active: true, isDefault: true, createdAt: new Date().toISOString() });
+                else { def.role = 'ADMIN'; def.active = true; def.isDefault = true; }
+                ADM_STATE.users = users;
+                lsSet(ADM_USERS_KEY, users);
+                changed = true;
+            }
+            if (s.matrix && typeof s.matrix === 'object') {
+                const defM = defaultRoleMatrix();
+                ADM_ROLES.forEach(r => {
+                    if (r.key === 'ADMIN') return;
+                    if (s.matrix[r.key] && typeof s.matrix[r.key] === 'object') {
+                        ADM_PERMS.forEach(p => { if (typeof s.matrix[r.key][p.key] === 'boolean') defM[r.key][p.key] = s.matrix[r.key][p.key]; });
+                    }
+                });
+                ADM_STATE.matrix = defM;
+                lsSet(ADM_MATRIX_KEY, defM);
+                changed = true;
+            }
+            if (s.wa && typeof s.wa === 'object' && typeof WA_STATE !== 'undefined') {
+                if (Array.isArray(s.wa.targets)) { WA_STATE.targets = s.wa.targets; lsSet(WA_KEY, WA_STATE.targets); }
+                if (typeof s.wa.makeUrl === 'string') { WA_STATE.makeUrl = s.wa.makeUrl; lsSet(WA_MAKE_KEY, WA_STATE.makeUrl); }
+                if (s.wa.mode === 'app' || s.wa.mode === 'make' || s.wa.mode === 'web') { WA_STATE.mode = s.wa.mode; lsSet(WA_MODE_KEY, WA_STATE.mode); }
+                if (typeof s.wa.autoPo === 'boolean') { WA_STATE.autoPo = s.wa.autoPo; lsSet(WA_AUTO_PO_KEY, WA_STATE.autoPo); }
+                if (typeof s.wa.autoDispatch === 'boolean') { WA_STATE.autoDispatch = s.wa.autoDispatch; lsSet(WA_AUTO_DISP_KEY, WA_STATE.autoDispatch); }
+                if (typeof paintWaMode === 'function') paintWaMode();
+                if (typeof renderWaTargets === 'function') renderWaTargets();
+            }
+            if (changed) {
+                const foundAct = ADM_STATE.users.find(u => u.username === ADM_STATE.activeUser && u.active);
+                if (!foundAct) { ADM_STATE.activeUser = 'ADMIN'; saveActiveLocalUser(); }
+                applyUserPermissions();
+                if ($('adminModal') && !$('adminModal').classList.contains('hidden')) paintAdminView();
+            }
+        }
         function initAdminUsers() {
             let users = lsGet(ADM_USERS_KEY, null);
             if (!Array.isArray(users) || !users.length) {
@@ -3364,7 +4212,7 @@
             const act = lsGet(ADM_ACTIVE_KEY, 'ADMIN');
             const foundAct = ADM_STATE.users.find(u => u.username === act && u.active);
             ADM_STATE.activeUser = foundAct ? foundAct.username : 'ADMIN';
-            saveAdminUsers(); saveAdminMatrix(); saveActiveLocalUser();
+            saveAdminUsers(false); saveAdminMatrix(false); saveActiveLocalUser();
             fillAdminRoleSelect();
             applyUserPermissions();
         }
@@ -3384,9 +4232,9 @@
             toast('Access denied for ' + roleLabel(u.role) + (p ? ' (' + p.label + ')' : ''), true);
             return false;
         }
-        function openTruckLoad() {
+        function openTruckLoad(poId) {
             if (!requirePerm('truck_load')) return;
-            window.location.href = 'Truck-load.html';
+            window.location.href = poId ? ('Truck-load.html?po=' + encodeURIComponent(poId)) : 'Truck-load.html';
         }
         function applyUserPermissions() {
             const u = getActiveLocalUser();
@@ -3452,11 +4300,14 @@
             $('admUserCount').textContent = ADM_STATE.users.length;
             $('admTabUsersBtn').classList.toggle('active', ADM_STATE.tab === 'users');
             $('admTabMatrixBtn').classList.toggle('active', ADM_STATE.tab === 'matrix');
+            if ($('admTabLogsBtn')) $('admTabLogsBtn').classList.toggle('active', ADM_STATE.tab === 'logs');
             $('admUsersPane').classList.toggle('hidden', ADM_STATE.tab !== 'users');
             $('admMatrixPane').classList.toggle('hidden', ADM_STATE.tab !== 'matrix');
+            if ($('admLogsPane')) $('admLogsPane').classList.toggle('hidden', ADM_STATE.tab !== 'logs');
             $('admFooterNote').innerHTML = 'Active Users: <b>' + ADM_STATE.users.filter(u => u.active).length + ' / ' + ADM_STATE.users.length + '</b> · Total Features: <b>' + ADM_PERMS.length + '</b>';
             renderAdminUsers();
             renderAdminMatrix();
+            if (ADM_STATE.tab === 'logs') loadAdminLogs();
         }
         function toggleInputEye(inputId, btn) {
             const el = $(inputId); if (!el) return;
@@ -3492,8 +4343,28 @@
             paintAdminView();
         }
         function switchAdminTab(tab) {
-            ADM_STATE.tab = tab === 'matrix' ? 'matrix' : 'users';
+            ADM_STATE.tab = (tab === 'matrix' || tab === 'logs') ? tab : 'users';
             paintAdminView();
+        }
+        async function loadAdminLogs() {
+            const tbody = $('admLogsTbody'); if (!tbody) return;
+            const kind = $('admLogKind') ? $('admLogKind').value : '';
+            tbody.innerHTML = '<tr><td colspan="6" class="adm-c adm-note">Loading activity logs...</td></tr>';
+            try {
+                const res = await rpc('amz_log_list', { p_limit: 120, p_kind: kind || null });
+                const rows = Array.isArray(res && res.rows) ? res.rows : [];
+                if (!rows.length) { tbody.innerHTML = '<tr><td colspan="6" class="adm-c adm-note">No activity logs found.</td></tr>'; return; }
+                tbody.innerHTML = rows.map(r => `<tr>
+                    <td class="whitespace-nowrap font-mono text-[11px] text-slate-500">${esc(whenTxt(r.at))}</td>
+                    <td class="font-bold text-ios-blue">${esc(r.who || '-')}</td>
+                    <td><span class="adm-badge def">${esc(r.kind || '-')}</span></td>
+                    <td class="font-semibold">${esc(r.action || '-')}</td>
+                    <td class="font-mono font-bold">${esc(r.itemKey || '-')}</td>
+                    <td class="text-[11px] text-slate-500">${esc(r.detail || '-')}</td>
+                </tr>`).join('');
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="6" class="adm-c adm-note">' + esc(e.missing ? 'Run sql/10_advanced_features.sql in Supabase SQL Editor to enable Activity Logs.' : errText(e)) + '</td></tr>';
+            }
         }
         function fillRandomPin(inputId) {
             const el = $(inputId); if (!el) return;
@@ -3706,6 +4577,641 @@
         }
         // ensure defaults exist even if boot takes offline fallback path
         initAdminUsers();
+
+        /* ── WHATSAPP APP / MAKE AUTOMATION / WEB & PO PDF SHARE ──────── */
+        const WA_KEY = 'sarv_amz_wa_targets_v1';
+        const WA_MODE_KEY = 'sarv_amz_wa_mode_v1';
+        const WA_MAKE_KEY = 'sarv_amz_wa_make_url_v1';
+        const WA_AUTO_PO_KEY = 'sarv_amz_wa_auto_po_v1';
+        const WA_AUTO_DISP_KEY = 'sarv_amz_wa_auto_disp_v1';
+        const WA_STATE = {
+            targets: lsGet(WA_KEY, []),
+            mode: (m => (m === 'web' || m === 'make' ? m : 'app'))(lsGet(WA_MODE_KEY, 'app')),
+            makeUrl: lsGet(WA_MAKE_KEY, ''),
+            autoPo: !!lsGet(WA_AUTO_PO_KEY, false),
+            autoDispatch: !!lsGet(WA_AUTO_DISP_KEY, false),
+            shareOrderId: '', builtPdf: null
+        };
+        if (!Array.isArray(WA_STATE.targets)) WA_STATE.targets = [];
+        function saveWaTargets() { lsSet(WA_KEY, WA_STATE.targets); syncAppSettingsToServer(); }
+        function saveWaMakeUrl(v) { WA_STATE.makeUrl = String(v || '').trim(); lsSet(WA_MAKE_KEY, WA_STATE.makeUrl); syncAppSettingsToServer(); }
+        function saveWaAutoFlags() {
+            WA_STATE.autoPo = !!($('waAutoPoChk') && $('waAutoPoChk').checked);
+            WA_STATE.autoDispatch = !!($('waAutoDispChk') && $('waAutoDispChk').checked);
+            lsSet(WA_AUTO_PO_KEY, WA_STATE.autoPo);
+            lsSet(WA_AUTO_DISP_KEY, WA_STATE.autoDispatch);
+            syncAppSettingsToServer();
+        }
+        function setWaMode(m) {
+            WA_STATE.mode = (m === 'web' || m === 'make') ? m : 'app';
+            lsSet(WA_MODE_KEY, WA_STATE.mode);
+            syncAppSettingsToServer();
+            paintWaMode();
+        }
+        function paintWaMode() {
+            if ($('waModeApp')) $('waModeApp').classList.toggle('active', WA_STATE.mode === 'app');
+            if ($('waModeMake')) $('waModeMake').classList.toggle('active', WA_STATE.mode === 'make');
+            if ($('waModeWeb')) $('waModeWeb').classList.toggle('active', WA_STATE.mode === 'web');
+            if ($('waMakeBox')) $('waMakeBox').classList.toggle('hidden', WA_STATE.mode !== 'make');
+            if ($('waMakeUrl') && $('waMakeUrl').value !== WA_STATE.makeUrl) $('waMakeUrl').value = WA_STATE.makeUrl || '';
+            if ($('waAutoPoChk')) $('waAutoPoChk').checked = !!WA_STATE.autoPo;
+            if ($('waAutoDispChk')) $('waAutoDispChk').checked = !!WA_STATE.autoDispatch;
+            if ($('waOpenMainBtn')) {
+                $('waOpenMainBtn').classList.toggle('hidden', WA_STATE.mode === 'make');
+                $('waOpenMainBtn').innerHTML = WA_STATE.mode === 'app'
+                    ? '<i class="fa-brands fa-whatsapp"></i> Open WhatsApp App'
+                    : '<i class="fa-brands fa-whatsapp"></i> Open WhatsApp Web';
+            }
+            if ($('waShareNote')) {
+                $('waShareNote').textContent = WA_STATE.mode === 'make'
+                    ? 'Make Automation mode: clicking Send sends the PDF file + PO details + recipient directly to your Make.com Webhook.'
+                    : 'Click Send below: PDF downloads automatically & WhatsApp opens with the PO message ready to attach the PDF.';
+            }
+        }
+        function validMakeUrl(u) { return /^https:\/\/[a-z0-9.-]+\/.+/i.test(String(u || '').trim()); }
+        function blobToBase64(blob) {
+            return new Promise((res, rej) => {
+                const rd = new FileReader();
+                rd.onload = () => { const s = String(rd.result || ''); const i = s.indexOf(','); res(i >= 0 ? s.slice(i + 1) : s); };
+                rd.onerror = rej;
+                rd.readAsDataURL(blob);
+            });
+        }
+        async function testMakeWebhook() {
+            const url = String(($('waMakeUrl') ? $('waMakeUrl').value : WA_STATE.makeUrl) || '').trim();
+            saveWaMakeUrl(url);
+            if (!validMakeUrl(url)) { toast('Enter a valid https:// Make.com Webhook URL', true); if ($('waMakeUrl')) $('waMakeUrl').focus(); return; }
+            const btn = $('waMakeTestBtn'); if (btn) { btn.disabled = true; btn.textContent = 'Testing...'; }
+            try {
+                const fd = new FormData();
+                fd.append('event', 'test');
+                fd.append('source', 'SARV_BARCODE');
+                fd.append('timestamp', new Date().toISOString());
+                fd.append('po_number', 'TEST-PO-001');
+                fd.append('recipient_type', 'individual');
+                fd.append('recipient_name', 'TEST CONTACT');
+                fd.append('recipient_phone', '919876543210');
+                fd.append('group_target', '');
+                fd.append('message', 'Test connection from SARV Barcode Software');
+                const r = await fetch(url, { method: 'POST', body: fd });
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                toast('Make.com Webhook connected successfully!');
+            } catch (e) {
+                toast('Webhook failed: ' + (e.message || e), true);
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-bolt mr-1"></i> Test Webhook'; }
+            }
+        }
+        async function sendViaMakeWebhook(target, btn) {
+            const url = String(($('waMakeUrl') ? $('waMakeUrl').value : WA_STATE.makeUrl) || '').trim();
+            saveWaMakeUrl(url);
+            if (!validMakeUrl(url)) { toast('Enter your Make.com Webhook URL first', true); if ($('waMakeUrl')) $('waMakeUrl').focus(); return; }
+            const b = WA_STATE.builtPdf;
+            if (!b) { toast('Generate PO Planning PDF first', true); return; }
+            const oldHtml = btn ? btn.innerHTML : '';
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...'; }
+            try {
+                const b64 = await blobToBase64(b.blob);
+                const file = new File([b.blob], b.filename, { type: 'application/pdf' });
+                const o = b.order || {}, d = b.data || { rows: [], totalQty: 0, totalBoxes: 0 };
+                const fd = new FormData();
+                fd.append('event', 'po_planning_pdf');
+                fd.append('file', file, b.filename);
+                fd.append('pdf_base64', b64);
+                fd.append('filename', b.filename);
+                fd.append('po_number', o.poNumber || '');
+                fd.append('confirmed', String(o.confirmed !== false));
+                fd.append('ship_to', o.shipToCode || '');
+                fd.append('packing_date', dmy(o.packingDate));
+                fd.append('dispatch_date', dmy(o.dispatchDate));
+                fd.append('total_skus', String(d.rows.length));
+                fd.append('total_qty', String(d.totalQty));
+                fd.append('total_boxes', String(d.totalBoxes));
+                fd.append('recipient_type', target.type);
+                fd.append('recipient_name', target.name);
+                fd.append('recipient_phone', target.type === 'individual' ? target.value : '');
+                fd.append('group_target', target.type === 'group' ? target.value : '');
+                fd.append('message', b.summaryText);
+                fd.append('items_json', JSON.stringify(d.rows.map(r => ({
+                    sku: r.sku, asin: r.asin, hsn: r.hsn, mrp: r.mrp, sp: r.sp,
+                    stdQty: r.stdQty, packType: r.packType, poQty: r.poQty, packStyle: r.packStyle
+                }))));
+                const r = await fetch(url, { method: 'POST', body: fd });
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                toast('Sent ' + b.filename + ' to Make Automation (' + target.name + ')!');
+            } catch (e) {
+                toast('Make Automation send failed: ' + (e.message || e), true);
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = oldHtml; }
+            }
+        }
+        function normalizeWaPhone(raw) {
+            const d = String(raw || '').replace(/\D/g, '');
+            if (!d) return '';
+            if (d.length === 10) return '91' + d;
+            if (d.length === 11 && d.startsWith('0')) return '91' + d.slice(1);
+            return d;
+        }
+        function launchWaUri(uri) {
+            if (/^whatsapp:/i.test(uri)) {
+                const a = document.createElement('a');
+                a.href = uri; a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            } else {
+                window.open(uri, 'sarv_wa_web');
+            }
+        }
+        function buildWaUrl(kind, val, text) {
+            const app = WA_STATE.mode === 'app';
+            if (kind === 'individual') {
+                const base = app ? 'whatsapp://send?phone=' : 'https://web.whatsapp.com/send?phone=';
+                return base + encodeURIComponent(val) + (text ? '&text=' + encodeURIComponent(text) : '');
+            }
+            if (kind === 'group') {
+                const m = /^https?:\/\/chat\.whatsapp\.com\/([A-Za-z0-9_-]+)/i.exec(String(val || '').trim());
+                if (m) return app ? 'whatsapp://chat?code=' + encodeURIComponent(m[1]) : 'https://chat.whatsapp.com/' + m[1];
+                return app ? 'whatsapp://' : 'https://web.whatsapp.com/';
+            }
+            return app ? 'whatsapp://' : 'https://web.whatsapp.com/';
+        }
+        function openWhatsAppTargetUrl() {
+            launchWaUri(buildWaUrl('open'));
+        }
+        function waTypeChanged() {
+            const isGrp = $('waNewType').value === 'group';
+            $('waNewTargetLbl').innerHTML = isGrp ? 'GROUP LINK OR NAME <i class="req">*</i>' : 'MOBILE NO <i class="req">*</i>';
+            $('waNewTarget').placeholder = isGrp ? 'https://chat.whatsapp.com/... or Group Name' : '9876543210 (or 91...)';
+            $('waNewHint').textContent = isGrp
+                ? 'Paste WhatsApp Group invite link (https://chat.whatsapp.com/...) or type the Group Name to open WhatsApp.'
+                : '10-digit Indian mobile numbers automatically get +91.';
+        }
+        function addWaTarget() {
+            const type = $('waNewType').value === 'group' ? 'group' : 'individual';
+            const name = $('waNewName').value.trim().toUpperCase();
+            const raw = $('waNewTarget').value.trim();
+            if (!name) { toast('Enter a name', true); $('waNewName').focus(); return; }
+            if (type === 'individual') {
+                const phone = normalizeWaPhone(raw);
+                if (phone.length < 10) { toast('Enter a valid 10+ digit mobile number', true); $('waNewTarget').focus(); return; }
+                WA_STATE.targets.push({ id: 'W-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5), type: 'individual', name, value: phone });
+            } else {
+                const val = raw || name;
+                WA_STATE.targets.push({ id: 'W-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5), type: 'group', name, value: val });
+            }
+            saveWaTargets();
+            $('waNewName').value = ''; $('waNewTarget').value = '';
+            renderWaTargets();
+            toast(name + ' saved');
+        }
+        function delWaTarget(id) {
+            WA_STATE.targets = WA_STATE.targets.filter(t => t.id !== id);
+            saveWaTargets();
+            renderWaTargets();
+        }
+        function openWaTarget(id) {
+            const t = WA_STATE.targets.find(x => x.id === id); if (!t) return;
+            launchWaUri(buildWaUrl(t.type, t.value, ''));
+            if (t.type === 'group' && !/^https?:\/\/chat\.whatsapp\.com\//i.test(t.value)) {
+                try { if (navigator.clipboard) navigator.clipboard.writeText(t.name); } catch (e) {}
+                toast('WhatsApp opened — select group "' + t.name + '"');
+            }
+        }
+        function openWaModal() {
+            WA_STATE.shareOrderId = '';
+            WA_STATE.builtPdf = null;
+            $('waTitle').textContent = 'WHATSAPP';
+            $('waSub').textContent = 'Open installed Laptop WhatsApp app & manage saved Numbers / Groups';
+            $('waShareBox').classList.add('hidden');
+            paintWaMode();
+            waTypeChanged();
+            renderWaTargets();
+            $('waModal').classList.remove('hidden');
+        }
+        async function openPlanWaShare() {
+            const order = state.orders.find(o => o.id === planState.poId);
+            if (!order) return;
+            const btn = $('planShareWaBtn'); btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Preparing...';
+            try {
+                const built = await buildPlanningPdf(order);
+                if (!built) return;
+                WA_STATE.shareOrderId = order.id;
+                WA_STATE.builtPdf = built;
+                $('waTitle').textContent = 'SHARE PO PDF ON WHATSAPP';
+                $('waSub').textContent = (order.confirmed === false ? 'TOKEN: ' : 'PO: ') + order.poNumber + ' · Choose a Mobile No or Group';
+                $('waShareFileLbl').textContent = built.filename;
+                $('waShareBox').classList.remove('hidden');
+                const file = new File([built.blob], built.filename, { type: 'application/pdf' });
+                const canNative = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+                $('waNativeShareBtn').classList.toggle('hidden', !canNative);
+                paintWaMode();
+                waTypeChanged();
+                renderWaTargets();
+                $('waModal').classList.remove('hidden');
+            } finally {
+                btn.disabled = false; btn.innerHTML = '<i class="fa-brands fa-whatsapp"></i> Share';
+            }
+        }
+        async function sharePlanNative() {
+            const b = WA_STATE.builtPdf; if (!b) return;
+            try {
+                const file = new File([b.blob], b.filename, { type: 'application/pdf' });
+                await navigator.share({ title: b.filename, text: b.summaryText, files: [file] });
+            } catch (e) {
+                if (e && e.name !== 'AbortError') toast('Direct share cancelled or not supported', true);
+            }
+        }
+        function dispatchWaWithPdf(url, note) {
+            const b = WA_STATE.builtPdf;
+            if (b) {
+                b.doc.save(b.filename);
+                try { if (navigator.clipboard) navigator.clipboard.writeText(b.summaryText); } catch (e) {}
+            }
+            launchWaUri(url);
+            toast(note || 'PDF downloaded! Attach it in WhatsApp.');
+        }
+        function sendPlanQuickNumber() {
+            const phone = normalizeWaPhone($('waQuickNum').value);
+            if (phone.length < 10) { toast('Enter a valid 10+ digit mobile number', true); $('waQuickNum').focus(); return; }
+            if (WA_STATE.mode === 'make') {
+                sendViaMakeWebhook({ type: 'individual', name: '+' + phone, value: phone }, $('waQuickSendBtn'));
+                return;
+            }
+            const text = WA_STATE.builtPdf ? WA_STATE.builtPdf.summaryText : '';
+            dispatchWaWithPdf(buildWaUrl('individual', phone, text),
+                'PDF downloaded & WhatsApp opened for +' + phone + '. Attach the PDF in chat.');
+        }
+        function sendPlanViaWa(id, btn) {
+            const t = WA_STATE.targets.find(x => x.id === id); if (!t) return;
+            if (WA_STATE.mode === 'make') {
+                sendViaMakeWebhook(t, btn);
+                return;
+            }
+            const text = WA_STATE.builtPdf ? WA_STATE.builtPdf.summaryText : '';
+            const url = buildWaUrl(t.type, t.value, text);
+            if (t.type === 'individual') {
+                dispatchWaWithPdf(url, 'PDF downloaded & WhatsApp opened for ' + t.name + '. Attach the PDF in chat.');
+            } else if (/^https?:\/\/chat\.whatsapp\.com\//i.test(t.value)) {
+                dispatchWaWithPdf(url, 'PDF downloaded & Group opened (' + t.name + '). Summary copied — paste & attach PDF.');
+            } else {
+                dispatchWaWithPdf(url, 'PDF downloaded! Open group "' + t.name + '" in WhatsApp, paste summary & attach PDF.');
+            }
+        }
+        function renderWaTargets() {
+            const box = $('waTargetList'); if (!box) return;
+            const shareMode = !!WA_STATE.shareOrderId;
+            if (!WA_STATE.targets.length) {
+                box.innerHTML = '<p class="text-xs font-semibold text-slate-400">No saved number or group yet. Add one above or use Quick Mobile No.</p>';
+                return;
+            }
+            box.innerHTML = WA_STATE.targets.map(t => {
+                const isInd = t.type === 'individual';
+                const id = ja(t.id);
+                return `<div class="wa-row">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="wa-badge ${isInd ? 'ind' : 'grp'}">${isInd ? 'MOBILE' : 'GROUP'}</span>
+                            <span class="font-bold text-xs text-slate-900 dark:text-white">${esc(t.name)}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 font-mono truncate">${esc(isInd ? '+' + t.value : t.value)}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        ${shareMode
+                            ? `<button type="button" onclick="sendPlanViaWa(${id}, this)" class="wa-btn px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> Send PDF</button>`
+                            : `<button type="button" onclick="openWaTarget(${id})" class="bg-ios-blue text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> Open</button>`}
+                        <button type="button" onclick="delWaTarget(${id})" title="Delete" aria-label="Delete" class="text-ios-red p-1.5 text-xs"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        /* ── PO DISPATCH WORKFLOW, SCAN-TO-PACK, CARTON MANIFEST PDF & AUTO MAKE ── */
+        async function maybeTriggerMakeAuto(eventKind, order) {
+            if (!order || !validMakeUrl(WA_STATE.makeUrl)) return;
+            if (eventKind === 'po_created' && !WA_STATE.autoPo) return;
+            if (eventKind === 'po_dispatched' && !WA_STATE.autoDispatch) return;
+            try {
+                const di = order.dispatchInfo || {};
+                const targets = WA_STATE.targets || [];
+                const first = targets[0] || { type: 'individual', name: 'DEFAULT', value: '' };
+                const totalQty = (order.items || []).reduce((t, i) => t + (parseInt(i.qty, 10) || 0), 0);
+                const msg = [
+                    (eventKind === 'po_dispatched' ? 'PO DISPATCHED: ' : 'NEW PO SAVED: ') + (order.poNumber || ''),
+                    order.shipToCode ? 'Ship To: ' + order.shipToCode : '',
+                    'SKUs: ' + (order.items || []).length + ' | Total Qty: ' + totalQty + ' pcs',
+                    di.carrier ? 'Carrier: ' + di.carrier : '',
+                    di.lrNo ? 'LR: ' + di.lrNo : '',
+                    di.vehicleNo ? 'Vehicle: ' + di.vehicleNo : '',
+                    di.apptId ? 'Appt ID: ' + di.apptId : ''
+                ].filter(Boolean).join('\n');
+                const fd = new FormData();
+                fd.append('event', eventKind);
+                fd.append('source', 'SARV_BARCODE_AUTO');
+                fd.append('po_number', order.poNumber || '');
+                fd.append('status', order.status || 'PENDING');
+                fd.append('ship_to', order.shipToCode || '');
+                fd.append('packing_date', dmy(order.packingDate));
+                fd.append('dispatch_date', dmy(order.dispatchDate));
+                fd.append('total_skus', String((order.items || []).length));
+                fd.append('total_qty', String(totalQty));
+                fd.append('dispatch_info_json', JSON.stringify(di));
+                fd.append('recipient_type', first.type);
+                fd.append('recipient_name', first.name);
+                fd.append('recipient_phone', first.type === 'individual' ? first.value : '');
+                fd.append('group_target', first.type === 'group' ? first.value : '');
+                fd.append('recipients_json', JSON.stringify(targets));
+                fd.append('message', msg);
+                fd.append('items_json', JSON.stringify((order.items || []).map(i => ({ sku: i.sku, asin: i.asin, qty: i.qty, sp: i.sp }))));
+                const built = await buildPlanningPdf(order).catch(() => null);
+                if (built && built.blob) {
+                    const b64 = await blobToBase64(built.blob);
+                    fd.append('file', new File([built.blob], built.filename, { type: 'application/pdf' }), built.filename);
+                    fd.append('pdf_base64', b64);
+                    fd.append('filename', built.filename);
+                }
+                const r = await fetch(WA_STATE.makeUrl, { method: 'POST', body: fd });
+                if (r.ok) toast('Auto-sent ' + (order.poNumber || 'PO') + ' webhook to Make.com');
+            } catch (e) {}
+        }
+        function openOrderDispatchModal(orderId) {
+            if (!requirePerm('orders_edit')) return;
+            const o = state.orders.find(x => x.id === orderId); if (!o) return;
+            const di = o.dispatchInfo || {};
+            $('dispOrderId').value = o.id;
+            $('dispTitle').textContent = (o.confirmed === false ? 'TOKEN: ' : 'PO: ') + o.poNumber + ' — STATUS & DISPATCH';
+            $('dispSub').textContent = o.shipToCode ? 'Ship To: ' + o.shipToCode : 'Update packing stage & transporter details';
+            $('dispStatus').value = normOrderStatus(o);
+            $('dispCarrier').value = di.carrier || '';
+            $('dispLrNo').value = di.lrNo || '';
+            $('dispVehicle').value = di.vehicleNo || '';
+            $('dispAppt').value = di.apptId || '';
+            $('dispPackedBy').value = di.packedBy || (getActiveLocalUser ? getActiveLocalUser().username : '');
+            $('dispNote').value = di.note || '';
+            $('dispErr').textContent = '';
+            $('dispatchModal').classList.remove('hidden');
+        }
+        async function saveOrderDispatch() {
+            if (!canSave()) return;
+            const id = $('dispOrderId').value, o = state.orders.find(x => x.id === id); if (!o) return;
+            const newStatus = $('dispStatus').value;
+            const wasDispatched = normOrderStatus(o) === 'DISPATCHED';
+            const dispatch = {
+                carrier: $('dispCarrier').value.trim().toUpperCase(),
+                lrNo: $('dispLrNo').value.trim().toUpperCase(),
+                vehicleNo: $('dispVehicle').value.trim().toUpperCase(),
+                apptId: $('dispAppt').value.trim().toUpperCase(),
+                packedBy: $('dispPackedBy').value.trim().toUpperCase(),
+                note: $('dispNote').value.trim()
+            };
+            const btn = $('dispSaveBtn'); btn.disabled = true; btn.textContent = 'Saving...';
+            try {
+                const res = await rpc('amz_order_workflow', {
+                    p_id: o.id, p_status: newStatus, p_dispatch: dispatch,
+                    p_packed: o.packedQty || {}, p_rev: o.rev
+                });
+                closeModal('dispatchModal');
+                toast('PO ' + o.poNumber + ' marked ' + newStatus);
+                await reloadAll(false);
+                if (newStatus === 'DISPATCHED' && !wasDispatched) {
+                    const updated = state.orders.find(x => x.id === id) || Object.assign({}, o, { status: newStatus, dispatchInfo: dispatch });
+                    maybeTriggerMakeAuto('po_dispatched', updated);
+                }
+            } catch (e) {
+                $('dispErr').textContent = e.missing ? 'Run sql/10_advanced_features.sql in Supabase SQL Editor first.' : errText(e);
+                if (e.code === 'CONFLICT') await reloadAll(false);
+            } finally { btn.disabled = false; btn.textContent = 'Save Status & Dispatch'; }
+        }
+
+        const SCAN_STATE = { orderId: '', packed: {}, stream: null, timer: null, busy: false, lastCode: '', lastAt: 0, ctx: null };
+        function playScanTone(ok) {
+            try {
+                const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
+                if (!SCAN_STATE.ctx) SCAN_STATE.ctx = new Ctx();
+                const ctx = SCAN_STATE.ctx; if (ctx.state === 'suspended') ctx.resume();
+                const osc = ctx.createOscillator(), g = ctx.createGain();
+                osc.type = ok ? 'sine' : 'square';
+                osc.frequency.value = ok ? 920 : 210;
+                g.gain.setValueAtTime(0.14, ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (ok ? 0.11 : 0.28));
+                osc.connect(g); g.connect(ctx.destination);
+                osc.start(); osc.stop(ctx.currentTime + (ok ? 0.12 : 0.3));
+            } catch (e) {}
+        }
+        function showScanFeedback(msg, kind) {
+            const el = $('scanFeedback'); if (!el) return;
+            el.className = 'scan-fb ' + (kind === 'ok' ? 'ok' : kind === 'warn' ? 'warn' : 'bad');
+            el.textContent = msg;
+        }
+        function openScanPackModal(orderId) {
+            if (!requirePerm('orders_edit')) return;
+            const o = state.orders.find(x => x.id === orderId); if (!o) return;
+            stopScanCamera();
+            SCAN_STATE.orderId = o.id;
+            SCAN_STATE.packed = Object.assign({}, o.packedQty || {});
+            $('scanOrderId').value = o.id;
+            $('scanTitle').textContent = (o.confirmed === false ? 'TOKEN: ' : 'PO: ') + o.poNumber + ' — SCAN TO PACK';
+            $('scanSub').textContent = 'Scan ASIN or SKU barcode · ' + (o.items || []).length + ' SKUs in PO';
+            $('scanInput').value = '';
+            $('scanFeedback').className = 'hidden';
+            $('scanErr').textContent = '';
+            renderScanTable();
+            $('scanPackModal').classList.remove('hidden');
+            setTimeout(() => { if ($('scanInput')) $('scanInput').focus(); }, 60);
+        }
+        function renderScanTable() {
+            const o = state.orders.find(x => x.id === SCAN_STATE.orderId); if (!o) return;
+            let ordered = 0, packedCap = 0;
+            const rows = (o.items || []).map(it => {
+                const req = parseInt(it.qty, 10) || 0;
+                const pk = Math.max(0, parseInt(SCAN_STATE.packed[it.sku], 10) || 0);
+                ordered += req; packedCap += Math.min(req, pk);
+                const rem = req - pk;
+                const badge = pk > req ? '<span class="st-badge st-PACKING">OVER</span>' : pk === req ? '<span class="st-badge st-DISPATCHED">DONE</span>' : '<span class="st-badge st-PENDING">SHORT</span>';
+                const S = ja(it.sku);
+                return `<tr>
+                    <td class="font-mono font-bold text-slate-900 dark:text-white">${esc(it.sku)}</td>
+                    <td class="font-mono text-ios-blue">${esc(it.asin)}</td>
+                    <td class="text-slate-600 dark:text-slate-300">${esc(it.color)}</td>
+                    <td class="adm-c font-bold">${req}</td>
+                    <td class="adm-c">
+                        <div class="inline-flex items-center gap-1">
+                            <button type="button" class="adm-mini" onclick="adjustScanQty(${S}, -1)">-</button>
+                            <span class="font-mono font-extrabold text-sm px-1.5">${pk}</span>
+                            <button type="button" class="adm-mini" onclick="adjustScanQty(${S}, 1)">+</button>
+                        </div>
+                    </td>
+                    <td class="adm-c font-mono font-bold ${rem < 0 ? 'text-ios-red' : rem === 0 ? 'text-emerald-600' : ''}">${rem}</td>
+                    <td class="adm-c">${badge}</td>
+                </tr>`;
+            }).join('');
+            $('scanTbody').innerHTML = rows || '<tr><td colspan="7" class="adm-c adm-note">No items in PO.</td></tr>';
+            const pct = ordered ? Math.min(100, Math.round((packedCap / ordered) * 100)) : 0;
+            $('scanProgressText').textContent = packedCap + ' / ' + ordered + ' pcs (' + pct + '%)';
+            $('scanProgressFill').style.width = pct + '%';
+            $('scanProgressFill').classList.toggle('full', pct >= 100);
+        }
+        function adjustScanQty(sku, delta) {
+            const cur = parseInt(SCAN_STATE.packed[sku], 10) || 0;
+            SCAN_STATE.packed[sku] = Math.max(0, cur + delta);
+            renderScanTable();
+        }
+        function scanResetAll() {
+            SCAN_STATE.packed = {};
+            renderScanTable();
+            showScanFeedback('All packed counts cleared.', 'warn');
+        }
+        function scanFillAll() {
+            const o = state.orders.find(x => x.id === SCAN_STATE.orderId); if (!o) return;
+            (o.items || []).forEach(it => { SCAN_STATE.packed[it.sku] = parseInt(it.qty, 10) || 0; });
+            renderScanTable();
+            showScanFeedback('All PO quantities marked packed.', 'ok');
+        }
+        function processScannedToken(raw) {
+            const code = String(raw || '').trim().toUpperCase();
+            if (!code) return;
+            const o = state.orders.find(x => x.id === SCAN_STATE.orderId); if (!o) return;
+            const it = (o.items || []).find(x => String(x.asin || '').toUpperCase() === code || String(x.sku || '').toUpperCase() === code);
+            if (!it) {
+                playScanTone(false);
+                showScanFeedback('NOT IN PO: "' + code + '" does not belong to PO ' + o.poNumber, 'bad');
+                return;
+            }
+            const cur = parseInt(SCAN_STATE.packed[it.sku], 10) || 0;
+            const req = parseInt(it.qty, 10) || 0;
+            if (cur >= req) {
+                playScanTone(false);
+                SCAN_STATE.packed[it.sku] = cur + 1;
+                renderScanTable();
+                showScanFeedback('OVER-PACK WARNING: ' + it.sku + ' already reached ' + req + ' pcs (now ' + (cur + 1) + ')', 'warn');
+                return;
+            }
+            SCAN_STATE.packed[it.sku] = cur + 1;
+            playScanTone(true);
+            renderScanTable();
+            showScanFeedback('PACKED +1: ' + it.sku + ' (' + (cur + 1) + ' / ' + req + ')', 'ok');
+        }
+        function submitScanCode() {
+            const inp = $('scanInput'); if (!inp) return;
+            const val = inp.value.trim(); inp.value = ''; inp.focus();
+            if (val) processScannedToken(val);
+        }
+        async function toggleScanCamera() {
+            if (SCAN_STATE.stream) { stopScanCamera(); return; }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                toast('Camera API unavailable on this browser / URL', true); return;
+            }
+            const btn = $('scanCamBtn'); if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Starting...'; }
+            try {
+                if (window.SarvQR && SarvQR.decoderReady) await SarvQR.decoderReady();
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                SCAN_STATE.stream = stream;
+                const video = $('scanVideo'), canvas = $('scanCanvas');
+                video.srcObject = stream;
+                await video.play();
+                $('scanCamBox').classList.remove('hidden');
+                if (btn) btn.innerHTML = '<i class="fa-solid fa-video-slash"></i> Stop Camera';
+                SCAN_STATE.timer = setInterval(async () => {
+                    if (SCAN_STATE.busy || !SCAN_STATE.stream || video.readyState < 2 || !window.SarvQR) return;
+                    SCAN_STATE.busy = true;
+                    try {
+                        const txt = await SarvQR.decode(video, canvas);
+                        const now = Date.now();
+                        if (txt && (txt !== SCAN_STATE.lastCode || now - SCAN_STATE.lastAt > 1400)) {
+                            SCAN_STATE.lastCode = txt; SCAN_STATE.lastAt = now;
+                            processScannedToken(txt);
+                        }
+                    } catch (e) {}
+                    finally { SCAN_STATE.busy = false; }
+                }, 260);
+            } catch (e) {
+                stopScanCamera();
+                toast('Camera error: ' + (e.message || e), true);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+        function stopScanCamera() {
+            if (SCAN_STATE.timer) { clearInterval(SCAN_STATE.timer); SCAN_STATE.timer = null; }
+            if (SCAN_STATE.stream) { SCAN_STATE.stream.getTracks().forEach(t => t.stop()); SCAN_STATE.stream = null; }
+            if ($('scanVideo')) $('scanVideo').srcObject = null;
+            if ($('scanCamBox')) $('scanCamBox').classList.add('hidden');
+            if ($('scanCamBtn')) $('scanCamBtn').innerHTML = '<i class="fa-solid fa-camera"></i> Camera';
+        }
+        async function saveScanPackProgress() {
+            if (!canSave()) return;
+            const o = state.orders.find(x => x.id === SCAN_STATE.orderId); if (!o) return;
+            const prog = orderPackedTotals({ items: o.items, packedQty: SCAN_STATE.packed });
+            const curSt = normOrderStatus(o);
+            const nextSt = curSt === 'DISPATCHED' ? 'DISPATCHED' : prog.packed >= prog.ordered ? 'READY' : prog.packed > 0 ? 'PACKING' : 'PENDING';
+            const btn = $('scanSaveBtn'); btn.disabled = true; btn.textContent = 'Saving...';
+            try {
+                await rpc('amz_order_workflow', {
+                    p_id: o.id, p_status: nextSt, p_dispatch: o.dispatchInfo || {},
+                    p_packed: SCAN_STATE.packed, p_rev: o.rev
+                });
+                closeModal('scanPackModal');
+                toast('Packed progress saved (' + prog.packed + '/' + prog.ordered + ' pcs · ' + nextSt + ')');
+                await reloadAll(false);
+            } catch (e) {
+                $('scanErr').textContent = e.missing ? 'Run sql/10_advanced_features.sql in Supabase SQL Editor first.' : errText(e);
+                if (e.code === 'CONFLICT') await reloadAll(false);
+            } finally { btn.disabled = false; btn.textContent = 'Save Packed Progress'; }
+        }
+        async function downloadOrderManifestPDF(orderId) {
+            const o = state.orders.find(x => x.id === orderId); if (!o) return;
+            toast('Generating Box Manifest PDF...');
+            const ok1 = await planLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => !!(window.jspdf && window.jspdf.jsPDF));
+            const ok2 = ok1 && await planLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js', () => !!(window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API && window.jspdf.jsPDF.API.autoTable));
+            if (!ok2) { toast('PDF library failed to load (check internet)', true); return; }
+            const groups = {};
+            (o.items || []).forEach(it => { (groups[it.parentSku] = groups[it.parentSku] || { parentSku: it.parentSku, stdPackingQty: it.stdPackingQty, items: [] }).items.push(it); });
+            const gList = Object.values(groups);
+            const plan = AmzBoxes.plan(gList.map(g => ({ sku: g.parentSku, total: g.items.reduce((t, i) => t + (parseInt(i.qty, 10) || 0), 0), std: g.stdPackingQty, box: g.items[0].outerBox || (findParent(g.parentSku) || {}).outerBox })), o.loosePlan);
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+            const totalQty = (o.items || []).reduce((t, i) => t + (parseInt(i.qty, 10) || 0), 0);
+            doc.setFontSize(14); doc.setFont('helvetica', 'bold');
+            doc.text((o.confirmed === false ? 'TOKEN: ' : 'PO: ') + o.poNumber + ' — MASTER CARTON MANIFEST', 10, 12);
+            doc.setFontSize(9); doc.setFont('helvetica', 'normal');
+            const di = o.dispatchInfo || {};
+            const meta1 = ['Status: ' + normOrderStatus(o), o.shipToCode ? 'Ship To: ' + o.shipToCode : '', 'Packing: ' + (dmy(o.packingDate) || 'N/A'), 'Dispatch: ' + (dmy(o.dispatchDate) || 'N/A')].filter(Boolean).join('   |   ');
+            const meta2 = ['Total SKUs: ' + (o.items || []).length, 'Total Qty: ' + totalQty + ' Pcs', 'Total Cartons: ' + plan.totalBoxes, di.lrNo ? 'LR: ' + di.lrNo : '', di.vehicleNo ? 'Vehicle: ' + di.vehicleNo : '', di.apptId ? 'Appt: ' + di.apptId : ''].filter(Boolean).join('   |   ');
+            doc.text(meta1, 10, 18); doc.text(meta2, 10, 23);
+            const boxRows = []; let boxNo = 1;
+            gList.forEach((g, idx) => {
+                const pr = plan.rows[idx] || { boxes: [] };
+                const par = findParent(g.parentSku) || {};
+                const skuSummary = g.items.map(i => i.sku + ' (' + i.color + '): ' + i.qty).join(', ');
+                (pr.boxes || []).forEach(bQty => {
+                    boxRows.push(['Box ' + boxNo + ' / ' + plan.totalBoxes, g.parentSku, bQty + ' pcs', par.outerBox || g.items[0].outerBox || '-', par.wt ? par.wt + ' kg' : '-', skuSummary]);
+                    boxNo++;
+                });
+            });
+            (plan.mixed || []).forEach(m => {
+                const pcs = m.pcs.reduce((t, x) => t + x.qty, 0);
+                boxRows.push(['Box ' + boxNo + ' / ' + plan.totalBoxes + ' (MIX)', 'MIXED CARTON', pcs + ' pcs', m.box || '-', '-', m.pcs.map(x => x.sku + ': ' + x.qty + ' pcs').join(', ')]);
+                boxNo++;
+            });
+            doc.autoTable({
+                startY: 27, margin: { left: 10, right: 10 },
+                head: [['Box #', 'Parent SKU', 'Qty in Box', 'Outer Box', 'Std Wt', 'SKU Breakdown in Parent']],
+                body: boxRows,
+                theme: 'grid',
+                styles: { fontSize: 8.5, cellPadding: 2, overflow: 'linebreak' },
+                headStyles: { fillColor: [0, 122, 255], textColor: 255, fontStyle: 'bold' }
+            });
+            const pk = o.packedQty || {};
+            doc.autoTable({
+                startY: (doc.lastAutoTable ? doc.lastAutoTable.finalY + 8 : 120), margin: { left: 10, right: 10 },
+                head: [['Slave SKU', 'ASIN', 'HSN', 'Color', 'Ordered Qty', 'Verified Packed']],
+                body: (o.items || []).map(it => [it.sku, it.asin, it.hsn || '-', it.color || '-', String(it.qty || 0), String(parseInt(pk[it.sku], 10) || 0)]),
+                theme: 'grid',
+                styles: { fontSize: 8.5, cellPadding: 2 },
+                headStyles: { fillColor: [30, 41, 59], textColor: 255, fontStyle: 'bold' }
+            });
+            doc.save('PO_' + String(o.poNumber || 'MANIFEST').replace(/[^\w.-]+/g, '_') + '_Carton_Manifest.pdf');
+        }
     </script>
 <!-- Floating "‹ Back | Apps" pill (hidden inside the ERP iframe). See app-back.js. -->
 </body>

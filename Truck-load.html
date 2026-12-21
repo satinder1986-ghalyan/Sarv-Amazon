@@ -2525,6 +2525,14 @@
       if (AMZ.orders.some(o => o.id === cur)) sel.value = cur;
     }
 
+    let _pendingUrlPo = (function () { try { return new URLSearchParams(location.search).get('po') || ''; } catch (e) { return ''; } })();
+    function maybeApplyUrlPo() {
+      if (!_pendingUrlPo || !AMZ.orders.some(o => o.id === _pendingUrlPo)) return;
+      const targetId = _pendingUrlPo; _pendingUrlPo = '';
+      const sel = document.getElementById('amzPoSelect');
+      if (sel) sel.value = targetId;
+      applyAmazonPo(targetId);
+    }
     async function loadAmazonPos() {
       const note = document.getElementById('amzPoNote');
       try {
@@ -2533,6 +2541,7 @@
         (d.catalog || []).forEach(p => { AMZ.parents[p.parentSku] = { stdPackingQty: p.stdPackingQty, outerBox: p.outerBox, wt: p.wt }; });
         try { localStorage.setItem(AMZ_KEY, JSON.stringify(AMZ)); } catch (e) {}
         paintAmzList();
+        maybeApplyUrlPo();
         return true;
       } catch (e) {
         if (!e.net && !e.missing) {   // the server said no: this login does not have the Amazon app
@@ -2545,6 +2554,7 @@
         try { AMZ = JSON.parse(localStorage.getItem(AMZ_KEY)) || AMZ; } catch (x) {}
         paintAmzList(AMZ.orders.length ? '' : 'POs could not be read');
         note.textContent = e.missing ? 'The Amazon Barcode server is not set up yet.' : 'No internet' + (AMZ.orders.length ? ': showing the last PO list.' : '.');
+        maybeApplyUrlPo();
         return false;
       }
     }
