@@ -105,6 +105,71 @@
         .plan-tbl { width: 100%; border-collapse: collapse; font-size: var(--plan-fs, 10pt); }
         .plan-tbl th, .plan-tbl td { padding: 7px 9px; border-bottom: 1px solid rgba(148,163,184,.22); vertical-align: middle; }
         .plan-tbl th { font-size: 10px; text-transform: uppercase; letter-spacing: .03em; }
+        /* Master Carton box selector chips in 4x4 Studio (avoids unbuilt Tailwind classes) */
+        .mc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .mc-chip { padding: 5px 10px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 11px; font-weight: 700; cursor: pointer; line-height: 1.25; transition: background .15s, color .15s, border-color .15s; }
+        .mc-chip:hover { border-color: #007AFF; color: #007AFF; }
+        .mc-chip.active { background: #007AFF; border-color: #007AFF; color: #fff; }
+        .dark .mc-chip { background: #262626; border-color: #404040; color: #e2e8f0; }
+        .dark .mc-chip:hover { border-color: #5AC8FA; color: #5AC8FA; }
+        .dark .mc-chip.active { background: #007AFF; border-color: #007AFF; color: #fff; }
+        .mc-chip small { display: block; font-size: 9.5px; font-weight: 600; opacity: .82; }
+        .mc-po-meta { display: block; font-size: 10.5px; color: #64748b; margin-top: 4px; line-height: 1.35; }
+        .dark .mc-po-meta { color: #94a3b8; }
+        .mc-mt { margin-top: 8px; }
+        /* Admin & User Settings modal (screen only; avoids unbuilt Tailwind classes) */
+        .adm-dlg { max-width: 980px; width: 100%; max-height: 92vh; }
+        .adm-card { background: #f8fafc; border: 1px solid rgba(148,163,184,.32); border-radius: 16px; padding: 14px; }
+        .dark .adm-card { background: #262626; border-color: #404040; }
+        .adm-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: start; }
+        .adm-grid-login { max-width: 360px; margin: 18px auto; }
+        .adm-tbl-wrap { overflow-x: auto; border: 1px solid rgba(148,163,184,.28); border-radius: 16px; background: #fff; }
+        .dark .adm-tbl-wrap { background: #1c1c1e; border-color: #38383a; }
+        .adm-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+        .adm-tbl th, .adm-tbl td { padding: 9px 10px; border-bottom: 1px solid rgba(148,163,184,.2); vertical-align: middle; text-align: left; }
+        .adm-tbl th { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #64748b; background: #f8fafc; white-space: nowrap; }
+        .dark .adm-tbl th { color: #94a3b8; background: #262626; }
+        .adm-tbl tr:last-child td { border-bottom: 0; }
+        .adm-tbl td.adm-c, .adm-tbl th.adm-c { text-align: center; }
+        .adm-chk { width: 17px; height: 17px; accent-color: #007AFF; cursor: pointer; vertical-align: middle; }
+        .adm-chk:disabled { cursor: not-allowed; opacity: .75; }
+        .adm-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; border: 0; font-size: 10.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+        .adm-pill.on { background: rgba(52,199,89,.16); color: #15803d; }
+        .dark .adm-pill.on { color: #4ade80; }
+        .adm-pill.off { background: rgba(255,59,48,.14); color: #b91c1c; }
+        .dark .adm-pill.off { color: #f87171; }
+        .adm-pill:disabled { opacity: .65; cursor: not-allowed; }
+        .adm-badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 800; letter-spacing: .02em; margin-left: 4px; vertical-align: middle; }
+        .adm-badge.def { background: rgba(0,122,255,.14); color: #007AFF; }
+        .adm-badge.cur { background: rgba(88,86,214,.16); color: #5856D6; }
+        .dark .adm-badge.cur { color: #a5b4fc; }
+        .adm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 9px; border-radius: 9px; border: 1px solid rgba(148,163,184,.32); background: #fff; color: #334155; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .dark .adm-btn { background: #2c2c2e; color: #e2e8f0; border-color: #48484a; }
+        .adm-btn:hover { border-color: #007AFF; color: #007AFF; }
+        .adm-btn.danger { color: #dc2626; border-color: rgba(220,38,38,.3); }
+        .dark .adm-btn.danger { color: #f87171; border-color: rgba(248,113,113,.35); }
+        .adm-btn.primary { background: #007AFF; border-color: #007AFF; color: #fff; }
+        .adm-btn.primary:hover { opacity: .92; color: #fff; }
+        .adm-btn:disabled { opacity: .45; cursor: not-allowed; }
+        .adm-pw { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800; font-size: 12.5px; letter-spacing: .12em; display: inline-block; min-width: 44px; }
+        .adm-pw-row { display: inline-flex; align-items: center; gap: 6px; }
+        .adm-act-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+        .adm-grp-row td { background: #f1f5f9; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #475569; padding: 6px 10px; }
+        .dark .adm-grp-row td { background: #2c2c2e; color: #cbd5e1; }
+        .adm-mini { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; border: 1px solid rgba(148,163,184,.35); background: transparent; color: #007AFF; cursor: pointer; }
+        .adm-mini:hover { background: rgba(0,122,255,.1); }
+        .adm-reset-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(0,122,255,.35); background: rgba(0,122,255,.06); margin-top: 10px; }
+        .adm-avatar { width: 28px; height: 28px; border-radius: 999px; background: rgba(0,122,255,.14); color: #007AFF; font-weight: 800; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .adm-note { font-size: 10.5px; color: #64748b; line-height: 1.4; }
+        .dark .adm-note { color: #94a3b8; }
+        .adm-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+        .adm-role-cnt { display: block; font-size: 9.5px; font-weight: 700; color: #007AFF; margin-top: 2px; }
+        @media screen and (max-width: 760px) {
+            .adm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media screen and (max-width: 480px) {
+            .adm-grid { grid-template-columns: 1fr; }
+        }
         @media print {
             @page { size: 100mm 100mm; margin: 0; }
             html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
@@ -127,7 +192,8 @@
             #poModal input, #poModal select, #poModal textarea,
             #parentModal input, #parentModal select, #parentModal textarea,
             #slaveModal input, #slaveModal select, #slaveModal textarea,
-            #planningModal input:not([type=checkbox]):not([type=range]), #planningModal select { font-size: 16px !important; }
+            #planningModal input:not([type=checkbox]):not([type=range]), #planningModal select,
+            #adminModal input:not([type=checkbox]):not([type=radio]), #adminModal select { font-size: 16px !important; }
 
             .fl, .fe, .fh,
             main .text-\[9px\]:not(#thermalLabelContainer *), main .text-\[10px\]:not(#thermalLabelContainer *), main .text-\[11px\]:not(#thermalLabelContainer *),
@@ -135,12 +201,13 @@
             #parentModal .text-\[10px\], #parentModal .text-\[11px\],
             #slaveModal .text-\[10px\], #slaveModal .text-\[11px\] { font-size: 12px !important; }
 
-            main button, header button, #poModal button, #parentModal button, #slaveModal button, #planningModal button { min-height: 36px; min-width: 36px; }
+            main button, header button, #poModal button, #parentModal button, #slaveModal button, #planningModal button, #adminModal button { min-height: 36px; min-width: 36px; }
 
-            #poModal, #parentModal, #slaveModal, #planningModal { padding: 8px !important; }
-            #poModal > div, #parentModal > div, #slaveModal > div, #planningModal > div { max-height: calc(100vh - 16px) !important; max-height: calc(100dvh - 16px) !important; }
+            #poModal, #parentModal, #slaveModal, #planningModal, #adminModal { padding: 8px !important; }
+            #poModal > div, #parentModal > div, #slaveModal > div, #planningModal > div, #adminModal > div { max-height: calc(100vh - 16px) !important; max-height: calc(100dvh - 16px) !important; }
             body:has(#poModal:not(.hidden)) #sarvAppBack, body:has(#parentModal:not(.hidden)) #sarvAppBack,
-            body:has(#slaveModal:not(.hidden)) #sarvAppBack, body:has(#planningModal:not(.hidden)) #sarvAppBack { display: none !important; }
+            body:has(#slaveModal:not(.hidden)) #sarvAppBack, body:has(#planningModal:not(.hidden)) #sarvAppBack,
+            body:has(#adminModal:not(.hidden)) #sarvAppBack { display: none !important; }
 
             /* long SKUs wrap instead of ending in "..." */
             #parentCardsContainer .truncate, #poSlavesContainer .truncate { white-space: normal; word-break: break-all; }
@@ -163,9 +230,9 @@
 
             body > nav { left: 8px !important; right: 8px !important; transform: none !important; max-width: none !important;
                          bottom: calc(8px + env(safe-area-inset-bottom)) !important; padding: 4px !important; gap: 0 !important;
-                         border-radius: 22px !important; }
-            body > nav > button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 4px 0 !important; line-height: 1.15; text-align: center; }
-            body > nav > button span.text-\[10px\] { font-size: 11px !important; }
+                         border-radius: 22px !important; overflow-x: auto; }
+            body > nav > button { flex: 1 0 54px; min-width: 52px; min-height: 48px; padding: 4px 2px !important; line-height: 1.15; text-align: center; }
+            body > nav > button span.text-\[10px\] { font-size: 10px !important; white-space: nowrap; }
 
             #tab-studio .p-6 { padding: 12px !important; }
             /* Slave form: photo on top, boxes at full width under it */
@@ -299,9 +366,24 @@
                                 <button id="stkMasterBtn" onclick="switchStudioKind('master')" class="ios-segmented-btn flex-1 py-1.5">Master Sticker (carton)</button>
                             </div>
                         </div>
-                        <div>
+                        <div id="studioSlavePicker">
                             <label for="studioSkuSelect" class="fl" id="studioSkuSelectLbl">Select Product / Slave SKU</label>
                             <select id="studioSkuSelect" data-iosdd-search onchange="loadStudioSku(this.value)" class="fx font-semibold"></select>
+                        </div>
+                        <div id="studioMasterPoPicker" class="hidden space-y-3">
+                            <div>
+                                <label for="studioPoSelect" class="fl">Select PO No (Search PO / Ship To / Parent SKU)</label>
+                                <select id="studioPoSelect" data-iosdd-search onchange="loadStudioPo(this.value)" class="fx font-semibold"></select>
+                                <span id="studioPoSummary" class="mc-po-meta"></span>
+                            </div>
+                            <div id="studioPoCartonWrap" class="hidden">
+                                <label for="studioPoCartonSelect" class="fl">Select Master Carton / Parent SKU</label>
+                                <select id="studioPoCartonSelect" data-iosdd-search onchange="loadStudioPoCarton(this.value)" class="fx font-semibold"></select>
+                            </div>
+                            <div id="studioPoBoxesWrap" class="hidden">
+                                <span class="fl">Carton Box</span>
+                                <div id="studioPoBoxChips" class="mc-chips"></div>
+                            </div>
                         </div>
                         <div>
                             <label for="studioLayout" class="fl">Layout</label>
@@ -317,6 +399,7 @@
                             <button onclick="printSingleStudioLabel()" class="flex-1 bg-ios-blue text-white py-2.5 rounded-xl text-xs font-bold shadow-sm hover:bg-ios-blue/90 transition flex items-center justify-center gap-2"><i class="fa-solid fa-print"></i> Direct Thermal Print</button>
                             <button onclick="downloadStudioLabelPNG()" class="flex-1 bg-slate-100 dark:bg-neutral-800 text-slate-800 dark:text-slate-200 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-200 transition flex items-center justify-center gap-2"><i class="fa-solid fa-download"></i> Save PNG</button>
                         </div>
+                        <button type="button" id="studioPrintAllPoBtn" onclick="printAllStudioPoCartons()" class="hidden mc-mt w-full bg-ios-indigo text-white py-2.5 rounded-xl text-xs font-bold shadow-sm hover:opacity-90 transition flex items-center justify-center gap-2"><i class="fa-solid fa-layer-group"></i> <span id="studioPrintAllPoTxt">Print All PO Cartons</span></button>
                     </div>
                 </div>
                 <div class="lg:col-span-7 flex flex-col items-center justify-start">
@@ -415,9 +498,10 @@
         <button onclick="switchTab('studio')" id="nav-studio" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"><i class="fa-solid fa-barcode text-base"></i><span class="text-[10px] font-semibold mt-0.5">4x4 Studio</span></button>
         <button onclick="switchTab('queue')" id="nav-queue" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition relative"><i class="fa-solid fa-print text-base"></i><span class="text-[10px] font-semibold mt-0.5">Queue</span><span id="tabQueueBadge" class="hidden absolute -top-1 -right-1 bg-ios-green text-white text-[9px] font-extrabold min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">0</span></button>
         <button onclick="switchTab('shipto')" id="nav-shipto" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"><i class="fa-solid fa-location-dot text-base"></i><span class="text-[10px] font-semibold mt-0.5">Ship To</span></button>
-        <button onclick="window.location.href='Truck-load.html'" id="nav-truck" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition" title="Truck Load Calculator"><i class="fa-solid fa-truck-ramp-box text-base"></i><span class="text-[10px] font-semibold mt-0.5">Truck Load</span></button>
+        <button onclick="openTruckLoad()" id="nav-truck" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition" title="Truck Load Calculator"><i class="fa-solid fa-truck-ramp-box text-base"></i><span class="text-[10px] font-semibold mt-0.5">Truck Load</span></button>
         <button onclick="switchTab('settings')" id="nav-settings" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"><i class="fa-solid fa-sliders text-base"></i><span class="text-[10px] font-semibold mt-0.5">Settings</span></button>
         <button onclick="openPlanningModal()" id="nav-planning" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition" title="PO Packing Planning (PDF / Excel)"><i class="fa-solid fa-clipboard-list text-base"></i><span class="text-[10px] font-semibold mt-0.5">Planning</span></button>
+        <button onclick="openAdminModal()" id="nav-admin" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition" title="Admin &amp; User Settings"><i class="fa-solid fa-user-shield text-base"></i><span class="text-[10px] font-semibold mt-0.5">Admin</span></button>
     </nav>
 
     <!-- MODAL 1: ACCEPT / EDIT AMAZON PO -->
@@ -666,6 +750,151 @@
                     <button type="button" id="planExcelBtn" onclick="downloadPlanningExcel()" class="bg-emerald-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm hover:opacity-95 transition flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i> Download Excel</button>
                     <button type="button" id="planPdfBtn" onclick="downloadPlanningPDF()" class="bg-ios-blue text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm hover:opacity-95 transition flex items-center gap-1.5"><i class="fa-solid fa-file-pdf"></i> Download PDF</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 5: ADMIN & USER SETTINGS (USERS, PASSWORDS, ROLES & ACCESS MATRIX) -->
+    <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/60 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="adm-dlg bg-white dark:bg-ios-darkCard rounded-3xl flex flex-col shadow-2xl border border-slate-200/80 dark:border-neutral-800 overflow-hidden">
+            <div class="p-4 border-b border-slate-200/60 dark:border-neutral-800 flex items-center justify-between bg-slate-50/50 dark:bg-neutral-800/40">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-ios-indigo/10 text-ios-indigo flex items-center justify-center font-bold"><i class="fa-solid fa-user-shield"></i></div>
+                    <div>
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white">ADMIN &amp; USER SETTINGS</h3>
+                        <p class="text-[11px] text-slate-500">Create users, view/reset 4-digit passwords, active status &amp; role access matrix</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('adminModal')" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-200/60 dark:bg-neutral-800 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
+                <!-- Step 1: Login Gate -->
+                <div id="admLoginView" class="adm-grid-login adm-card space-y-3">
+                    <div class="text-center space-y-1">
+                        <div class="w-11 h-11 rounded-2xl bg-ios-blue/10 text-ios-blue flex items-center justify-center mx-auto text-lg"><i class="fa-solid fa-lock"></i></div>
+                        <h4 class="font-bold text-sm text-slate-900 dark:text-white">Admin Panel Login</h4>
+                        <p class="adm-note">Enter username (alphabets) and 4-digit password to open User Settings.</p>
+                    </div>
+                    <div>
+                        <label for="admLoginUser" class="fl">USERNAME <i class="req">*</i></label>
+                        <input type="text" id="admLoginUser" autocomplete="off" data-no-caps placeholder="ADMIN" oninput="this.value=this.value.replace(/[^A-Za-z]/g,'').toUpperCase()" onkeydown="if(event.key==='Enter')$('admLoginPass').focus()" class="fx font-mono uppercase font-bold">
+                    </div>
+                    <div>
+                        <label for="admLoginPass" class="fl">PASSWORD (4 DIGITS) <i class="req">*</i></label>
+                        <div class="flex gap-2">
+                            <input type="password" id="admLoginPass" inputmode="numeric" maxlength="4" autocomplete="off" data-no-caps placeholder="••••" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" onkeydown="if(event.key==='Enter')submitAdminLogin()" class="fx font-mono font-bold flex-1 min-w-0">
+                            <button type="button" class="adm-btn" onclick="toggleInputEye('admLoginPass', this)" aria-label="Show password"><i class="fa-solid fa-eye"></i></button>
+                        </div>
+                    </div>
+                    <p class="fe" id="admLoginErr"></p>
+                    <button type="button" onclick="submitAdminLogin()" class="w-full bg-ios-blue text-white py-2.5 rounded-xl text-xs font-bold shadow-sm hover:bg-ios-blue/90 transition"><i class="fa-solid fa-right-to-bracket mr-1"></i> Open Admin Panel</button>
+                </div>
+
+                <!-- Step 2: Unlocked Admin Panel -->
+                <div id="admMainView" class="hidden space-y-4">
+                    <div class="adm-bar adm-card">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="adm-avatar" id="admActiveAvatar">A</span>
+                            <div class="text-xs">
+                                <span class="font-bold text-slate-900 dark:text-white" id="admActiveName">ADMIN</span>
+                                <span class="adm-badge def" id="admActiveRole">Admin</span>
+                                <span class="block adm-note">Active user on this device</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <div class="plan-seg">
+                                <button type="button" id="admTabUsersBtn" class="active" onclick="switchAdminTab('users')"><i class="fa-solid fa-users mr-1"></i> Users (<span id="admUserCount">1</span>)</button>
+                                <button type="button" id="admTabMatrixBtn" onclick="switchAdminTab('matrix')"><i class="fa-solid fa-table-cells mr-1"></i> Access Matrix</button>
+                            </div>
+                            <button type="button" class="adm-btn" onclick="lockAdminPanel()" title="Lock Admin Panel"><i class="fa-solid fa-lock"></i> Lock</button>
+                        </div>
+                    </div>
+
+                    <!-- TAB A: USERS -->
+                    <div id="admUsersPane" class="space-y-4">
+                        <div class="adm-card space-y-3">
+                            <div class="adm-bar">
+                                <h4 class="font-bold text-xs text-slate-900 dark:text-white uppercase"><i class="fa-solid fa-user-plus text-ios-blue mr-1"></i> Create New User</h4>
+                                <span class="adm-note">Username: alphabets only · Password: 4 digits only</span>
+                            </div>
+                            <div class="adm-grid">
+                                <div>
+                                    <label for="admNewUser" class="fl">USERNAME <i class="req">*</i></label>
+                                    <input type="text" id="admNewUser" autocomplete="off" data-no-caps placeholder="e.g. RAHUL" oninput="this.value=this.value.replace(/[^A-Za-z]/g,'').toUpperCase()" class="fx font-mono uppercase font-bold">
+                                    <span class="fe" id="admNewUserErr"></span>
+                                </div>
+                                <div>
+                                    <label for="admNewPass" class="fl">PASSWORD (4 DIGITS) <i class="req">*</i></label>
+                                    <div class="flex gap-2">
+                                        <input type="text" id="admNewPass" inputmode="numeric" maxlength="4" autocomplete="off" data-no-caps placeholder="e.g. 2468" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" class="fx font-mono font-bold flex-1 min-w-0">
+                                        <button type="button" class="adm-btn" onclick="fillRandomPin('admNewPass')" title="Generate 4-digit PIN"><i class="fa-solid fa-dice"></i></button>
+                                    </div>
+                                    <span class="fe" id="admNewPassErr"></span>
+                                </div>
+                                <div>
+                                    <label for="admNewRole" class="fl">ROLE <i class="req">*</i></label>
+                                    <select id="admNewRole" class="fx font-bold"></select>
+                                </div>
+                                <div>
+                                    <span class="fl">STATUS &amp; ACTION</span>
+                                    <div class="flex items-center gap-2">
+                                        <label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer"><input type="checkbox" id="admNewActive" checked class="adm-chk"> Active</label>
+                                        <button type="button" onclick="createAdminUser()" class="adm-btn primary flex-1"><i class="fa-solid fa-plus"></i> Add User</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="adm-bar">
+                            <input type="search" id="admUserSearch" oninput="renderAdminUsers()" data-no-caps placeholder="Search username or role..." class="fx" style="max-width:260px;">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <button type="button" id="admRevealAllBtn" class="adm-btn" onclick="toggleRevealAllPins()"><i class="fa-solid fa-eye"></i> Show All Passwords</button>
+                            </div>
+                        </div>
+
+                        <div class="adm-tbl-wrap">
+                            <table class="adm-tbl">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Role</th>
+                                        <th>Saved Password</th>
+                                        <th class="adm-c">Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admUsersTbody"></tbody>
+                            </table>
+                        </div>
+                        <div id="admResetPinBox" class="hidden adm-reset-bar">
+                            <span class="text-xs font-bold text-slate-900 dark:text-white"><i class="fa-solid fa-key text-ios-blue mr-1"></i> Reset Password for <span id="admResetUserLbl" class="font-mono"></span>:</span>
+                            <input type="text" id="admResetPinInput" inputmode="numeric" maxlength="4" autocomplete="off" data-no-caps placeholder="4 digits" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" onkeydown="if(event.key==='Enter')saveResetUserPin()" class="fx font-mono font-bold" style="width:110px;">
+                            <button type="button" class="adm-btn" onclick="fillRandomPin('admResetPinInput')" title="Random 4-digit PIN"><i class="fa-solid fa-dice"></i> Random</button>
+                            <button type="button" class="adm-btn primary" onclick="saveResetUserPin()">Save PIN</button>
+                            <button type="button" class="adm-btn" onclick="cancelResetUserPin()">Cancel</button>
+                            <span class="fe" id="admResetPinErr"></span>
+                        </div>
+                        <p class="adm-note"><i class="fa-solid fa-circle-info mr-1"></i> Default user: <b>ADMIN</b> (Password: <b>1986</b>) cannot be deleted or deactivated. Admin can view or reset any user's 4-digit password here. Note: Users and role permissions are saved in this browser (<code>localStorage</code>).</p>
+                    </div>
+
+                    <!-- TAB B: ACCESS MATRIX -->
+                    <div id="admMatrixPane" class="hidden space-y-3">
+                        <div class="adm-bar">
+                            <p class="adm-note">Tick checkboxes to give or remove feature access for each role. <b>Admin</b> always has full access (all ticked by default).</p>
+                            <button type="button" class="adm-btn" onclick="resetRoleMatrixDefault()"><i class="fa-solid fa-rotate-left"></i> Reset Default Matrix</button>
+                        </div>
+                        <div class="adm-tbl-wrap">
+                            <table class="adm-tbl">
+                                <thead id="admMatrixThead"></thead>
+                                <tbody id="admMatrixTbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-200/60 dark:border-neutral-800 flex items-center justify-between gap-2 bg-slate-50/50 dark:bg-neutral-800/40">
+                <span class="adm-note" id="admFooterNote">Default Admin: username <b>ADMIN</b></span>
+                <button type="button" onclick="closeModal('adminModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500">Close</button>
             </div>
         </div>
     </div>
@@ -923,7 +1152,8 @@
         /* Application state: catalog / orders / customFields come from the server (amz_load); queue is this device's */
         let state = {
             catalog: [], orders: [], queue: [], customFields: { parent: [], slave: [] },
-            expandedParents: {}, skuView: 'cards', studioKind: 'slave', studioCurrentSku: null, studioLayout: '', studioInputs: {}, studioOver: {}, studioOverSku: '', queueLayout: '', queueInputs: {},
+            expandedParents: {}, skuView: 'cards', studioKind: 'slave', studioCurrentSku: null, studioLayout: '', studioInputs: {}, studioOver: {}, studioOverSku: '',
+            studioPoId: '', studioPoCartonKey: '', studioPoBoxIdx: 0, studioMasterInputs: {}, studioMasterOver: {}, queueLayout: '', queueInputs: {},
             poTempQuantities: {}, poParents: [], poPlan: {}, shipTo: [], nextToken: '', me: { name: '', admin: false }
         };
         let DB = { loaded: false, offline: false, nomig: false, at: null, busy: false };
@@ -1036,11 +1266,13 @@
             else if (DB.loaded && old && state.me.admin) { msg = 'This browser still has the old data saved before the database (' + old.parents + ' parents, ' + old.slaves + ' slaves, ' + old.orders + ' POs). Settings › Database › Upload adds it to the server.'; cls = 'bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-900'; }
             b.className = msg ? 'mb-4 rounded-2xl px-4 py-3 text-xs font-semibold border ' + cls : 'hidden';
             b.textContent = msg;
-            s.textContent = DB.nomig ? 'Server not set up' : DB.offline ? 'Offline · last copy' : DB.loaded ? 'Saved on the server · ' + (state.me.name || '') + (state.me.admin ? ' (Admin)' : '') : 'Connecting to the server...';
+            const curU = typeof getActiveLocalUser === 'function' ? getActiveLocalUser() : null;
+            const uTag = curU ? curU.username + ' (' + roleLabel(curU.role) + ')' : ((state.me.name || '') + (state.me.admin ? ' (Admin)' : ''));
+            s.textContent = DB.nomig ? 'Server not set up' : DB.offline ? 'Offline · last copy · ' + uTag : DB.loaded ? 'Saved on the server · ' + uTag : 'Connecting to the server...';
             s.className = 'text-xs mt-0.5 ' + (DB.nomig ? 'text-red-600' : DB.offline ? 'text-amber-600' : 'text-emerald-600 dark:text-emerald-400');
         }
         function renderAll() {
-            renderSKUsTab(curQuery()); renderSavedOrdersTab(curQuery()); populateStudioSelect(); renderBatchQueueTab(); renderSettingsTab(); updateGlobalBadges(); fillDatalists(); renderShipToTab(curQuery());
+            renderSKUsTab(curQuery()); renderSavedOrdersTab(curQuery()); populateStudioSelect(); populateStudioPoSelect(); renderBatchQueueTab(); renderSettingsTab(); updateGlobalBadges(); fillDatalists(); renderShipToTab(curQuery());
         }
         const curQuery = () => ($('globalSearchInput') || {}).value || '';
         function canSave() {
@@ -1075,6 +1307,7 @@
                 const u = await SARV_GATE.boot({ url: SUPABASE_URL, key: SUPABASE_ANON, app: APP_KEY, label: 'Amazon Barcode' });
                 const roles = (u.roles && u.roles.length ? u.roles : [u.primary_role]).filter(Boolean);
                 state.me = { name: u.name || '', admin: roles.indexOf('ADMIN_PIN') >= 0 };
+                initAdminUsers();
                 await reloadAll(false);
             } catch (e) {
                 console.error('Amazon Barcode start failed', e);
@@ -1091,13 +1324,15 @@
             if (document.visibilityState === 'visible' && DB.loaded && !anyModalOpen() && (!DB.at || Date.now() - new Date(DB.at).getTime() > 60000)) reloadAll(false);
         });
         window.addEventListener('online', () => { if (DB.offline) reloadAll(false); });
-        const anyModalOpen = () => ['poModal', 'parentModal', 'slaveModal', 'shipModal', 'planningModal'].some(id => !$(id).classList.contains('hidden')) || !!(window.SarvDesigner && SarvDesigner.isOpen());
+        const anyModalOpen = () => ['poModal', 'parentModal', 'slaveModal', 'shipModal', 'planningModal', 'adminModal'].some(id => !$(id).classList.contains('hidden')) || !!(window.SarvDesigner && SarvDesigner.isOpen());
 
         function toggleDarkMode() {
             const isDark = document.documentElement.classList.toggle('dark');
             try { localStorage.setItem('sarv_theme', isDark ? 'dark' : 'light'); } catch (e) {}
         }
+        const TAB_PERM = { skus: 'skus_view', orders: 'orders_view', studio: 'studio_view', queue: 'queue_use', shipto: 'shipto_manage', settings: 'settings_manage' };
         function switchTab(tabId) {
+            if (TAB_PERM[tabId] && typeof requirePerm === 'function' && !requirePerm(TAB_PERM[tabId])) return;
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             document.querySelectorAll('.tab-nav-btn').forEach(btn => { btn.classList.remove('active', 'text-ios-blue'); btn.classList.add('text-slate-400'); });
             const target = $('tab-' + tabId), btn = $('nav-' + tabId);
@@ -1288,6 +1523,7 @@
         /* ── PARENT FORM ───────────────────────────────────────────────── */
         let PF = null;   // { edit: parentSku | null, rev }
         function openParentForm(parentSku) {
+            if (!requirePerm('skus_edit')) return;
             const p = parentSku ? findParent(parentSku) : null;
             if (parentSku && !p) return;
             PF = { edit: p ? p.parentSku : null, rev: p ? p.rev : null };
@@ -1391,6 +1627,7 @@
             } finally { btn.disabled = false; btn.textContent = PF && PF.edit ? 'Save Changes' : 'Save Parent SKU'; }
         }
         async function deleteParent() {
+            if (!requirePerm('skus_delete')) return;
             if (!PF || !PF.edit || !canSave()) return;
             const p = findParent(PF.edit);
             if (p && p.slaves.length) { $('pfErr').textContent = 'Delete its ' + p.slaves.length + ' Slave SKU(s) first.'; return; }
@@ -1402,6 +1639,7 @@
         /* ── SLAVE FORM ────────────────────────────────────────────────── */
         let SF = null;   // { edit: sku | null, rev, img: undefined (unchanged) | null (removed) | data URL }
         function openSlaveForm(parentSku, sku) {
+            if (!requirePerm('skus_edit')) return;
             const f = sku ? findSlave(sku) : null;
             if (sku && !f) return;
             const s = f && f.slave;
@@ -1479,6 +1717,7 @@
             } finally { btn.disabled = false; btn.textContent = SF && SF.edit ? 'Save Changes' : 'Save Slave SKU'; }
         }
         async function deleteSlave() {
+            if (!requirePerm('skus_delete')) return;
             if (!SF || !SF.edit || !canSave()) return;
             if (!(await askConfirm('Delete Slave SKU ' + SF.edit + '? Saved POs keep their copy of it.'))) return;
             try { await rpc('amz_item_delete', { p_kind: 'slave', p_key: SF.edit }); closeModal('slaveModal'); toast(SF.edit + ' deleted'); await reloadAll(false); }
@@ -1509,6 +1748,7 @@
         }
         let SHIP_EDIT = null;
         function openShipForm(code) {
+            if (!requirePerm('shipto_manage')) return;
             if (extra.noSql) { toast(NO_SQL_MSG, true); return; }
             SHIP_EDIT = code ? state.shipTo.find(s => s.code === code) : null;
             clearErrs($('shipModal'));
@@ -1534,6 +1774,7 @@
             finally { btn.disabled = false; }
         }
         async function deleteShipTo(code) {
+            if (!requirePerm('shipto_manage')) return;
             if (!canSave() || !(await askConfirm('Delete Ship To location ' + code + '? Saved POs keep their address.'))) return;
             try { await rpc('amz_shipto_delete', { p_code: code }); toast(code + ' deleted'); }
             catch (e) { toast(errText(e), true); }
@@ -1577,6 +1818,7 @@
         /* ── ACCEPT AMAZON PO ──────────────────────────────────────────── */
         let PO_REV = null;
         function openAcceptPOModal(editingOrderId = null) {
+            if (!requirePerm('orders_edit')) return;
             if (!state.catalog.length) { toast('Add a Parent SKU with its Slave SKUs first', true); switchTab('skus'); return; }
             const modal = $('poModal'); clearErrs(modal);
             state.poTempQuantities = {}; state.poParents = []; state.poPlan = {}; PO_REV = null;
@@ -1835,6 +2077,7 @@
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
+                            <button onclick="quickPrintMasterPO(${O})" class="bg-ios-indigo/10 text-ios-indigo hover:bg-ios-indigo/20 text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5"><i class="fa-solid fa-box"></i> Master Sticker</button>
                             <button onclick="sendPOToQueue(${O})" class="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5"><i class="fa-solid fa-print"></i> Send to 4x4 Queue</button>
                             <button onclick="openAcceptPOModal(${O})" class="bg-slate-200/70 dark:bg-neutral-700 text-slate-700 dark:text-slate-200 text-xs font-bold px-3 py-1.5 rounded-xl hover:bg-slate-300">Edit PO</button>
                             ${state.me.admin ? `<button onclick="deleteAmazonPO(${O})" title="Delete PO (Admin)" aria-label="Delete PO" class="bg-ios-red/10 text-ios-red hover:bg-ios-red/20 text-xs font-bold px-2.5 py-1.5 rounded-xl"><i class="fa-solid fa-trash"></i></button>` : ''}
@@ -1882,6 +2125,7 @@
         }
         // a qty changed in the list = the whole PO saved again (0 = the line leaves the PO; the last line cannot)
         async function inlineUpdateOrderQty(orderId, sku, newQtyStr) {
+            if (!requirePerm('orders_edit')) { renderSavedOrdersTab(curQuery()); return; }
             const order = state.orders.find(o => o.id === orderId); if (!order) return;
             const v = Math.max(0, parseInt(newQtyStr, 10) || 0);
             const items = order.items.map(i => ({ sku: i.sku, qty: i.sku === sku ? v : i.qty })).filter(i => i.qty > 0);
@@ -1894,6 +2138,7 @@
             await reloadAll(false);
         }
         async function deleteAmazonPO(orderId) {
+            if (!requirePerm('orders_delete')) return;
             const order = state.orders.find(o => o.id === orderId); if (!order || !canSave()) return;
             const why = await askText('Delete PO ' + order.poNumber + '? Write the reason.', '');
             if (why == null) return;
@@ -1954,43 +2199,242 @@
         const labelExtras = custom => (state.customFields.slave || []).filter(f => f.printOn4x4 && custom && custom[f.name]).map(f => ({ name: f.name, value: custom[f.name] }));
 
         /* ── 4x4 STUDIO ────────────────────────────────────────────────── */
+        function studioPoData(order) {
+            if (!order || !(order.items || []).length) return null;
+            const groups = {};
+            order.items.forEach(it => {
+                const k = it.parentSku || 'NO-PARENT';
+                if (!groups[k]) groups[k] = { parentSku: k, stdPackingQty: it.stdPackingQty, items: [] };
+                groups[k].items.push(it);
+            });
+            const gList = Object.values(groups);
+            const plan = AmzBoxes.plan(gList.map(g => ({
+                sku: g.parentSku,
+                total: g.items.reduce((t, i) => t + (parseInt(i.qty, 10) || 0), 0),
+                std: g.stdPackingQty,
+                box: g.items[0].outerBox || (findParent(g.parentSku) || {}).outerBox
+            })), order.loosePlan);
+            let seq = 0;
+            const entries = [];
+            gList.forEach((g, gi) => {
+                const r = plan.rows[gi];
+                const boxes = r.boxes.length ? r.boxes : (r.total ? [r.total] : []);
+                const startNo = seq + 1;
+                seq += boxes.length;
+                entries.push({ key: 'p:' + g.parentSku, kind: 'parent', group: g, row: r, boxes, startNo, label: g.parentSku });
+            });
+            plan.mixed.forEach((m, mi) => {
+                const startNo = seq + 1;
+                seq += 1;
+                const total = m.pcs.reduce((t, x) => t + x.qty, 0);
+                entries.push({ key: 'm:' + mi, kind: 'mixed', mixed: m, boxes: [total], startNo, label: 'MIXED BOX ' + (mi + 1) });
+            });
+            return { order, plan, entries, totalBoxes: seq };
+        }
+        function studioEntryBuild(order, entry) {
+            if (entry.kind === 'mixed') {
+                const m = entry.mixed;
+                const parentsIn = m.pcs.map(x => findParent(x.sku) || { parentSku: x.sku });
+                const brands = Array.from(new Set(parentsIn.map(p => p.brand).filter(Boolean)));
+                const hsns = Array.from(new Set(parentsIn.map(p => p.hsn).filter(Boolean)));
+                const parent = {
+                    parentSku: entry.label,
+                    brand: brands.join(' / ') || 'SARV',
+                    hsn: hsns.length === 1 ? hsns[0] : hsns.join(', '),
+                    size: m.box || '',
+                    outerBox: m.box || '',
+                    stdPackingQty: entry.boxes[0] || 0,
+                    custom: {}
+                };
+                const rows = m.pcs.map(x => {
+                    const pObj = findParent(x.sku) || {};
+                    return { sku: x.sku, parentsku: x.sku, color: pObj.brand || 'MIX', brand: pObj.brand || '', hsn: pObj.hsn || '', size: pObj.size || '', qty: x.qty, stdpack: x.std };
+                });
+                return { parent, rows };
+            }
+            const g = entry.group, first = g.items[0] || {}, catParent = findParent(g.parentSku);
+            const parent = Object.assign({}, catParent || {}, {
+                parentSku: g.parentSku,
+                brand: first.brand || (catParent && catParent.brand) || '',
+                hsn: first.hsn || (catParent && catParent.hsn) || '',
+                size: first.size || (catParent && catParent.size) || '',
+                stdPackingQty: first.stdPackingQty || (catParent && catParent.stdPackingQty) || 0,
+                outerBox: first.outerBox || (catParent && catParent.outerBox) || ''
+            });
+            const rows = g.items.map(it => {
+                const cur = findSlave(it.sku);
+                const sl = Object.assign({}, cur ? cur.slave : {}, it);
+                return SarvLabels.values({ slave: sl, parent, order, line: it });
+            });
+            return { parent, rows };
+        }
+        function studioPoContext() {
+            const order = state.orders.find(o => o.id === state.studioPoId);
+            const pd = studioPoData(order);
+            if (!pd || !pd.entries.length) return null;
+            const entry = pd.entries.find(e => e.key === state.studioPoCartonKey) || pd.entries[0];
+            state.studioPoCartonKey = entry.key;
+            const maxIdx = Math.max(0, entry.boxes.length - 1);
+            const boxIdx = Math.min(Math.max(0, state.studioPoBoxIdx || 0), maxIdx);
+            state.studioPoBoxIdx = boxIdx;
+            const built = studioEntryBuild(order, entry);
+            return {
+                pd, order, entry, boxIdx,
+                boxNo: entry.startNo + boxIdx,
+                boxCount: pd.totalBoxes,
+                total: entry.boxes[boxIdx] || 0,
+                parent: built.parent,
+                rows: built.rows
+            };
+        }
+        function studioCurrentParent() {
+            if (state.studioKind === 'master') {
+                const ctx = studioPoContext();
+                return ctx ? ctx.parent : null;
+            }
+            return state.studioCurrentSku ? state.studioCurrentSku.parent : null;
+        }
         function populateStudioSelect() {
             const select = $('studioSkuSelect'), keep = state.studioCurrentSku && state.studioCurrentSku.slave.sku;
             select.innerHTML = state.catalog.filter(p => p.slaves.length).map(p => `<optgroup label="${esc(p.parentSku + ' (' + p.brand + ')')}">${p.slaves.map(s => `<option value="${esc(s.sku)}">${esc(s.sku + ' - ' + s.color)}</option>`).join('')}</optgroup>`).join('');
             $('studioDesignBtn').classList.toggle('hidden', !state.me.admin);
             const first = keep && findSlave(keep) ? keep : (state.catalog.find(p => p.slaves.length) || { slaves: [{}] }).slaves[0].sku;
-            if (first) { select.value = first; loadStudioSku(first); } else { state.studioCurrentSku = null; paintStudio(); }
+            if (first) { select.value = first; loadStudioSku(first, state.studioKind !== 'slave'); } else { state.studioCurrentSku = null; if (state.studioKind === 'slave') paintStudio(); }
         }
-        function quickPrintStudio(sku) { switchTab('studio'); $('studioSkuSelect').value = sku; loadStudioSku(sku); }
-        function loadStudioSku(sku) {
+        function populateStudioPoSelect() {
+            const select = $('studioPoSelect'); if (!select) return;
+            const validOrders = state.orders.filter(o => (o.items || []).length);
+            if (!validOrders.length) {
+                select.innerHTML = '<option value="">No saved PO found</option>';
+                state.studioPoId = ''; state.studioPoCartonKey = ''; state.studioPoBoxIdx = 0;
+                paintStudioPoControls();
+                if (state.studioKind === 'master') paintStudio();
+                return;
+            }
+            select.innerHTML = validOrders.map(o => {
+                const pd = studioPoData(o);
+                const pKeys = pd.entries.filter(e => e.kind === 'parent').map(e => e.group.parentSku);
+                const tag = o.confirmed === false ? ' (NOT CONFIRMED)' : (o.token ? ' [' + o.token + ']' : '');
+                const label = o.poNumber + tag + (o.shipToCode ? ' · ' + o.shipToCode : '') + ' · ' + pd.totalBoxes + ' Box' + (pd.totalBoxes === 1 ? '' : 'es') + (pKeys.length ? ' · ' + pKeys.join(', ') : '');
+                return `<option value="${esc(o.id)}">${esc(label)}</option>`;
+            }).join('');
+            const keep = validOrders.some(o => o.id === state.studioPoId) ? state.studioPoId : validOrders[0].id;
+            const changed = keep !== state.studioPoId;
+            state.studioPoId = keep;
+            select.value = keep;
+            if (changed) { state.studioPoCartonKey = ''; state.studioPoBoxIdx = 0; state.studioMasterInputs = {}; state.studioMasterOver = {}; }
+            paintStudioPoControls();
+            if (state.studioKind === 'master') paintStudio();
+        }
+        function paintStudioPoControls() {
+            const ctx = studioPoContext();
+            const sum = $('studioPoSummary'), cWrap = $('studioPoCartonWrap'), cSel = $('studioPoCartonSelect');
+            const bWrap = $('studioPoBoxesWrap'), bChips = $('studioPoBoxChips');
+            const allBtn = $('studioPrintAllPoBtn'), allTxt = $('studioPrintAllPoTxt');
+            if (!ctx) {
+                if (sum) sum.textContent = '';
+                if (cWrap) cWrap.classList.add('hidden');
+                if (bWrap) bWrap.classList.add('hidden');
+                if (allBtn) allBtn.classList.add('hidden');
+                return;
+            }
+            const o = ctx.order, totalUnits = o.items.reduce((t, i) => t + (parseInt(i.qty, 10) || 0), 0);
+            if (sum) sum.textContent = [
+                o.shipToCode ? 'Ship To: ' + o.shipToCode : '',
+                o.packingDate ? 'Pack: ' + dmy(o.packingDate) : '',
+                o.dispatchDate ? 'Dispatch: ' + dmy(o.dispatchDate) : '',
+                'Units: ' + totalUnits,
+                'Cartons: ' + ctx.pd.totalBoxes
+            ].filter(Boolean).join(' · ');
+            if (cWrap && cSel) {
+                cWrap.classList.remove('hidden');
+                cSel.innerHTML = ctx.pd.entries.map(e => {
+                    const text = e.kind === 'mixed'
+                        ? e.label + (e.mixed.box ? ' (' + e.mixed.box + ')' : '') + ' · ' + e.boxes[0] + ' pcs (Box ' + e.startNo + ' of ' + ctx.pd.totalBoxes + ')'
+                        : e.group.parentSku + ' · ' + e.boxes.length + ' box' + (e.boxes.length === 1 ? '' : 'es') + ' (' + AmzBoxes.text(e.boxes) + ')';
+                    return `<option value="${esc(e.key)}">${esc(text)}</option>`;
+                }).join('');
+                cSel.value = ctx.entry.key;
+            }
+            if (bWrap && bChips) {
+                const boxes = ctx.entry.boxes;
+                bWrap.classList.toggle('hidden', !boxes.length);
+                bChips.innerHTML = boxes.map((qty, i) => {
+                    const bNo = ctx.entry.startNo + i;
+                    return `<button type="button" class="mc-chip${i === ctx.boxIdx ? ' active' : ''}" onclick="pickStudioPoBox(${i})">Box ${bNo} of ${ctx.pd.totalBoxes}<small>${qty} pcs</small></button>`;
+                }).join('');
+            }
+            if (allBtn && allTxt) {
+                const show = state.studioKind === 'master' && ctx.pd.totalBoxes > 0;
+                allBtn.classList.toggle('hidden', !show);
+                allTxt.textContent = 'Print All PO Cartons (' + ctx.pd.totalBoxes + ')';
+            }
+        }
+        function loadStudioPo(orderId) {
+            state.studioPoId = orderId || '';
+            state.studioPoCartonKey = '';
+            state.studioPoBoxIdx = 0;
+            state.studioMasterInputs = {};
+            state.studioMasterOver = {};
+            paintStudioPoControls();
+            paintStudio();
+        }
+        function loadStudioPoCarton(key) {
+            state.studioPoCartonKey = key || '';
+            state.studioPoBoxIdx = 0;
+            state.studioMasterInputs = {};
+            state.studioMasterOver = {};
+            paintStudioPoControls();
+            paintStudio();
+        }
+        function pickStudioPoBox(idx) {
+            state.studioPoBoxIdx = Math.max(0, parseInt(idx, 10) || 0);
+            state.studioMasterInputs = {};
+            paintStudioPoControls();
+            paintStudio();
+        }
+        function quickPrintMasterPO(orderId) {
+            state.studioPoId = orderId || '';
+            state.studioPoCartonKey = '';
+            state.studioPoBoxIdx = 0;
+            state.studioMasterInputs = {};
+            state.studioMasterOver = {};
+            switchTab('studio');
+            switchStudioKind('master');
+        }
+        function quickPrintStudio(sku) { switchTab('studio'); switchStudioKind('slave'); $('studioSkuSelect').value = sku; loadStudioSku(sku); }
+        function loadStudioSku(sku, silent) {
             const f = findSlave(sku); if (!f) return;
             state.studioCurrentSku = f;
             if (state.studioOverSku !== sku) { state.studioOver = {}; state.studioOverSku = sku; }
-            paintStudio();
+            if (!silent) paintStudio();
         }
         function switchStudioKind(kind) {
             state.studioKind = kind === 'master' ? 'master' : 'slave';
             const master = state.studioKind === 'master';
             $('stkSlaveBtn').classList.toggle('active', !master); $('stkMasterBtn').classList.toggle('active', master);
-            $('studioSkuSelectLbl').textContent = master ? 'Select Product (its Parent carton)' : 'Select Product / Slave SKU';
+            $('studioSlavePicker').classList.toggle('hidden', master);
+            $('studioMasterPoPicker').classList.toggle('hidden', !master);
+            $('studioPrintAllPoBtn').classList.toggle('hidden', !master || !studioPoContext());
             state.studioLayout = '';
-            paintStudio();
+            if (master) populateStudioPoSelect();
+            else paintStudio();
         }
         function pickStudioLayout(id) { state.studioLayout = id; paintStudio(); }
         function studioLayoutObj() {
-            const f = state.studioCurrentSku, kind = state.studioKind;
+            const p = studioCurrentParent(), kind = state.studioKind;
             return labels.doc.layouts.find(l => l.id === state.studioLayout && l.kind === kind)
-                || SarvLabels.choose(labels.doc, kind, f && f.parent.parentSku, f && f.parent.brand);
+                || SarvLabels.choose(labels.doc, kind, p && p.parentSku, p && p.brand);
         }
         const layoutText = l => l.name + ' · ' + l.w + ' x ' + l.h + ' mm';
         function paintLayoutSelect() {
-            const f = state.studioCurrentSku, kind = state.studioKind;
-            const auto = SarvLabels.choose(labels.doc, kind, f && f.parent.parentSku, f && f.parent.brand);
+            const p = studioCurrentParent(), kind = state.studioKind;
+            const auto = SarvLabels.choose(labels.doc, kind, p && p.parentSku, p && p.brand);
             const sel = $('studioLayout');
             sel.innerHTML = `<option value="">Auto: ${esc(auto.name)}</option>` + labels.doc.layouts.filter(l => l.kind === kind).map(l => `<option value="${esc(l.id)}">${esc(layoutText(l))}</option>`).join('');
             if (!labels.doc.layouts.some(l => l.id === state.studioLayout && l.kind === kind)) state.studioLayout = '';
             sel.value = state.studioLayout;
-            const why = f && labels.doc.rules.find(r => r.kind === kind && r.layout === auto.id && String(r.value).toUpperCase() === String(r.by === 'parent' ? f.parent.parentSku : f.parent.brand).toUpperCase());
+            const why = p && labels.doc.rules.find(r => r.kind === kind && r.layout === auto.id && String(r.value).toUpperCase() === String(r.by === 'parent' ? p.parentSku : p.brand).toUpperCase());
             $('studioLayoutNote').textContent = state.studioLayout ? 'Chosen for this print only.' : why ? 'Auto: the rule for ' + (why.by === 'parent' ? 'Parent SKU ' : 'Brand ') + why.value + '.' : 'Auto: the default layout.';
         }
         const UPPER_BOXES = ['po', 'shipto', 'asin', 'sku'], NUMBER_BOXES = ['mrp', 'sp', 'total', 'boxno', 'boxcount'];
@@ -2002,19 +2446,33 @@
             return `<div class="${k === 'title' ? 'col-span-2' : ''}"><label for="${esc(id)}" class="fl">${esc(f.label)}</label>${input}</div>`;
         }
         function paintStudioBoxes() {
-            const box = $('studioBoxes'), f = state.studioCurrentSku;
-            if (!f) { box.innerHTML = ''; return; }
-            const layout = studioLayoutObj(), master = layout.kind === 'master';
+            const box = $('studioBoxes'), master = state.studioKind === 'master';
+            const ctx = master ? studioPoContext() : null;
+            const f = master ? null : state.studioCurrentSku;
+            if (master ? !ctx : !f) { box.innerHTML = ''; return; }
+            const layout = studioLayoutObj();
             const all = SarvLabels.fields(labels.doc, state.customFields), byKey = k => all.find(x => x.key.toLowerCase() === k);
             const used = SarvLabels.used(layout);
             const rank = (a, b) => all.indexOf(a) - all.indexOf(b);   // the usual order (SKU, ASIN, title, MRP ...), not the order on the sticker
             const print = used.filter(SarvLabels.isPrintBox).map(byKey).filter(Boolean).sort(rank);
             const groups = master ? ['Parent SKU', 'Custom (Parent)'] : ['Slave SKU', 'Parent SKU', 'Custom (Slave)', 'Custom (Parent)'];
             const own = used.map(byKey).filter(x => x && !SarvLabels.isPrintBox(x.key) && groups.includes(x.group) && x.key !== 'parentSku' && x.key !== 'brand').sort(rank);
-            const base = SarvLabels.values({ slave: master ? {} : f.slave, parent: f.parent });
-            const dflt = k => k === 'boxno' || k === 'boxcount' ? '1' : k === 'total' && master ? (f.parent.stdPackingQty || '') : '';
-            const val = k => state.studioInputs[k] !== undefined ? state.studioInputs[k] : dflt(k);
-            const over = k => state.studioOver[k] !== undefined ? state.studioOver[k] : (base[k] == null ? '' : base[k]);
+            const base = SarvLabels.values(master ? { slave: {}, parent: ctx.parent, order: ctx.order } : { slave: f.slave, parent: f.parent });
+            const activeInputs = master ? state.studioMasterInputs : state.studioInputs;
+            const activeOver = master ? state.studioMasterOver : state.studioOver;
+            const dflt = k => {
+                if (master) {
+                    if (k === 'po') return ctx.order.poNumber || '';
+                    if (k === 'shipto') return ctx.order.shipToCode || '';
+                    if (k === 'total') return String(ctx.total || '');
+                    if (k === 'boxno') return String(ctx.boxNo);
+                    if (k === 'boxcount') return String(ctx.boxCount);
+                    return '';
+                }
+                return k === 'boxno' || k === 'boxcount' ? '1' : '';
+            };
+            const val = k => activeInputs[k] !== undefined ? activeInputs[k] : dflt(k);
+            const over = k => activeOver[k] !== undefined ? activeOver[k] : (base[k] == null ? '' : base[k]);
             box.innerHTML = (print.length ? `<div class="grid grid-cols-2 gap-2">${print.map(x => boxHtml(x, val(x.key.toLowerCase()), 'print')).join('')}</div>` : '')
                 + (own.length ? `<p class="text-[11px] text-slate-400">Changes below are for this print only. To change the catalog use Edit on the SKU.</p>
                     <div class="grid grid-cols-2 gap-2">${own.map(x => boxHtml(x, over(x.key.toLowerCase()), 'own')).join('')}</div>` : '');
@@ -2022,28 +2480,73 @@
         function studioTyped(e) {
             const el = e.target, k = el.dataset && el.dataset.key; if (!k) return;
             if (UPPER_BOXES.includes(k)) { const at = el.selectionStart; el.value = el.value.toUpperCase(); try { el.setSelectionRange(at, at); } catch (x) {} }
-            (el.dataset.scope === 'print' ? state.studioInputs : state.studioOver)[k] = el.value;
+            const master = state.studioKind === 'master';
+            const target = el.dataset.scope === 'print' ? (master ? state.studioMasterInputs : state.studioInputs) : (master ? state.studioMasterOver : state.studioOver);
+            target[k] = el.value;
             updateStudioPreview();
         }
         function paintStudio() { paintLayoutSelect(); paintStudioBoxes(); updateStudioPreview(); }
 
         // everything one Studio sticker is drawn from
         function studioItem() {
+            const master = state.studioKind === 'master';
+            if (master) {
+                const ctx = studioPoContext(); if (!ctx) return null;
+                const layout = studioLayoutObj();
+                const inputs = Object.assign({
+                    po: ctx.order.poNumber || '',
+                    shipto: ctx.order.shipToCode || '',
+                    total: String(ctx.total || ''),
+                    boxno: String(ctx.boxNo),
+                    boxcount: String(ctx.boxCount)
+                }, state.studioMasterInputs);
+                if (!inputs.boxno) inputs.boxno = String(ctx.boxNo);
+                if (!inputs.boxcount) inputs.boxcount = String(ctx.boxCount);
+                if (!inputs.total) inputs.total = String(ctx.total || '');
+                const vals = SarvLabels.values({ slave: {}, parent: ctx.parent, order: ctx.order, inputs, over: state.studioMasterOver });
+                return { layout, vals, rows: ctx.rows, extras: [] };
+            }
             const f = state.studioCurrentSku; if (!f) return null;
-            const layout = studioLayoutObj(), master = layout.kind === 'master';
+            const layout = studioLayoutObj();
             const inputs = Object.assign({}, state.studioInputs);
             if (!inputs.boxno) inputs.boxno = '1';
             if (!inputs.boxcount) inputs.boxcount = '1';
-            if (master && !inputs.total) inputs.total = String(f.parent.stdPackingQty || '');
             const po = String(inputs.po || '').trim().toUpperCase();
             const order = po ? state.orders.find(o => String(o.poNumber).toUpperCase() === po) : null;
             const line = s => order ? (order.items || []).find(i => i.sku === s.sku) : null;
-            const vals = SarvLabels.values({ slave: master ? {} : f.slave, parent: f.parent, order, line: master ? null : line(f.slave), inputs, over: state.studioOver });
-            const rows = master ? f.parent.slaves.map(s => SarvLabels.values({ slave: s, parent: f.parent, line: line(s) })) : [];
-            const extras = master ? [] : labelExtras(f.slave.custom).map(x => {
+            const vals = SarvLabels.values({ slave: f.slave, parent: f.parent, order, line: line(f.slave), inputs, over: state.studioOver });
+            const extras = labelExtras(f.slave.custom).map(x => {
                 const k = ('slave:' + x.name).toLowerCase(); return state.studioOver[k] !== undefined ? { name: x.name, value: state.studioOver[k] } : x;
             });
-            return { layout, vals, rows, extras };
+            return { layout, vals, rows: [], extras };
+        }
+        async function printAllStudioPoCartons() {
+            const ctx = studioPoContext();
+            if (!ctx) { toast('Choose a PO first', true); return; }
+            const { pd, order } = ctx;
+            const manualLayout = labels.doc.layouts.find(l => l.id === state.studioLayout && l.kind === 'master') || null;
+            const extraInputs = Object.assign({}, state.studioMasterInputs);
+            delete extraInputs.total; delete extraInputs.boxno; delete extraInputs.boxcount;
+            const list = [];
+            pd.entries.forEach(entry => {
+                const built = studioEntryBuild(order, entry);
+                const layout = manualLayout || SarvLabels.choose(labels.doc, 'master', built.parent.parentSku, built.parent.brand);
+                entry.boxes.forEach((qty, i) => {
+                    const inputs = Object.assign({
+                        po: order.poNumber || '',
+                        shipto: order.shipToCode || ''
+                    }, extraInputs, {
+                        total: String(qty),
+                        boxno: String(entry.startNo + i),
+                        boxcount: String(pd.totalBoxes)
+                    });
+                    const vals = SarvLabels.values({ slave: {}, parent: built.parent, order, inputs });
+                    list.push({ layout, vals, rows: built.rows, extras: [] });
+                });
+            });
+            if (!list.length) { toast('This PO has no master cartons to print', true); return; }
+            if (list.length > 50 && !(await askConfirm(list.length + ' master carton labels will print for PO ' + order.poNumber + '. Continue?'))) return;
+            printLabels(list);
         }
         const hasQr = layout => layout.els.some(e => e.type === 'qr');
         let qrAsked = false;
@@ -2067,7 +2570,11 @@
             c.style.width = it ? '' : '378px'; c.style.height = it ? '' : '378px';
             $('studioPreviewName').textContent = it ? '· ' + layoutText(it.layout) : '';
             $('studioSizeBadge').textContent = it ? it.layout.w + ' x ' + it.layout.h + ' mm' : '100 x 100 mm';
-            if (!it) { c.innerHTML = '<div class="p-8 text-center text-xs text-slate-400 font-semibold">Add a Slave SKU to make a label.</div>'; return; }
+            if (!it) {
+                const msg = state.studioKind === 'master' ? 'Save an Amazon PO first to make a Master Carton sticker.' : 'Add a Slave SKU to make a label.';
+                c.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 font-semibold">${msg}</div>`;
+                return;
+            }
             wantQr(it.layout);
             SarvLabels.mount(it.layout, it.vals, it, c);
             fitLabelPreview();
@@ -2113,12 +2620,12 @@
         }
         window.addEventListener('afterprint', () => { $('printContainer').innerHTML = ''; });
         function printSingleStudioLabel() {
-            const it = studioItem(); if (!it) { toast('Choose a product first', true); return; }
+            const it = studioItem(); if (!it) { toast(state.studioKind === 'master' ? 'Choose a PO first' : 'Choose a product first', true); return; }
             printLabels([it]);
         }
         function downloadStudioLabelPNG() {
             const it = studioItem(), root = $('thermalLabelContainer').querySelector('.lbl-root');
-            if (!it || !root) { toast('Choose a product first', true); return; }
+            if (!it || !root) { toast(state.studioKind === 'master' ? 'Choose a PO first' : 'Choose a product first', true); return; }
             // a true-size copy off screen (the preview may be zoomed); the picture library needs the barcode size in pixels
             const stage = document.createElement('div'); stage.style.cssText = 'position:absolute;left:-10000px;top:0';
             const copy = root.cloneNode(true); stage.appendChild(copy); document.body.appendChild(stage);
@@ -2164,14 +2671,14 @@
             BAD_LAYOUT: 'The server refused this layout (a size or an element is not valid).', TOO_BIG: 'The layouts are too big to save: use smaller pictures.' };
         const layoutFail = e => new Error(e.missing ? 'Not saved: run sql/AMAZON_LABEL_LAYOUTS_MIGRATION.sql in the Supabase SQL Editor first.' : LAYOUT_ERR[e.code] || errText(e));
         function openLabelDesigner() {
-            if (!state.me.admin) { toast(ERR.ADMIN_ONLY, true); return; }
+            if (!requirePerm('studio_design')) return;
             SarvDesigner.open({
                 doc: JSON.parse(JSON.stringify(labels.doc)), rev: labels.rev, layoutId: studioLayoutObj().id,
                 note: labels.noSql ? 'Layouts cannot be saved yet: run sql/AMAZON_LABEL_LAYOUTS_MIGRATION.sql. You can try the editor meanwhile.' : DB.offline ? 'No internet: layouts cannot be saved right now.' : '',
                 custom: () => state.customFields,
                 brands: Array.from(new Set(state.catalog.map(p => p.brand))).sort(), parents: state.catalog.map(p => p.parentSku).sort(),
                 samples: designSamples, sample: designSample,
-                startSample: kind => state.studioCurrentSku ? (kind === 'master' ? state.studioCurrentSku.parent.parentSku : state.studioCurrentSku.slave.sku) : '',
+                startSample: kind => kind === 'master' ? ((studioCurrentParent() && studioCurrentParent().parentSku) || '') : (state.studioCurrentSku ? state.studioCurrentSku.slave.sku : ''),
                 save: async (doc, rev) => {
                     let d;
                     try { d = await rpc('amz_layouts_save', { p_doc: doc, p_rev: rev }); } catch (e) { throw layoutFail(e); }
@@ -2403,6 +2910,7 @@
             lsSet(PLAN_PREFS_KEY, { cols: planState.cols.map(c => ({ key: c.key, on: c.on })), orient: planState.orient, fontSize: planState.fontSize });
         }
         function openPlanningModal() {
+            if (!requirePerm('planning_view')) return;
             planState.poId = '';
             fillPlanPoSelect();
             renderPlanning();
@@ -2758,6 +3266,446 @@
                 btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-file-excel"></i> Download Excel';
             }
         }
+
+        /* ── ADMIN & USER SETTINGS (USERS, 4-DIGIT PIN, ROLES & ACCESS MATRIX) ── */
+        const ADM_USERS_KEY = 'sarv_amz_users_v1';
+        const ADM_MATRIX_KEY = 'sarv_amz_roles_matrix_v1';
+        const ADM_ACTIVE_KEY = 'sarv_amz_active_user_v1';
+        const ADM_ROLES = [
+            { key: 'ADMIN', label: 'Admin', desc: 'Full access (default all ticked)' },
+            { key: 'EDITOR', label: 'Editor', desc: 'Manage catalog, POs & stickers' },
+            { key: 'PACKING_INCHARGE', label: 'Packing Incharge', desc: 'PO packing, cartons & printing' },
+            { key: 'VIEW_ONLY', label: 'View Only', desc: 'Read-only access' }
+        ];
+        const ADM_PERMS = [
+            { group: 'Catalog (SKUs)', key: 'skus_view', label: 'View SKUs (Cards & Master Sheet)' },
+            { group: 'Catalog (SKUs)', key: 'skus_edit', label: 'Add / Edit Parent & Slave SKUs' },
+            { group: 'Catalog (SKUs)', key: 'skus_delete', label: 'Delete Parent / Slave SKUs' },
+            { group: 'Amazon POs', key: 'orders_view', label: 'View Saved Amazon POs' },
+            { group: 'Amazon POs', key: 'orders_edit', label: 'Create / Edit POs & Qty' },
+            { group: 'Amazon POs', key: 'orders_delete', label: 'Delete Amazon POs' },
+            { group: '4x4 Studio & Printing', key: 'studio_view', label: 'Use 4x4 Studio (Slave & Master)' },
+            { group: '4x4 Studio & Printing', key: 'studio_design', label: 'Design Sticker Layouts' },
+            { group: '4x4 Studio & Printing', key: 'queue_use', label: 'Use Batch Print Queue' },
+            { group: 'Logistics & Planning', key: 'shipto_manage', label: 'Manage Ship To Locations' },
+            { group: 'Logistics & Planning', key: 'truck_load', label: 'Open Truck Load Calculator' },
+            { group: 'Logistics & Planning', key: 'planning_view', label: 'PO Planning (PDF / Excel)' },
+            { group: 'System', key: 'settings_manage', label: 'Settings, Custom Fields & Backup' },
+            { group: 'System', key: 'admin_panel', label: 'Admin Panel & User Settings' }
+        ];
+        function defaultRoleMatrix() {
+            const allTrue = {}; ADM_PERMS.forEach(p => allTrue[p.key] = true);
+            return {
+                ADMIN: Object.assign({}, allTrue),
+                EDITOR: {
+                    skus_view: true, skus_edit: true, skus_delete: false,
+                    orders_view: true, orders_edit: true, orders_delete: false,
+                    studio_view: true, studio_design: false, queue_use: true,
+                    shipto_manage: true, truck_load: true, planning_view: true,
+                    settings_manage: false, admin_panel: false
+                },
+                PACKING_INCHARGE: {
+                    skus_view: true, skus_edit: false, skus_delete: false,
+                    orders_view: true, orders_edit: true, orders_delete: false,
+                    studio_view: true, studio_design: false, queue_use: true,
+                    shipto_manage: false, truck_load: true, planning_view: true,
+                    settings_manage: false, admin_panel: false
+                },
+                VIEW_ONLY: {
+                    skus_view: true, skus_edit: false, skus_delete: false,
+                    orders_view: true, orders_edit: false, orders_delete: false,
+                    studio_view: false, studio_design: false, queue_use: false,
+                    shipto_manage: false, truck_load: true, planning_view: true,
+                    settings_manage: false, admin_panel: false
+                }
+            };
+        }
+        const ADM_STATE = {
+            users: [], matrix: defaultRoleMatrix(), activeUser: 'ADMIN',
+            unlocked: false, tab: 'users', revealAll: false, revealed: {}, resetTarget: ''
+        };
+        const roleLabel = k => (ADM_ROLES.find(r => r.key === k) || { label: k || 'User' }).label;
+        function saveAdminUsers() { lsSet(ADM_USERS_KEY, ADM_STATE.users); }
+        function saveAdminMatrix() { lsSet(ADM_MATRIX_KEY, ADM_STATE.matrix); }
+        function saveActiveLocalUser() { lsSet(ADM_ACTIVE_KEY, ADM_STATE.activeUser); }
+        function initAdminUsers() {
+            let users = lsGet(ADM_USERS_KEY, null);
+            if (!Array.isArray(users) || !users.length) {
+                users = [{ username: 'ADMIN', password: '1986', role: 'ADMIN', active: true, isDefault: true, createdAt: new Date().toISOString() }];
+                lsSet(ADM_USERS_KEY, users);
+            } else {
+                // normalize & always guarantee default ADMIN exists and stays active Admin
+                users = users.map(u => ({
+                    username: String(u.username || '').replace(/[^A-Za-z]/g, '').toUpperCase(),
+                    password: String(u.password || '').replace(/\D/g, '').slice(0, 4).padStart(4, '0'),
+                    role: ADM_ROLES.some(r => r.key === u.role) ? u.role : 'VIEW_ONLY',
+                    active: u.isDefault ? true : u.active !== false,
+                    isDefault: !!u.isDefault || String(u.username || '').toUpperCase() === 'ADMIN',
+                    createdAt: u.createdAt || new Date().toISOString()
+                })).filter(u => u.username);
+                const def = users.find(u => u.username === 'ADMIN');
+                if (!def) users.unshift({ username: 'ADMIN', password: '1986', role: 'ADMIN', active: true, isDefault: true, createdAt: new Date().toISOString() });
+                else { def.role = 'ADMIN'; def.active = true; def.isDefault = true; }
+            }
+            ADM_STATE.users = users;
+
+            const savedM = lsGet(ADM_MATRIX_KEY, null);
+            const defM = defaultRoleMatrix();
+            if (savedM && typeof savedM === 'object') {
+                ADM_ROLES.forEach(r => {
+                    if (r.key === 'ADMIN') { defM.ADMIN = defaultRoleMatrix().ADMIN; return; }
+                    if (savedM[r.key] && typeof savedM[r.key] === 'object') {
+                        ADM_PERMS.forEach(p => { if (typeof savedM[r.key][p.key] === 'boolean') defM[r.key][p.key] = savedM[r.key][p.key]; });
+                    }
+                });
+            }
+            ADM_STATE.matrix = defM;
+
+            const act = lsGet(ADM_ACTIVE_KEY, 'ADMIN');
+            const foundAct = ADM_STATE.users.find(u => u.username === act && u.active);
+            ADM_STATE.activeUser = foundAct ? foundAct.username : 'ADMIN';
+            saveAdminUsers(); saveAdminMatrix(); saveActiveLocalUser();
+            fillAdminRoleSelect();
+            applyUserPermissions();
+        }
+        function getActiveLocalUser() {
+            return ADM_STATE.users.find(u => u.username === ADM_STATE.activeUser && u.active) || ADM_STATE.users.find(u => u.username === 'ADMIN') || ADM_STATE.users[0] || { username: 'ADMIN', role: 'ADMIN', active: true };
+        }
+        function hasPerm(key) {
+            if (!ADM_STATE.users.length) return true; // before init
+            const u = getActiveLocalUser();
+            if (!u || u.role === 'ADMIN') return true;
+            return !!(ADM_STATE.matrix[u.role] && ADM_STATE.matrix[u.role][key]);
+        }
+        function requirePerm(key) {
+            if (hasPerm(key)) return true;
+            const u = getActiveLocalUser();
+            const p = ADM_PERMS.find(x => x.key === key);
+            toast('Access denied for ' + roleLabel(u.role) + (p ? ' (' + p.label + ')' : ''), true);
+            return false;
+        }
+        function openTruckLoad() {
+            if (!requirePerm('truck_load')) return;
+            window.location.href = 'Truck-load.html';
+        }
+        function applyUserPermissions() {
+            const u = getActiveLocalUser();
+            state.me.admin = hasPerm('studio_design') || u.role === 'ADMIN';
+            const navMap = {
+                'nav-skus': 'skus_view', 'nav-orders': 'orders_view', 'nav-studio': 'studio_view',
+                'nav-queue': 'queue_use', 'nav-shipto': 'shipto_manage', 'nav-truck': 'truck_load',
+                'nav-settings': 'settings_manage', 'nav-planning': 'planning_view'
+            };
+            Object.keys(navMap).forEach(id => {
+                const el = $(id); if (!el) return;
+                el.classList.toggle('hidden', !hasPerm(navMap[id]));
+            });
+            const designBtn = $('studioDesignBtn');
+            if (designBtn) designBtn.classList.toggle('hidden', !hasPerm('studio_design'));
+            // if active tab is now hidden, switch to first allowed tab
+            const curTab = document.querySelector('.tab-content:not(.hidden)');
+            if (curTab) {
+                const tKey = curTab.id.replace('tab-', '');
+                if (TAB_PERM[tKey] && !hasPerm(TAB_PERM[tKey])) {
+                    const firstOk = Object.keys(TAB_PERM).find(k => hasPerm(TAB_PERM[k]));
+                    if (firstOk) {
+                        document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+                        document.querySelectorAll('.tab-nav-btn').forEach(btn => { btn.classList.remove('active', 'text-ios-blue'); btn.classList.add('text-slate-400'); });
+                        if ($('tab-' + firstOk) && $('nav-' + firstOk)) { $('tab-' + firstOk).classList.remove('hidden'); $('nav-' + firstOk).classList.add('active', 'text-ios-blue'); $('nav-' + firstOk).classList.remove('text-slate-400'); }
+                    }
+                }
+            }
+            if (typeof paintStatus === 'function') paintStatus();
+            if ($('parentCustomFieldsList')) renderSettingsTab();
+        }
+        function fillAdminRoleSelect() {
+            const sel = $('admNewRole'); if (!sel) return;
+            sel.innerHTML = ADM_ROLES.map(r => `<option value="${esc(r.key)}">${esc(r.label)}</option>`).join('');
+            sel.value = 'VIEW_ONLY';
+        }
+        function openAdminModal() {
+            if (!ADM_STATE.users.length) initAdminUsers();
+            clearErrs($('adminModal'));
+            if ($('admLoginErr')) $('admLoginErr').textContent = '';
+            paintAdminView();
+            $('adminModal').classList.remove('hidden');
+            setTimeout(() => {
+                if (!ADM_STATE.unlocked && $('admLoginUser')) $('admLoginUser').focus();
+                else if ($('admNewUser')) $('admNewUser').focus();
+            }, 40);
+        }
+        function paintAdminView() {
+            const locked = !ADM_STATE.unlocked;
+            $('admLoginView').classList.toggle('hidden', !locked);
+            $('admMainView').classList.toggle('hidden', locked);
+            if (locked) {
+                $('admLoginUser').value = '';
+                $('admLoginPass').value = '';
+                $('admLoginPass').type = 'password';
+                $('admFooterNote').innerHTML = 'Default Admin: username <b>ADMIN</b> · Password: 4 digits';
+                return;
+            }
+            const cur = getActiveLocalUser();
+            $('admActiveAvatar').textContent = (cur.username || 'A').slice(0, 1);
+            $('admActiveName').textContent = cur.username;
+            $('admActiveRole').textContent = roleLabel(cur.role);
+            $('admUserCount').textContent = ADM_STATE.users.length;
+            $('admTabUsersBtn').classList.toggle('active', ADM_STATE.tab === 'users');
+            $('admTabMatrixBtn').classList.toggle('active', ADM_STATE.tab === 'matrix');
+            $('admUsersPane').classList.toggle('hidden', ADM_STATE.tab !== 'users');
+            $('admMatrixPane').classList.toggle('hidden', ADM_STATE.tab !== 'matrix');
+            $('admFooterNote').innerHTML = 'Active Users: <b>' + ADM_STATE.users.filter(u => u.active).length + ' / ' + ADM_STATE.users.length + '</b> · Total Features: <b>' + ADM_PERMS.length + '</b>';
+            renderAdminUsers();
+            renderAdminMatrix();
+        }
+        function toggleInputEye(inputId, btn) {
+            const el = $(inputId); if (!el) return;
+            const show = el.type === 'password';
+            el.type = show ? 'text' : 'password';
+            if (btn) btn.innerHTML = show ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
+        }
+        function submitAdminLogin() {
+            const uname = $('admLoginUser').value.replace(/[^A-Za-z]/g, '').toUpperCase();
+            const pass = $('admLoginPass').value.replace(/\D/g, '').slice(0, 4);
+            const err = $('admLoginErr');
+            if (!uname) { err.textContent = 'Enter username (alphabets only).'; $('admLoginUser').focus(); return; }
+            if (!/^\d{4}$/.test(pass)) { err.textContent = 'Enter a valid 4-digit password.'; $('admLoginPass').focus(); return; }
+            const u = ADM_STATE.users.find(x => x.username === uname);
+            if (!u) { err.textContent = 'User "' + uname + '" not found.'; return; }
+            if (!u.active) { err.textContent = 'User "' + uname + '" is inactive. Contact Admin.'; return; }
+            if (u.password !== pass) { err.textContent = 'Wrong password for "' + uname + '".'; $('admLoginPass').select(); return; }
+            const canAdmin = u.role === 'ADMIN' || !!(ADM_STATE.matrix[u.role] && ADM_STATE.matrix[u.role].admin_panel);
+            if (!canAdmin) { err.textContent = roleLabel(u.role) + ' role does not have Admin Panel access.'; return; }
+            err.textContent = '';
+            ADM_STATE.unlocked = true;
+            ADM_STATE.activeUser = u.username;
+            saveActiveLocalUser();
+            applyUserPermissions();
+            paintAdminView();
+            toast('Welcome ' + u.username + ' (' + roleLabel(u.role) + ')');
+        }
+        function lockAdminPanel() {
+            ADM_STATE.unlocked = false;
+            ADM_STATE.revealAll = false;
+            ADM_STATE.revealed = {};
+            ADM_STATE.resetTarget = '';
+            paintAdminView();
+        }
+        function switchAdminTab(tab) {
+            ADM_STATE.tab = tab === 'matrix' ? 'matrix' : 'users';
+            paintAdminView();
+        }
+        function fillRandomPin(inputId) {
+            const el = $(inputId); if (!el) return;
+            el.value = String(Math.floor(1000 + Math.random() * 9000));
+            el.focus();
+        }
+        function createAdminUser() {
+            $('admNewUserErr').textContent = '';
+            $('admNewPassErr').textContent = '';
+            const uname = $('admNewUser').value.replace(/[^A-Za-z]/g, '').toUpperCase();
+            const pass = $('admNewPass').value.replace(/\D/g, '').slice(0, 4);
+            const role = $('admNewRole').value;
+            const active = $('admNewActive').checked;
+            let ok = true;
+            if (!uname) { $('admNewUserErr').textContent = 'Username required (alphabets only)'; ok = false; }
+            else if (!/^[A-Z]+$/.test(uname)) { $('admNewUserErr').textContent = 'Only alphabets allowed (A-Z)'; ok = false; }
+            else if (ADM_STATE.users.some(u => u.username === uname)) { $('admNewUserErr').textContent = 'Username already exists'; ok = false; }
+            if (!/^\d{4}$/.test(pass)) { $('admNewPassErr').textContent = 'Password must be exactly 4 digits'; ok = false; }
+            if (!ok) return;
+            ADM_STATE.users.push({ username: uname, password: pass, role: ADM_ROLES.some(r => r.key === role) ? role : 'VIEW_ONLY', active: !!active, isDefault: false, createdAt: new Date().toISOString() });
+            saveAdminUsers();
+            $('admNewUser').value = '';
+            $('admNewPass').value = '';
+            $('admNewActive').checked = true;
+            toast('User ' + uname + ' created (' + roleLabel(role) + ')');
+            paintAdminView();
+        }
+        function toggleRevealAllPins() {
+            ADM_STATE.revealAll = !ADM_STATE.revealAll;
+            if (!ADM_STATE.revealAll) ADM_STATE.revealed = {};
+            renderAdminUsers();
+        }
+        function toggleOnePin(uname) {
+            ADM_STATE.revealed[uname] = !ADM_STATE.revealed[uname];
+            renderAdminUsers();
+        }
+        function renderAdminUsers() {
+            const tbody = $('admUsersTbody'); if (!tbody) return;
+            const q = String(($('admUserSearch') || {}).value || '').trim().toUpperCase();
+            const allBtn = $('admRevealAllBtn');
+            if (allBtn) allBtn.innerHTML = ADM_STATE.revealAll ? '<i class="fa-solid fa-eye-slash"></i> Hide All Passwords' : '<i class="fa-solid fa-eye"></i> Show All Passwords';
+            const list = ADM_STATE.users.filter(u => !q || u.username.includes(q) || roleLabel(u.role).toUpperCase().includes(q));
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="adm-c adm-note">No matching user found.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(u => {
+                const shown = ADM_STATE.revealAll || !!ADM_STATE.revealed[u.username];
+                const isCur = u.username === ADM_STATE.activeUser;
+                const U = ja(u.username);
+                const roleSel = u.isDefault
+                    ? `<span class="font-bold text-ios-blue">${esc(roleLabel(u.role))}</span>`
+                    : `<select class="fx font-bold" style="padding:5px 8px;min-width:140px;" onchange="changeAdminUserRole(${U}, this.value)">${ADM_ROLES.map(r => `<option value="${esc(r.key)}"${r.key === u.role ? ' selected' : ''}>${esc(r.label)}</option>`).join('')}</select>`;
+                return `<tr>
+                    <td>
+                        <div class="flex items-center gap-2">
+                            <span class="adm-avatar">${esc(u.username.slice(0, 1))}</span>
+                            <div>
+                                <span class="font-mono font-bold text-slate-900 dark:text-white">${esc(u.username)}</span>
+                                ${u.isDefault ? '<span class="adm-badge def">Default</span>' : ''}
+                                ${isCur ? '<span class="adm-badge cur">Active Now</span>' : ''}
+                            </div>
+                        </div>
+                    </td>
+                    <td>${roleSel}</td>
+                    <td>
+                        <div class="adm-pw-row">
+                            <span class="adm-pw">${shown ? esc(u.password) : '••••'}</span>
+                            <button type="button" class="adm-btn" onclick="toggleOnePin(${U})" title="${shown ? 'Hide password' : 'Show password'}"><i class="fa-solid ${shown ? 'fa-eye-slash' : 'fa-eye'}"></i></button>
+                        </div>
+                    </td>
+                    <td class="adm-c">
+                        <button type="button" class="adm-pill ${u.active ? 'on' : 'off'}" ${u.isDefault ? 'disabled title="Default ADMIN cannot be deactivated"' : `onclick="toggleAdminUserActive(${U})"`}>
+                            <i class="fa-solid ${u.active ? 'fa-circle-check' : 'fa-circle-xmark'}"></i> ${u.active ? 'ACTIVE' : 'INACTIVE'}
+                        </button>
+                    </td>
+                    <td>
+                        <div class="adm-act-row">
+                            <button type="button" class="adm-btn" onclick="openResetUserPin(${U})" title="Reset 4-digit password"><i class="fa-solid fa-key"></i> Reset</button>
+                            ${!isCur && u.active ? `<button type="button" class="adm-btn" onclick="switchActiveLocalUser(${U})" title="Switch active user to test access"><i class="fa-solid fa-right-left"></i> Use</button>` : ''}
+                            ${u.isDefault ? '' : `<button type="button" class="adm-btn danger" onclick="deleteAdminUser(${U})" title="Delete user"><i class="fa-solid fa-trash"></i></button>`}
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+            const rBox = $('admResetPinBox');
+            if (rBox) rBox.classList.toggle('hidden', !ADM_STATE.resetTarget);
+        }
+        function changeAdminUserRole(uname, newRole) {
+            const u = ADM_STATE.users.find(x => x.username === uname); if (!u || u.isDefault) return;
+            if (!ADM_ROLES.some(r => r.key === newRole)) return;
+            u.role = newRole;
+            saveAdminUsers();
+            applyUserPermissions();
+            paintAdminView();
+            toast(u.username + ' role changed to ' + roleLabel(newRole));
+        }
+        function toggleAdminUserActive(uname) {
+            const u = ADM_STATE.users.find(x => x.username === uname); if (!u || u.isDefault) return;
+            u.active = !u.active;
+            if (!u.active && ADM_STATE.activeUser === uname) ADM_STATE.activeUser = 'ADMIN';
+            saveAdminUsers(); saveActiveLocalUser();
+            applyUserPermissions();
+            paintAdminView();
+            toast(u.username + (u.active ? ' activated' : ' deactivated'));
+        }
+        function openResetUserPin(uname) {
+            const u = ADM_STATE.users.find(x => x.username === uname); if (!u) return;
+            ADM_STATE.resetTarget = uname;
+            $('admResetUserLbl').textContent = uname;
+            $('admResetPinInput').value = '';
+            $('admResetPinErr').textContent = '';
+            $('admResetPinBox').classList.remove('hidden');
+            setTimeout(() => $('admResetPinInput').focus(), 20);
+        }
+        function cancelResetUserPin() {
+            ADM_STATE.resetTarget = '';
+            $('admResetPinBox').classList.add('hidden');
+            $('admResetPinErr').textContent = '';
+        }
+        function saveResetUserPin() {
+            const uname = ADM_STATE.resetTarget;
+            const u = ADM_STATE.users.find(x => x.username === uname); if (!u) return;
+            const pass = $('admResetPinInput').value.replace(/\D/g, '').slice(0, 4);
+            if (!/^\d{4}$/.test(pass)) { $('admResetPinErr').textContent = 'Enter exactly 4 digits'; return; }
+            u.password = pass;
+            saveAdminUsers();
+            ADM_STATE.revealed[uname] = true;
+            cancelResetUserPin();
+            renderAdminUsers();
+            toast('Password reset for ' + uname + ' → ' + pass);
+        }
+        function switchActiveLocalUser(uname) {
+            const u = ADM_STATE.users.find(x => x.username === uname && x.active); if (!u) return;
+            ADM_STATE.activeUser = u.username;
+            saveActiveLocalUser();
+            if (u.role !== 'ADMIN' && !(ADM_STATE.matrix[u.role] && ADM_STATE.matrix[u.role].admin_panel)) {
+                ADM_STATE.unlocked = false;
+                closeModal('adminModal');
+            }
+            applyUserPermissions();
+            renderSKUsTab(curQuery()); renderSavedOrdersTab(curQuery()); renderSettingsTab();
+            if (!$('adminModal').classList.contains('hidden')) paintAdminView();
+            toast('Switched to ' + u.username + ' (' + roleLabel(u.role) + ')');
+        }
+        async function deleteAdminUser(uname) {
+            const u = ADM_STATE.users.find(x => x.username === uname); if (!u || u.isDefault) return;
+            if (!(await askConfirm('Delete user "' + uname + '"?'))) return;
+            ADM_STATE.users = ADM_STATE.users.filter(x => x.username !== uname);
+            if (ADM_STATE.activeUser === uname) { ADM_STATE.activeUser = 'ADMIN'; saveActiveLocalUser(); }
+            if (ADM_STATE.resetTarget === uname) cancelResetUserPin();
+            saveAdminUsers();
+            applyUserPermissions();
+            paintAdminView();
+            toast('User ' + uname + ' deleted');
+        }
+        function renderAdminMatrix() {
+            const thead = $('admMatrixThead'), tbody = $('admMatrixTbody');
+            if (!thead || !tbody) return;
+            const roleCount = rKey => ADM_PERMS.filter(p => rKey === 'ADMIN' || !!(ADM_STATE.matrix[rKey] && ADM_STATE.matrix[rKey][p.key])).length;
+            thead.innerHTML = `<tr>
+                <th>Feature / Module</th>
+                ${ADM_ROLES.map(r => `<th class="adm-c">
+                    ${esc(r.label)}
+                    <span class="adm-role-cnt">${roleCount(r.key)} / ${ADM_PERMS.length}</span>
+                    ${r.key === 'ADMIN' ? '<span class="adm-note">Locked All</span>' : `<div class="flex items-center justify-center gap-1 mt-1"><button type="button" class="adm-mini" onclick="setRoleMatrixAll(${ja(r.key)}, true)">All</button><button type="button" class="adm-mini" onclick="setRoleMatrixAll(${ja(r.key)}, false)">None</button></div>`}
+                </th>`).join('')}
+            </tr>`;
+            let lastGrp = '', html = '';
+            ADM_PERMS.forEach(p => {
+                if (p.group !== lastGrp) {
+                    lastGrp = p.group;
+                    html += `<tr class="adm-grp-row"><td colspan="${ADM_ROLES.length + 1}">${esc(p.group)}</td></tr>`;
+                }
+                html += `<tr>
+                    <td class="font-semibold text-slate-800 dark:text-slate-200">${esc(p.label)}</td>
+                    ${ADM_ROLES.map(r => {
+                        const isAdm = r.key === 'ADMIN';
+                        const on = isAdm ? true : !!(ADM_STATE.matrix[r.key] && ADM_STATE.matrix[r.key][p.key]);
+                        return `<td class="adm-c"><input type="checkbox" class="adm-chk"${on ? ' checked' : ''}${isAdm ? ' disabled title="Admin always has full access"' : ` onchange="toggleRolePerm(${ja(r.key)}, ${ja(p.key)}, this.checked)"`} aria-label="${esc(p.label + ' for ' + r.label)}"></td>`;
+                    }).join('')}
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+        function toggleRolePerm(roleKey, permKey, checked) {
+            if (roleKey === 'ADMIN') return;
+            if (!ADM_STATE.matrix[roleKey]) ADM_STATE.matrix[roleKey] = {};
+            ADM_STATE.matrix[roleKey][permKey] = !!checked;
+            saveAdminMatrix();
+            applyUserPermissions();
+            renderAdminMatrix();
+        }
+        function setRoleMatrixAll(roleKey, val) {
+            if (roleKey === 'ADMIN') return;
+            if (!ADM_STATE.matrix[roleKey]) ADM_STATE.matrix[roleKey] = {};
+            ADM_PERMS.forEach(p => { ADM_STATE.matrix[roleKey][p.key] = !!val; });
+            saveAdminMatrix();
+            applyUserPermissions();
+            renderAdminMatrix();
+            toast(roleLabel(roleKey) + ': ' + (val ? 'all features enabled' : 'all features disabled'));
+        }
+        async function resetRoleMatrixDefault() {
+            if (!(await askConfirm('Reset the role access matrix back to default settings?'))) return;
+            ADM_STATE.matrix = defaultRoleMatrix();
+            saveAdminMatrix();
+            applyUserPermissions();
+            renderAdminMatrix();
+            toast('Access matrix reset to default');
+        }
+        // ensure defaults exist even if boot takes offline fallback path
+        initAdminUsers();
     </script>
 <!-- Floating "‹ Back | Apps" pill (hidden inside the ERP iframe). See app-back.js. -->
 </body>
