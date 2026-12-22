@@ -68,7 +68,8 @@
     put('stdPack', p.stdPackingQty); put('packType', p.slavePackingType); put('packing', p.slavePacking);
     Object.keys(s.custom || {}).forEach(function (k) { put('slave:' + k, s.custom[k]); });
     Object.keys(p.custom || {}).forEach(function (k) { put('parent:' + k, p.custom[k]); });
-    put('po', o.poNumber); put('shipTo', o.shipToCode); put('address', o.shippingAddress);
+    var poTxt = o.poSequence ? ('PO-SQ-' + o.poSequence + (o.poNumber ? ' · ' + o.poNumber : '')) : o.poNumber;
+    put('po', poTxt); put('shipTo', o.shipToCode); put('address', o.shippingAddress);
     put('packDate', dmy(o.packingDate)); put('dispatchDate', dmy(o.dispatchDate)); put('checkIn', o.checkInDate); put('remarks', o.remarks);
     if (src.line) put('qty', src.line.qty);
     Object.keys(src.inputs || {}).forEach(function (k) { if (!blank(src.inputs[k])) put(k, src.inputs[k]); });

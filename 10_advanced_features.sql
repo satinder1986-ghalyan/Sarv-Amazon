@@ -90,13 +90,16 @@ begin
 end $$;
 
 -- 3. PO Status Workflow, Dispatch Info, Packed Quantities
+-- 3. PO Status Workflow, Dispatch Info, Packed Quantities, PO Sequence
 alter table public.amz_orders add column if not exists status text not null default 'PENDING';
 alter table public.amz_orders add column if not exists dispatch_info jsonb not null default '{}'::jsonb;
 alter table public.amz_orders add column if not exists packed_qty jsonb not null default '{}'::jsonb;
+alter table public.amz_orders add column if not exists po_sequence text not null default '';
 
 create or replace function public.amz_order_json_(r public.amz_orders)
 returns jsonb language sql stable as $$
   select jsonb_build_object('id', r.id, 'poNumber', r.po_no, 'shipToCode', r.ship_to_code, 'shippingAddress', r.shipping_address,
+  select jsonb_build_object('id', r.id, 'poSequence', r.po_sequence, 'poNumber', r.po_no, 'shipToCode', r.ship_to_code, 'shippingAddress', r.shipping_address,
     'packingDate', r.packing_date, 'dispatchDate', r.dispatch_date, 'checkInDate', r.check_in, 'remarks', r.remarks,
     'items', r.items, 'loosePlan', r.loose_plan, 'confirmed', r.confirmed, 'token', r.token_no, 'demandedAddress', r.demanded_address,
     'status', r.status, 'dispatchInfo', r.dispatch_info, 'packedQty', r.packed_qty,
@@ -108,6 +111,7 @@ returns jsonb language plpgsql volatile security definer set search_path to 'pub
 declare
   c jsonb := public.amz_ctx_(p_token);
   v_id uuid; v_po text := upper(replace(public.amz_txt_(p_row, 'poNumber', 40), ' ', ''));
+  v_seq text := upper(public.amz_txt_(p_row, 'poSequence', 40));
   it jsonb; v_items jsonb := '[]'::jsonb; v_qty int; s record; old public.amz_orders; r public.amz_orders;
   v_pd date; v_dd date; v_plan jsonb; v_conf boolean; v_dem text; v_token text; v_n int;
   v_status text; v_dinfo jsonb; v_packed jsonb;
@@ -168,6 +172,8 @@ begin
   if v_id is not null then
     if p_rev is not null and old.rev <> p_rev then return jsonb_build_object('success', false, 'error', 'CONFLICT', 'row', public.amz_order_json_(old)); end if;
     update public.amz_orders set po_no = v_po, ship_to_code = upper(public.amz_txt_(p_row, 'shipToCode', 60)),
+    update public.amz_orders set po_sequence = case when p_row ? 'poSequence' then v_seq else coalesce(old.po_sequence, '') end,
+           po_no = v_po, ship_to_code = upper(public.amz_txt_(p_row, 'shipToCode', 60)),
            shipping_address = upper(public.amz_txt_(p_row, 'shippingAddress', 400)), packing_date = v_pd, dispatch_date = v_dd,
            check_in = public.amz_txt_(p_row, 'checkInDate', 20), remarks = public.amz_txt_(p_row, 'remarks', 400), items = v_items,
            loose_plan = v_plan, confirmed = v_conf, token_no = v_token, demanded_address = coalesce(v_dem, ''),
@@ -177,6 +183,8 @@ begin
   else
     insert into public.amz_orders (po_no, ship_to_code, shipping_address, packing_date, dispatch_date, check_in, remarks, items, loose_plan, confirmed, token_no, demanded_address, status, dispatch_info, packed_qty, created_by, updated_by)
     values (v_po, upper(public.amz_txt_(p_row, 'shipToCode', 60)), upper(public.amz_txt_(p_row, 'shippingAddress', 400)), v_pd, v_dd,
+    insert into public.amz_orders (po_sequence, po_no, ship_to_code, shipping_address, packing_date, dispatch_date, check_in, remarks, items, loose_plan, confirmed, token_no, demanded_address, status, dispatch_info, packed_qty, created_by, updated_by)
+    values (coalesce(v_seq, ''), v_po, upper(public.amz_txt_(p_row, 'shipToCode', 60)), upper(public.amz_txt_(p_row, 'shippingAddress', 400)), v_pd, v_dd,
             public.amz_txt_(p_row, 'checkInDate', 20), public.amz_txt_(p_row, 'remarks', 400), v_items, v_plan, v_conf, v_token, coalesce(v_dem, ''), v_status, v_dinfo, v_packed, c->>'name', c->>'name')
     returning * into r;
   end if;

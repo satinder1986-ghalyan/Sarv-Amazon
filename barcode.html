@@ -236,6 +236,11 @@
         .wa-grp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
         .wa-grp-chip { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid rgba(0,122,255,.35); background: rgba(0,122,255,.08); color: #007AFF; cursor: pointer; }
         .wa-grp-chip:hover { background: #007AFF; color: #fff; }
+        body.app-locked > header, body.app-locked > main, body.app-locked > nav, body.app-locked #sarvAppBack { display: none !important; }
+        .app-gate { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; background: #F2F2F7; overflow-y: auto; }
+        .dark .app-gate { background: #000; }
+        .app-gate-card { width: 100%; max-width: 390px; background: #fff; border-radius: 26px; padding: 24px; border: 1px solid rgba(148,163,184,.28); box-shadow: 0 20px 50px rgba(15,23,42,.12); }
+        .dark .app-gate-card { background: #1c1c1e; border-color: #2c2c2e; }
         @media screen and (max-width: 760px) {
             .adm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .sf-price-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -270,7 +275,8 @@
             #adminModal input:not([type=checkbox]):not([type=radio]), #adminModal select,
             #waModal input:not([type=checkbox]):not([type=radio]), #waModal select,
             #dispatchModal input, #dispatchModal select,
-            #scanPackModal input { font-size: 16px !important; }
+            #scanPackModal input,
+            #appLoginGate input { font-size: 16px !important; }
 
             .fl, .fe, .fh,
             main .text-\[9px\]:not(#thermalLabelContainer *), main .text-\[10px\]:not(#thermalLabelContainer *), main .text-\[11px\]:not(#thermalLabelContainer *),
@@ -337,7 +343,34 @@
     </style>
 <link rel="stylesheet" href="tw/barcode.css?v=1772f177" data-tw><script src="tw-guard.js?v=bf855758" defer data-tw-guard></script>
 </head>
-<body class="bg-[#F2F2F7] dark:bg-black text-slate-900 dark:text-white min-h-full pb-28 font-sf transition-colors duration-200 selection:bg-ios-blue selection:text-white">
+<body class="app-locked bg-[#F2F2F7] dark:bg-black text-slate-900 dark:text-white min-h-full pb-28 font-sf transition-colors duration-200 selection:bg-ios-blue selection:text-white">
+
+    <!-- PRE-OPEN SOFTWARE LOGIN GATE -->
+    <div id="appLoginGate" class="app-gate">
+        <div class="app-gate-card space-y-4">
+            <div class="text-center space-y-1.5">
+                <div class="w-12 h-12 rounded-2xl bg-ios-blue text-white flex items-center justify-center mx-auto font-bold text-2xl shadow-sm">S</div>
+                <h2 class="font-bold text-base text-slate-900 dark:text-white">SARV &amp; AMAZON BARCODE</h2>
+                <p class="text-xs text-slate-500">Enter your User ID &amp; 4-digit Password to open software</p>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label for="appLoginUser" class="fl">USER ID <i class="req">*</i></label>
+                    <input type="text" id="appLoginUser" autocomplete="off" data-no-caps placeholder="ADMIN" oninput="this.value=this.value.replace(/[^A-Za-z]/g,'').toUpperCase()" onkeydown="if(event.key==='Enter')$('appLoginPass').focus()" class="fx font-mono uppercase font-bold">
+                </div>
+                <div>
+                    <label for="appLoginPass" class="fl">PASSWORD (4 DIGITS) <i class="req">*</i></label>
+                    <div class="flex gap-2">
+                        <input type="password" id="appLoginPass" inputmode="numeric" maxlength="4" autocomplete="off" data-no-caps placeholder="••••" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)" onkeydown="if(event.key==='Enter')submitAppLogin()" class="fx font-mono font-bold flex-1 min-w-0">
+                        <button type="button" class="adm-btn" onclick="toggleInputEye('appLoginPass', this)" aria-label="Show password"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                </div>
+            </div>
+            <p class="fe" id="appLoginErr"></p>
+            <button type="button" id="appLoginBtn" onclick="submitAppLogin()" class="w-full bg-ios-blue text-white py-2.5 rounded-xl text-xs font-bold shadow-sm hover:opacity-90 transition"><i class="fa-solid fa-right-to-bracket mr-1"></i> Open Software</button>
+            <p id="appLoginSyncNote" class="text-[11px] text-center text-slate-400">Connecting to server users...</p>
+        </div>
+    </div>
 
     <header class="sticky top-0 z-40 ios-nav-blur bg-white/80 dark:bg-black/75 border-b border-slate-200/80 dark:border-neutral-800 px-4 py-3 transition-colors duration-200">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -354,6 +387,7 @@
                     <button onclick="toggleDarkMode()" title="Dark / Light" aria-label="Dark / Light" class="w-9 h-9 rounded-full bg-slate-200/60 dark:bg-neutral-800 flex items-center justify-center text-slate-700 dark:text-amber-400 transition">
                         <i class="fa-solid fa-moon dark:hidden"></i><i class="fa-solid fa-sun hidden dark:inline"></i>
                     </button>
+                    <button onclick="lockAppGate()" title="Lock / Switch User" aria-label="Lock / Switch User" class="w-9 h-9 rounded-full bg-slate-200/60 dark:bg-neutral-800 flex items-center justify-center text-slate-700 dark:text-slate-200"><i class="fa-solid fa-right-from-bracket"></i></button>
                 </div>
             </div>
             <div class="flex items-center gap-3 w-full md:w-auto">
@@ -368,6 +402,7 @@
                 <button onclick="toggleDarkMode()" title="Dark / Light" aria-label="Dark / Light" class="hidden md:flex w-9 h-9 rounded-xl bg-slate-200/70 dark:bg-neutral-800 items-center justify-center text-slate-700 dark:text-amber-400 hover:bg-slate-300/70 dark:hover:bg-neutral-700 transition">
                     <i class="fa-solid fa-moon dark:hidden"></i><i class="fa-solid fa-sun hidden dark:inline"></i>
                 </button>
+                <button onclick="lockAppGate()" title="Lock / Switch User" aria-label="Lock / Switch User" class="hidden md:flex w-9 h-9 rounded-xl bg-slate-200/70 dark:bg-neutral-800 items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-300/70 dark:hover:bg-neutral-700 transition"><i class="fa-solid fa-right-from-bracket"></i></button>
             </div>
         </div>
     </header>
@@ -451,7 +486,7 @@
                         </div>
                         <div id="studioMasterPoPicker" class="hidden space-y-3">
                             <div>
-                                <label for="studioPoSelect" class="fl">Select PO No (Search PO / Ship To / Parent SKU)</label>
+                                <label for="studioPoSelect" class="fl">Select PO No (Search PO No / Ship To / Total Boxes)</label>
                                 <select id="studioPoSelect" data-iosdd-search onchange="loadStudioPo(this.value)" class="fx font-semibold"></select>
                                 <span id="studioPoSummary" class="mc-po-meta"></span>
                             </div>
@@ -633,6 +668,11 @@
                             <label class="fx flex items-center gap-2 cursor-pointer font-bold"><input type="radio" name="poConf" id="poConfNo" onchange="setPOConfirmed(false)" class="w-4 h-4"> No</label>
                         </div>
                         <span class="fe" id="poConfErr"></span>
+                    </div>
+                    <div>
+                        <label for="poSequenceInput" class="fl">PO SEQUENCE <i class="req">*</i></label>
+                        <input type="text" id="poSequenceInput" maxlength="40" autocomplete="off" oninput="this.value=this.value.toUpperCase()" placeholder="e.g. 01, SEQ-1" class="fx font-mono font-bold uppercase">
+                        <span class="fe" id="poSequenceInputErr"></span>
                     </div>
                     <div>
                         <label for="poNumberInput" class="fl">PO NO <i class="req">*</i> <span class="font-normal text-slate-400" id="poNumberHint">(no spaces)</span></label>
@@ -1523,6 +1563,13 @@
         const ja = s => esc(JSON.stringify(String(s == null ? '' : s)));
         const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
         const money = v => '₹' + num(v).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        const poPrefixed = o => {
+            if (!o) return '';
+            const p = String(o.poNumber || '').trim();
+            const sq = String(o.poSequence || '').trim();
+            if (!sq) return p;
+            return p ? ('PO-SQ-' + sq + ' · ' + p) : ('PO-SQ-' + sq);
+        };
         const tokenOf = () => {
             const sso = (window.SARV_GATE && SARV_GATE.token) || (function () { try { return localStorage.getItem('sarv_sso_token') || ''; } catch (e) { return ''; } })();
             if (sso) return sso;
@@ -1650,14 +1697,17 @@
             } catch (e) { return false; }
             finally { clearTimeout(t); }
         }
-        (async function boot() {
+        const _bootPromise = (async function boot() {
+            const setNote = msg => { const el = $('appLoginSyncNote'); if (el) el.textContent = msg; };
             try {
                 state.queue = lsGet(QUEUE_KEY, []);
                 if (!Array.isArray(state.queue)) state.queue = [];
                 // no internet at the start: the last copy (lists + labels), when this login had one
                 const c = lsGet(CACHE_KEY, null);
                 if (tokenOf() && c && c.data && !(await serverReachable())) {
-                    applyServer(c.data); DB.offline = true; DB.at = c.at; paintStatus(); renderAll(); return;
+                    applyServer(c.data); DB.offline = true; DB.at = c.at; paintStatus(); renderAll();
+                    setNote('Offline mode · Enter User ID & Password');
+                    return;
                 }
                 // resolves only when the user may enter; otherwise the gate shows the reason / goes to the launcher
                 const u = await SARV_GATE.boot({ url: SUPABASE_URL, key: SUPABASE_ANON, app: APP_KEY, label: 'Amazon Barcode' });
@@ -1665,16 +1715,57 @@
                 state.me = { name: u.name || '', admin: roles.indexOf('ADMIN_PIN') >= 0 };
                 initAdminUsers();
                 await reloadAll(false);
+                setNote('Server synced (' + ADM_STATE.users.filter(x => x.active).length + ' active user' + (ADM_STATE.users.filter(x => x.active).length === 1 ? '' : 's') + ')');
             } catch (e) {
                 console.error('Amazon Barcode start failed', e);
                 // no answer from the server at all: open the last copy so labels can still be printed
                 const c = lsGet(CACHE_KEY, null);
-                if (c && c.data) { applyServer(c.data); DB.offline = true; DB.at = c.at; paintStatus(); renderAll(); }
-                else toast('The app could not start: ' + (e.message || e), true);
+                if (c && c.data) { applyServer(c.data); DB.offline = true; DB.at = c.at; paintStatus(); renderAll(); setNote('Offline copy loaded'); }
+                else { toast('The app could not start: ' + (e.message || e), true); setNote('Using local users'); }
             } finally {
                 if (window.sarvSsoPrebootDone) window.sarvSsoPrebootDone();
             }
         })();
+        setTimeout(() => { if ($('appLoginUser') && document.body.classList.contains('app-locked')) $('appLoginUser').focus(); }, 60);
+        async function submitAppLogin() {
+            const err = $('appLoginErr'), btn = $('appLoginBtn');
+            const uname = $('appLoginUser').value.replace(/[^A-Za-z]/g, '').toUpperCase();
+            const pass = $('appLoginPass').value.replace(/\D/g, '').slice(0, 4);
+            if (!uname) { err.textContent = 'Enter User ID (alphabets only).'; $('appLoginUser').focus(); return; }
+            if (!/^\d{4}$/.test(pass)) { err.textContent = 'Enter a valid 4-digit Password.'; $('appLoginPass').focus(); return; }
+            if (btn) { btn.disabled = true; btn.textContent = 'Checking...'; }
+            try {
+                if (!DB.loaded && !DB.offline && !DB.nomig && _bootPromise) {
+                    await Promise.race([_bootPromise, new Promise(r => setTimeout(r, 3500))]);
+                }
+                const u = ADM_STATE.users.find(x => x.username === uname);
+                if (!u) { err.textContent = 'User "' + uname + '" not found.'; $('appLoginUser').focus(); return; }
+                if (!u.active) { err.textContent = 'User "' + uname + '" is inactive. Contact Admin.'; return; }
+                if (u.password !== pass) { err.textContent = 'Wrong password for "' + uname + '".'; $('appLoginPass').select(); return; }
+                err.textContent = '';
+                ADM_STATE.activeUser = u.username;
+                ADM_STATE.unlocked = false;
+                saveActiveLocalUser();
+                applyUserPermissions();
+                renderAll();
+                paintStatus();
+                $('appLoginGate').classList.add('hidden');
+                document.body.classList.remove('app-locked');
+                toast('Welcome ' + u.username + ' (' + roleLabel(u.role) + ')');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-right-to-bracket mr-1"></i> Open Software'; }
+            }
+        }
+        function lockAppGate() {
+            ADM_STATE.unlocked = false;
+            if ($('adminModal')) $('adminModal').classList.add('hidden');
+            $('appLoginPass').value = '';
+            $('appLoginPass').type = 'password';
+            $('appLoginErr').textContent = '';
+            $('appLoginGate').classList.remove('hidden');
+            document.body.classList.add('app-locked');
+            setTimeout(() => { if ($('appLoginUser')) $('appLoginUser').focus(); }, 40);
+        }
         // back on the page after a while: read again (other people may have added SKUs / POs)
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible' && DB.loaded && !anyModalOpen() && (!DB.at || Date.now() - new Date(DB.at).getTime() > 60000)) reloadAll(false);
@@ -2426,6 +2517,7 @@
             const order = editingOrderId ? state.orders.find(o => o.id === editingOrderId) : null;
             $('poModalTitle').textContent = order ? 'EDIT SAVED AMAZON PO' : 'ACCEPT AMAZON PURCHASE ORDER';
             $('poEditingId').value = order ? order.id : '';
+            $('poSequenceInput').value = order ? (order.poSequence || '') : '';
             $('poNumberInput').value = order && order.confirmed !== false ? order.poNumber : '';   // a token is not a PO No.
             $('poShipToCodeInput').value = order ? order.shipToCode || '' : '';
             PO_ORDER = order || null; PO_TYPED = ''; PO_FILLED = ''; PO_CONF = null;
@@ -2747,13 +2839,16 @@
             if (!canSave()) return;
             const m = $('poModal'); clearErrs(m);
             const row = {
-                id: $('poEditingId').value || null, poNumber: $('poNumberInput').value.trim().toUpperCase(),
+                id: $('poEditingId').value || null,
+                poSequence: $('poSequenceInput').value.trim().toUpperCase(),
+                poNumber: $('poNumberInput').value.trim().toUpperCase(),
                 shipToCode: $('poShipToCodeInput').value.trim().toUpperCase(), shippingAddress: $('poShippingAddressInput').value.trim().toUpperCase(),
                 packingDate: $('poPackingDate').value, dispatchDate: $('poDispatchDate').value, checkInDate: $('poCheckInDate').value,
                 remarks: $('poRemarksInput').value.trim(),
                 items: [].concat(...poParents().map(p => p.slaves.filter(x => state.poTempQuantities[x.sku] > 0).map(x => ({ sku: x.sku, qty: state.poTempQuantities[x.sku] }))))
             };
             let ok = true;
+            if (!row.poSequence) ok = setErr('poSequenceInput', 'Required') && ok;
             row.confirmed = PO_CONF !== false;
             row.demandedAddress = $('poDemandedInput').value.trim().toUpperCase();
             if (PO_CONF === null) { $('poConfErr').textContent = 'Choose Yes or No'; ok = false; }
@@ -2825,7 +2920,7 @@
             const list = state.orders.filter(o => {
                 if (orderStatusFilter !== 'ALL' && normOrderStatus(o) !== orderStatusFilter) return false;
                 const d = o.dispatchInfo || {};
-                return hit([o.poNumber, o.token, o.shipToCode, o.status, d.lrNo, d.vehicleNo, d.apptId, d.carrier, o.remarks, o.shippingAddress, o.demandedAddress, o.confirmed === false ? 'not confirmed' : ''].concat(o.items.map(i => i.sku + ' ' + i.asin)).join(' '), filterQuery);
+                return hit([o.poSequence ? ('PO-SQ-' + o.poSequence) : '', o.poSequence, o.poNumber, o.token, o.shipToCode, o.status, d.lrNo, d.vehicleNo, d.apptId, d.carrier, o.remarks, o.shippingAddress, o.demandedAddress, o.confirmed === false ? 'not confirmed' : ''].concat(o.items.map(i => i.sku + ' ' + i.asin)).join(' '), filterQuery);
             });
             if (!list.length) {
                 container.innerHTML = `<div class="bg-white dark:bg-ios-darkCard rounded-2xl p-8 text-center border border-slate-200/60 dark:border-neutral-800">
@@ -2849,7 +2944,7 @@
                             <div class="w-10 h-10 shrink-0 rounded-xl bg-ios-blue/10 text-ios-blue flex items-center justify-center font-bold"><i class="fa-solid fa-receipt text-lg"></i></div>
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap">
-                                    <h3 class="font-extrabold text-base tracking-tight text-slate-900 dark:text-white font-mono uppercase">${order.confirmed === false ? 'TOKEN' : 'PO'}: ${esc(order.poNumber)}</h3>
+                                    <h3 class="font-extrabold text-base tracking-tight text-slate-900 dark:text-white font-mono uppercase">${order.confirmed === false ? 'TOKEN' : 'PO'}: ${esc(poPrefixed(order))}</h3>
                                     <span class="st-badge st-${esc(st)}">${esc(st)}</span>
                                     ${order.confirmed === false ? '<span class="bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">NOT CONFIRMED</span>' : order.token ? `<span class="text-[10px] font-mono text-slate-400">was ${esc(order.token)}</span>` : ''}
                                     ${order.shipToCode ? `<span class="bg-ios-blue text-white text-[10px] font-bold px-2 py-0.5 rounded-md uppercase">${esc(order.shipToCode)}</span>` : ''}
@@ -2926,23 +3021,24 @@
             if (!canSave()) { renderSavedOrdersTab(curQuery()); return; }
             try {
                 await rpc('amz_order_save', { p_row: Object.assign({}, order, { items }), p_rev: order.rev });
-                toast('PO ' + order.poNumber + ' updated');
+                toast('PO ' + poPrefixed(order) + ' updated');
             } catch (e) { toast(errText(e), true); }
             await reloadAll(false);
         }
         async function deleteAmazonPO(orderId) {
             if (!requirePerm('orders_delete')) return;
             const order = state.orders.find(o => o.id === orderId); if (!order || !canSave()) return;
-            const why = await askText('Delete PO ' + order.poNumber + '? Write the reason.', '');
+            const why = await askText('Delete PO ' + poPrefixed(order) + '? Write the reason.', '');
             if (why == null) return;
             if (!String(why).trim()) { toast('Write the reason to delete the PO', true); return; }
-            try { await rpc('amz_order_delete', { p_id: orderId, p_reason: String(why).trim() }); toast('PO ' + order.poNumber + ' deleted'); }
+            try { await rpc('amz_order_delete', { p_id: orderId, p_reason: String(why).trim() }); toast('PO ' + poPrefixed(order) + ' deleted'); }
             catch (e) { toast(errText(e), true); }
             await reloadAll(false);
         }
         function orderRowQueueItem(order, it) {
             const cur = findSlave(it.sku), parent = cur ? cur.parent : null;
             return {
+                poSequence: order.poSequence || '',
                 poNumber: order.poNumber,
                 sku: it.sku, asin: it.asin, title: it.title, color: it.color, mrp: it.mrp, sp: it.sp,
                 brand: it.brand || (parent && parent.brand) || 'SARV',
@@ -2972,7 +3068,7 @@
                 n += row.labelQty;
             });
             saveQueue(); renderBatchQueueTab();
-            toast(n + ' labels of PO ' + order.poNumber + ' added to the Batch Print Queue');
+            toast(n + ' labels of PO ' + poPrefixed(order) + ' added to the Batch Print Queue');
         }
 
         /* ── STICKER LAYOUTS (server: sql/AMAZON_LABEL_LAYOUTS_MIGRATION.sql) ───────── */
@@ -3108,9 +3204,7 @@
             }
             select.innerHTML = validOrders.map(o => {
                 const pd = studioPoData(o);
-                const pKeys = pd.entries.filter(e => e.kind === 'parent').map(e => e.group.parentSku);
-                const tag = o.confirmed === false ? ' (NOT CONFIRMED)' : (o.token ? ' [' + o.token + ']' : '');
-                const label = o.poNumber + tag + (o.shipToCode ? ' · ' + o.shipToCode : '') + ' · ' + pd.totalBoxes + ' Box' + (pd.totalBoxes === 1 ? '' : 'es') + (pKeys.length ? ' · ' + pKeys.join(', ') : '');
+                const label = poPrefixed(o) + (o.shipToCode ? ' · ' + o.shipToCode : '') + ' · ' + pd.totalBoxes + ' ' + (pd.totalBoxes === 1 ? 'Box' : 'Boxes');
                 return `<option value="${esc(o.id)}">${esc(label)}</option>`;
             }).join('');
             const keep = validOrders.some(o => o.id === state.studioPoId) ? state.studioPoId : validOrders[0].id;
@@ -3257,7 +3351,7 @@
             const activeOver = master ? state.studioMasterOver : state.studioOver;
             const dflt = k => {
                 if (master) {
-                    if (k === 'po') return ctx.order.poNumber || '';
+                    if (k === 'po') return poPrefixed(ctx.order);
                     if (k === 'shipto') return ctx.order.shipToCode || '';
                     if (k === 'total') return String(ctx.total || '');
                     if (k === 'boxno') return String(ctx.boxNo);
@@ -3289,7 +3383,7 @@
                 const ctx = studioPoContext(); if (!ctx) return null;
                 const layout = studioLayoutObj();
                 const inputs = Object.assign({
-                    po: ctx.order.poNumber || '',
+                    po: poPrefixed(ctx.order),
                     shipto: ctx.order.shipToCode || '',
                     total: String(ctx.total || ''),
                     boxno: String(ctx.boxNo),
@@ -3307,7 +3401,7 @@
             if (!inputs.boxno) inputs.boxno = '1';
             if (!inputs.boxcount) inputs.boxcount = '1';
             const po = String(inputs.po || '').trim().toUpperCase();
-            const order = po ? state.orders.find(o => String(o.poNumber).toUpperCase() === po) : null;
+            const order = po ? state.orders.find(o => String(o.poNumber).toUpperCase() === po || poPrefixed(o).toUpperCase() === po) : null;
             const line = s => order ? (order.items || []).find(i => i.sku === s.sku) : null;
             const vals = SarvLabels.values({ slave: f.slave, parent: f.parent, order, line: line(f.slave), inputs, over: state.studioOver });
             const extras = labelExtras(f.slave.custom).map(x => {
@@ -3328,7 +3422,7 @@
                 const layout = manualLayout || SarvLabels.choose(labels.doc, 'master', built.parent.parentSku, built.parent.brand);
                 entry.boxes.forEach((qty, i) => {
                     const inputs = Object.assign({
-                        po: order.poNumber || '',
+                        po: poPrefixed(order),
                         shipto: order.shipToCode || ''
                     }, extraInputs, {
                         total: String(qty),
@@ -3340,7 +3434,7 @@
                 });
             });
             if (!list.length) { toast('This PO has no master cartons to print', true); return; }
-            if (list.length > 50 && !(await askConfirm(list.length + ' master carton labels will print for PO ' + order.poNumber + '. Continue?'))) return;
+            if (list.length > 50 && !(await askConfirm(list.length + ' master carton labels will print for PO ' + poPrefixed(order) + '. Continue?'))) return;
             printLabels(list);
         }
         const hasQr = layout => layout.els.some(e => e.type === 'qr');
@@ -3497,7 +3591,7 @@
         /* ── BATCH PRINT QUEUE (this device) ───────────────────────────── */
         // layout + values of one queued SKU (the queue keeps its own copy of the SKU as it was ordered)
         function queueSource(it, useRuleLayout) {
-            const f = findSlave(it.sku), order = it._order || state.orders.find(o => o.poNumber === it.poNumber) || { poNumber: it.poNumber };
+            const f = findSlave(it.sku), order = it._order || state.orders.find(o => o.poNumber === it.poNumber) || { poNumber: it.poNumber, poSequence: it.poSequence || '' };
             const parent = Object.assign({}, f ? f.parent : {}, { brand: it.brand || (f && f.parent.brand) || 'SARV', hsn: it.hsn, stdPackingQty: it.stdPackingQty, size: it.size || (f && f.parent.size) || '' });
             if (it.parentSku) parent.parentSku = it.parentSku;
             const slave = { sku: it.sku, asin: it.asin, color: it.color, title: it.title, mrp: it.mrp, sp: it.sp, custom: it.custom || {} };
@@ -3541,7 +3635,7 @@
                 <div class="flex items-center gap-3 min-w-0">
                     <span class="w-7 h-7 shrink-0 rounded-lg bg-slate-100 dark:bg-neutral-800 text-slate-700 dark:text-slate-300 font-mono font-bold text-xs flex items-center justify-center">${i + 1}</span>
                     <div class="min-w-0">
-                        <div class="flex items-center gap-2 flex-wrap"><span class="font-mono font-bold text-xs uppercase text-slate-900 dark:text-white">${esc(it.sku)}</span><span class="text-[10px] bg-ios-blue/10 text-ios-blue px-2 py-0.5 rounded font-mono font-bold uppercase">PO: ${esc(it.poNumber)}</span></div>
+                        <div class="flex items-center gap-2 flex-wrap"><span class="font-mono font-bold text-xs uppercase text-slate-900 dark:text-white">${esc(it.sku)}</span><span class="text-[10px] bg-ios-blue/10 text-ios-blue px-2 py-0.5 rounded font-mono font-bold uppercase">PO: ${esc(poPrefixed(it))}</span></div>
                         <p class="text-xs text-slate-500 font-mono">ASIN: ${esc(it.asin)} | Colour: ${esc(it.color)} | HSN: ${esc(it.hsn)}</p>
                         <p class="text-[10px] text-slate-400">Layout: ${esc(layoutText(queueSource(it).layout))}</p>
                     </div>
@@ -3725,7 +3819,7 @@
             sel.innerHTML = '<option value="">-- Select Purchase Order --</option>' + state.orders.map(o => {
                 const pcs = (o.items || []).reduce((t, i) => t + (parseInt(i.qty, 10) || 0), 0);
                 const d = o.dispatchDate ? ' · Dispatch: ' + dmy(o.dispatchDate) : '';
-                return `<option value="${esc(o.id)}">${esc(o.confirmed === false ? 'TOKEN: ' : 'PO: ')}${esc(o.poNumber)}${o.shipToCode ? ' · ' + esc(o.shipToCode) : ''} · ${pcs} pcs${esc(d)}</option>`;
+                return `<option value="${esc(o.id)}">${esc(o.confirmed === false ? 'TOKEN: ' : 'PO: ')}${esc(poPrefixed(o))}${o.shipToCode ? ' · ' + esc(o.shipToCode) : ''} · ${pcs} pcs${esc(d)}</option>`;
             }).join('');
             sel.value = state.orders.some(o => o.id === planState.poId) ? planState.poId : '';
         }
@@ -3840,7 +3934,7 @@
             const cols = planActiveCols();
             $('planSummary').innerHTML = `
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-mono font-extrabold text-sm text-slate-900 dark:text-white">${order.confirmed === false ? 'TOKEN: ' : 'PO: '}${esc(order.poNumber)}</span>
+                    <span class="font-mono font-extrabold text-sm text-slate-900 dark:text-white">${order.confirmed === false ? 'TOKEN: ' : 'PO: '}${esc(poPrefixed(order))}</span>
                     ${order.shipToCode ? `<span class="bg-ios-blue text-white text-[10px] font-bold px-2 py-0.5 rounded-md">${esc(order.shipToCode)}</span>` : ''}
                     <span class="text-slate-500 font-mono">Packing: ${esc(dmy(order.packingDate) || 'N/A')} | Dispatch: ${esc(dmy(order.dispatchDate) || 'N/A')}</span>
                 </div>
@@ -3934,7 +4028,7 @@
             const doc = new jsPDF({ orientation: planState.orient === 'portrait' ? 'p' : 'l', unit: 'mm', format: 'a4' });
             const fs = planState.fontSize;
             doc.setFontSize(Math.min(18, fs + 4)); doc.setFont('helvetica', 'bold');
-            doc.text((order.confirmed === false ? 'TOKEN: ' : 'PO: ') + order.poNumber + ' — PACKING PLANNING', 10, 12);
+            doc.text((order.confirmed === false ? 'TOKEN: ' : 'PO: ') + poPrefixed(order) + ' — PACKING PLANNING', 10, 12);
             doc.setFontSize(Math.max(8, fs - 1.5)); doc.setFont('helvetica', 'normal');
             const meta = [
                 order.shipToCode ? 'Ship To: ' + order.shipToCode : '',
@@ -3981,7 +4075,7 @@
             });
             const filename = 'PO_' + String(order.poNumber || 'PLAN').replace(/[^\w.-]+/g, '_') + '_Planning.pdf';
             const summaryText = [
-                (order.confirmed === false ? 'TOKEN: ' : 'PO: ') + order.poNumber + ' — PACKING PLANNING',
+                (order.confirmed === false ? 'TOKEN: ' : 'PO: ') + poPrefixed(order) + ' — PACKING PLANNING',
                 order.shipToCode ? 'Ship To: ' + order.shipToCode : '',
                 'SKUs: ' + data.rows.length + ' | Total Qty: ' + data.totalQty + ' Pcs | Master Boxes: ' + data.totalBoxes,
                 'PDF File: ' + filename
@@ -4014,7 +4108,7 @@
                 if (!ok) {
                     // offline fallback: HTML table saved as .xls so Excel still opens with photos and font size
                     const html = '<html><head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Arial,sans-serif;font-size:' + planState.fontSize + 'pt}th,td{border:1px solid #cbd5e1;padding:6px;vertical-align:middle}th{background:#007AFF;color:#fff}</style></head><body>'
-                        + '<h3>' + esc((order.confirmed === false ? 'TOKEN: ' : 'PO: ') + order.poNumber) + ' — PACKING PLANNING</h3>'
+                        + '<h3>' + esc((order.confirmed === false ? 'TOKEN: ' : 'PO: ') + poPrefixed(order)) + ' — PACKING PLANNING</h3>'
                         + '<p>Ship To: ' + esc(order.shipToCode || '-') + ' | Packing: ' + esc(dmy(order.packingDate) || 'N/A') + ' | Dispatch: ' + esc(dmy(order.dispatchDate) || 'N/A') + ' | Total Qty: ' + data.totalQty + ' Pcs | Master Boxes: ' + data.totalBoxes + '</p>'
                         + '<table><thead><tr>' + cols.map(c => '<th>' + esc(c.label) + '</th>').join('') + '</tr></thead><tbody>'
                         + data.rows.map((r, ri) => '<tr>' + cols.map(c => {
@@ -4033,7 +4127,7 @@
                 const wb = new window.ExcelJS.Workbook();
                 const ws = wb.addWorksheet('PO Planning');
                 const fs = planState.fontSize;
-                const titleRow = ws.addRow([(order.confirmed === false ? 'TOKEN: ' : 'PO: ') + order.poNumber + ' — PACKING PLANNING']);
+                const titleRow = ws.addRow([(order.confirmed === false ? 'TOKEN: ' : 'PO: ') + poPrefixed(order) + ' — PACKING PLANNING']);
                 titleRow.font = { bold: true, size: Math.min(18, fs + 4) };
                 const infoRow = ws.addRow(['Ship To: ' + (order.shipToCode || '-') + ' | Packing: ' + (dmy(order.packingDate) || 'N/A') + ' | Dispatch: ' + (dmy(order.dispatchDate) || 'N/A') + ' | Total Qty: ' + data.totalQty + ' Pcs | Master Boxes: ' + data.totalBoxes]);
                 infoRow.font = { size: Math.max(9, fs - 1) };
@@ -4794,7 +4888,8 @@
                 fd.append('file', file, b.filename);
                 fd.append('pdf_base64', b64);
                 fd.append('filename', b.filename);
-                fd.append('po_number', o.poNumber || '');
+                fd.append('po_sequence', o.poSequence || '');
+                fd.append('po_number', poPrefixed(o));
                 fd.append('confirmed', String(o.confirmed !== false));
                 fd.append('ship_to', o.shipToCode || '');
                 fd.append('packing_date', dmy(o.packingDate));
@@ -4916,7 +5011,7 @@
                 WA_STATE.shareOrderId = order.id;
                 WA_STATE.builtPdf = built;
                 $('waTitle').textContent = 'SHARE PO PDF ON WHATSAPP';
-                $('waSub').textContent = (order.confirmed === false ? 'TOKEN: ' : 'PO: ') + order.poNumber + ' · Choose a Mobile No or Group';
+                $('waSub').textContent = (order.confirmed === false ? 'TOKEN: ' : 'PO: ') + poPrefixed(order) + ' · Choose a Mobile No or Group';
                 $('waShareFileLbl').textContent = built.filename;
                 $('waShareBox').classList.remove('hidden');
                 const file = new File([built.blob], built.filename, { type: 'application/pdf' });
@@ -5026,7 +5121,7 @@
                 const first = targets[0] || { type: 'individual', name: 'DEFAULT', value: '' };
                 const totalQty = (order.items || []).reduce((t, i) => t + (parseInt(i.qty, 10) || 0), 0);
                 const msg = [
-                    (eventKind === 'po_dispatched' ? 'PO DISPATCHED: ' : 'NEW PO SAVED: ') + (order.poNumber || ''),
+                    (eventKind === 'po_dispatched' ? 'PO DISPATCHED: ' : 'NEW PO SAVED: ') + poPrefixed(order),
                     order.shipToCode ? 'Ship To: ' + order.shipToCode : '',
                     'SKUs: ' + (order.items || []).length + ' | Total Qty: ' + totalQty + ' pcs',
                     di.carrier ? 'Carrier: ' + di.carrier : '',
@@ -5037,7 +5132,8 @@
                 const fd = new FormData();
                 fd.append('event', eventKind);
                 fd.append('source', 'SARV_BARCODE_AUTO');
-                fd.append('po_number', order.poNumber || '');
+                fd.append('po_sequence', order.poSequence || '');
+                fd.append('po_number', poPrefixed(order));
                 fd.append('status', order.status || 'PENDING');
                 fd.append('ship_to', order.shipToCode || '');
                 fd.append('packing_date', dmy(order.packingDate));
@@ -5060,7 +5156,7 @@
                     fd.append('filename', built.filename);
                 }
                 const r = await fetch(postUrl, { method: 'POST', body: fd });
-                if (r.ok) toast('Auto-sent ' + (order.poNumber || 'PO') + (useLocal ? ' on WhatsApp Bridge' : ' webhook to Make.com'));
+                if (r.ok) toast('Auto-sent ' + (poPrefixed(order) || 'PO') + (useLocal ? ' on WhatsApp Bridge' : ' webhook to Make.com'));
             } catch (e) {}
         }
         function openOrderDispatchModal(orderId) {
@@ -5068,7 +5164,7 @@
             const o = state.orders.find(x => x.id === orderId); if (!o) return;
             const di = o.dispatchInfo || {};
             $('dispOrderId').value = o.id;
-            $('dispTitle').textContent = (o.confirmed === false ? 'TOKEN: ' : 'PO: ') + o.poNumber + ' — STATUS & DISPATCH';
+            $('dispTitle').textContent = (o.confirmed === false ? 'TOKEN: ' : 'PO: ') + poPrefixed(o) + ' — STATUS & DISPATCH';
             $('dispSub').textContent = o.shipToCode ? 'Ship To: ' + o.shipToCode : 'Update packing stage & transporter details';
             $('dispStatus').value = normOrderStatus(o);
             $('dispCarrier').value = di.carrier || '';
@@ -5100,7 +5196,7 @@
                     p_packed: o.packedQty || {}, p_rev: o.rev
                 });
                 closeModal('dispatchModal');
-                toast('PO ' + o.poNumber + ' marked ' + newStatus);
+                toast('PO ' + poPrefixed(o) + ' marked ' + newStatus);
                 await reloadAll(false);
                 if (newStatus === 'DISPATCHED' && !wasDispatched) {
                     const updated = state.orders.find(x => x.id === id) || Object.assign({}, o, { status: newStatus, dispatchInfo: dispatch });
@@ -5139,7 +5235,7 @@
             SCAN_STATE.orderId = o.id;
             SCAN_STATE.packed = Object.assign({}, o.packedQty || {});
             $('scanOrderId').value = o.id;
-            $('scanTitle').textContent = (o.confirmed === false ? 'TOKEN: ' : 'PO: ') + o.poNumber + ' — SCAN TO PACK';
+            $('scanTitle').textContent = (o.confirmed === false ? 'TOKEN: ' : 'PO: ') + poPrefixed(o) + ' — SCAN TO PACK';
             $('scanSub').textContent = 'Scan ASIN or SKU barcode · ' + (o.items || []).length + ' SKUs in PO';
             $('scanInput').value = '';
             $('scanFeedback').className = 'hidden';
@@ -5301,7 +5397,7 @@
             const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
             const totalQty = (o.items || []).reduce((t, i) => t + (parseInt(i.qty, 10) || 0), 0);
             doc.setFontSize(14); doc.setFont('helvetica', 'bold');
-            doc.text((o.confirmed === false ? 'TOKEN: ' : 'PO: ') + o.poNumber + ' — MASTER CARTON MANIFEST', 10, 12);
+            doc.text((o.confirmed === false ? 'TOKEN: ' : 'PO: ') + poPrefixed(o) + ' — MASTER CARTON MANIFEST', 10, 12);
             doc.setFontSize(9); doc.setFont('helvetica', 'normal');
             const di = o.dispatchInfo || {};
             const meta1 = ['Status: ' + normOrderStatus(o), o.shipToCode ? 'Ship To: ' + o.shipToCode : '', 'Packing: ' + (dmy(o.packingDate) || 'N/A'), 'Dispatch: ' + (dmy(o.dispatchDate) || 'N/A')].filter(Boolean).join('   |   ');

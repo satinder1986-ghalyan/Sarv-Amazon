@@ -2493,24 +2493,26 @@
       };
     }
 
+    const amzPoLabel = o => (o && o.poSequence) ? ('PO-SQ-' + o.poSequence + (o.poNumber ? ' · ' + o.poNumber : '')) : ((o && o.poNumber) || '');
     function applyAmazonPo(id) {
       const note = document.getElementById('amzPoNote');
       const order = AMZ.orders.find(o => o.id === id);
       if (!order) { note.textContent = ''; return; }
       const r = amzRows(order);
-      if (!r.rows.length) { note.textContent = 'PO ' + order.poNumber + ' has no quantity.'; return; }
+      const poTxt = amzPoLabel(order);
+      if (!r.rows.length) { note.textContent = 'PO ' + poTxt + ' has no quantity.'; return; }
       setBoxUnit('IN');
       state.mixedBoxes = r.rows;
       state.boxMode = 'mixed';
-      el.poRefInput.value = String(order.poNumber || '').toUpperCase();
+      el.poRefInput.value = String(poTxt || '').toUpperCase();
       syncModeUI();
       renderMixedSkus();
       updateAll();
-      note.textContent = 'PO ' + order.poNumber + ': ' + r.pieces + ' pcs = ' + r.cartons + ' cartons (box size in inches).'
+      note.textContent = 'PO ' + poTxt + ': ' + r.pieces + ' pcs = ' + r.cartons + ' cartons (box size in inches).'
         + (r.noSize.length ? ' Outer box size missing: ' + r.noSize.join(', ') + ' - type L, W, H.' : '')
         + (r.noWt.length ? ' Weight missing: ' + r.noWt.join(', ') + '.' : '')
         + (r.undecided.length ? ' Loose pcs not decided for ' + r.undecided.join(', ') + ': counted as a separate box.' : '');
-      showToast('PO ' + order.poNumber + ' added');
+      showToast('PO ' + poTxt + ' added');
     }
 
     function paintAmzList(message) {
@@ -2518,7 +2520,7 @@
       const label = o => {
         const pcs = (o.items || []).reduce((t, i) => t + (parseInt(i.qty, 10) || 0), 0);
         const d = String(o.dispatchDate || '').split('-').reverse().join('/');
-        return o.poNumber + (o.confirmed === false ? ' (not confirmed)' : '') + ' · ' + pcs + ' pcs' + (o.shipToCode ? ' · ' + o.shipToCode : '') + (d ? ' · ' + d : '');
+        return amzPoLabel(o) + (o.confirmed === false ? ' (not confirmed)' : '') + ' · ' + pcs + ' pcs' + (o.shipToCode ? ' · ' + o.shipToCode : '') + (d ? ' · ' + d : '');
       };
       sel.innerHTML = '<option value="">' + esc(message || (AMZ.orders.length ? 'Select a PO No...' : 'No saved Amazon PO')) + '</option>'
         + AMZ.orders.map(o => `<option value="${esc(o.id)}">${esc(label(o))}</option>`).join('');

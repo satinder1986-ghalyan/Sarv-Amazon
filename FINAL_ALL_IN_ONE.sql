@@ -1,12 +1,4 @@
--- ============================================================================
--- FINAL ALL-IN-ONE SQL (01 through 10)
--- Barcode App + Layouts + Loose Pcs + PO Confirm/ShipTo + Truck Load + Edit SKU + Etrade + Active/Deactive + Advanced Features
--- Supabase SQL Editor me poora paste karke ek baar Run karein (dobara chalana safe/idempotent hai).
--- ============================================================================
-
--- ----------------------------------------------------------------------------
--- FILE: 01_no_login_setup.sql
--- ----------------------------------------------------------------------------
+-- === 01_no_login_setup.sql ===
 -- 01  Bina-login setup
 -- NAYE Supabase project ke SQL Editor me chalayein. Files number ke kram se. Dobara chalana safe hai.
 
@@ -19,9 +11,8 @@ returns json language sql stable as $$
 $$;
 grant execute on function public.erp_app_session(text, text) to anon, authenticated;
 
--- ----------------------------------------------------------------------------
--- FILE: 02_barcode_tables_and_functions.sql
--- ----------------------------------------------------------------------------
+
+-- === 02_barcode_tables_and_functions.sql ===
 -- 02  Barcode app: tables + functions
 -- NAYE Supabase project ke SQL Editor me chalayein. Files number ke kram se. Dobara chalana safe hai.
 
@@ -520,9 +511,8 @@ grant execute on function public.amz_order_delete(text, uuid, text) to anon, aut
 grant execute on function public.amz_config_save(text, jsonb) to anon, authenticated;
 grant execute on function public.amz_import(text, jsonb, jsonb) to anon, authenticated;
 
--- ----------------------------------------------------------------------------
--- FILE: 03_sticker_layouts.sql
--- ----------------------------------------------------------------------------
+
+-- === 03_sticker_layouts.sql ===
 -- 03  Sticker layouts (4x4 Studio designer)
 -- NAYE Supabase project ke SQL Editor me chalayein. Files number ke kram se. Dobara chalana safe hai.
 
@@ -623,9 +613,10 @@ grant execute on function public.amz_layouts_save(text, jsonb, int) to anon, aut
 grant execute on function public.amz_layouts_history(text) to anon, authenticated;
 grant execute on function public.amz_layouts_version(text, bigint) to anon, authenticated;
 
--- ----------------------------------------------------------------------------
--- FILE: 04_loose_pcs_plan.sql
--- ----------------------------------------------------------------------------
+notify pgrst, 'reload schema';
+
+
+-- === 04_loose_pcs_plan.sql ===
 -- 04  Loose pcs ka tarika
 -- NAYE Supabase project ke SQL Editor me chalayein. Files number ke kram se. Dobara chalana safe hai.
 
@@ -702,9 +693,10 @@ exception when unique_violation then
   return jsonb_build_object('success', false, 'error', 'PO_EXISTS', 'key', v_po);
 end $$;
 
--- ----------------------------------------------------------------------------
--- FILE: 05_po_confirmation_ship_to.sql
--- ----------------------------------------------------------------------------
+notify pgrst, 'reload schema';
+
+
+-- === 05_po_confirmation_ship_to.sql ===
 -- 05  PO Confirmation + Ship To
 -- NAYE Supabase project ke SQL Editor me chalayein. Files number ke kram se. Dobara chalana safe hai.
 
@@ -885,9 +877,10 @@ end $$;
 revoke all on function public.amz_shipto_list(text), public.amz_shipto_save(text, jsonb, boolean, int), public.amz_shipto_delete(text, text) from public;
 grant execute on function public.amz_shipto_list(text), public.amz_shipto_save(text, jsonb, boolean, int), public.amz_shipto_delete(text, text) to anon, authenticated;
 
--- ----------------------------------------------------------------------------
--- FILE: 06_truck_load.sql
--- ----------------------------------------------------------------------------
+notify pgrst, 'reload schema';
+
+
+-- === 06_truck_load.sql ===
 -- 06  Truck Load ke saved plans
 -- NAYE Supabase project ke SQL Editor me chalayein. Files number ke kram se. Dobara chalana safe hai.
 
@@ -1031,9 +1024,10 @@ revoke all on function public.tl_ctx_(text) from public, anon, authenticated;
 alter table public.truck_loads enable row level security;
 revoke all on public.truck_loads from anon, authenticated;
 
--- ----------------------------------------------------------------------------
--- FILE: 07_edit_slave_sku.sql
--- ----------------------------------------------------------------------------
+notify pgrst, 'reload schema';
+
+
+-- === 07_edit_slave_sku.sql ===
 -- 07  Edit Slave SKU (rename Slave SKU in Edit Slave SKU form)
 -- NAYE Supabase project ke SQL Editor me chalayein. Dobara chalana safe hai.
 
@@ -1095,9 +1089,10 @@ end $$;
 
 revoke all on function public.amz_slave_put_(jsonb, jsonb, boolean, int) from public, anon, authenticated;
 
--- ----------------------------------------------------------------------------
--- FILE: 08_etrade_ship_to.sql
--- ----------------------------------------------------------------------------
+notify pgrst, 'reload schema';
+
+
+-- === 08_etrade_ship_to.sql ===
 -- 08  Etrade Marketing India Ship To Locations (37 Amazon FC / Depot addresses)
 -- NAYE ya PURANE Supabase project ke SQL Editor me chalayein. Dobara chalana safe hai (on conflict do nothing).
 
@@ -1141,9 +1136,10 @@ insert into public.amz_ship_to (code, address, created_by, updated_by) values
   ('KARNAL-HQ, HARYANA', 'ETRADE MARKETING PRIVATE LIMITED SCO-205, SECOND FLOOR, SECTOR-12, URBAN ESTATE, KARNAL, HARYANA 132001 INDIA', 'ETRADE INDIA', 'ETRADE INDIA')
 on conflict (code) do nothing;
 
--- ----------------------------------------------------------------------------
--- FILE: 09_slave_active_status.sql
--- ----------------------------------------------------------------------------
+notify pgrst, 'reload schema';
+
+
+-- === 09_slave_active_status.sql ===
 -- 09  Slave SKU Active / Deactive status
 -- NAYE ya PURANE Supabase project ke SQL Editor me chalayein. Dobara chalana safe hai.
 
@@ -1243,9 +1239,10 @@ revoke all on function public.amz_slave_put_(jsonb, jsonb, boolean, int) from pu
 revoke all on function public.amz_slave_toggle(text, text, boolean, int) from public;
 grant execute on function public.amz_slave_toggle(text, text, boolean, int) to anon, authenticated;
 
--- ----------------------------------------------------------------------------
--- FILE: 10_advanced_features.sql
--- ----------------------------------------------------------------------------
+notify pgrst, 'reload schema';
+
+
+-- === 10_advanced_features.sql ===
 -- 10  Advanced Features (Upgrades 1-7)
 --   1. Multi-device sync for Admin Users, Role Matrix & WhatsApp/Make settings (amz_config 'app_settings')
 --      + erp_app_session user:NAME attribution for amz_log
@@ -1337,14 +1334,15 @@ begin
   return jsonb_build_object('success', true, 'row', public.amz_slave_json_(r));
 end $$;
 
--- 3. PO Status Workflow, Dispatch Info, Packed Quantities
+-- 3. PO Status Workflow, Dispatch Info, Packed Quantities, PO Sequence
 alter table public.amz_orders add column if not exists status text not null default 'PENDING';
 alter table public.amz_orders add column if not exists dispatch_info jsonb not null default '{}'::jsonb;
 alter table public.amz_orders add column if not exists packed_qty jsonb not null default '{}'::jsonb;
+alter table public.amz_orders add column if not exists po_sequence text not null default '';
 
 create or replace function public.amz_order_json_(r public.amz_orders)
 returns jsonb language sql stable as $$
-  select jsonb_build_object('id', r.id, 'poNumber', r.po_no, 'shipToCode', r.ship_to_code, 'shippingAddress', r.shipping_address,
+  select jsonb_build_object('id', r.id, 'poSequence', r.po_sequence, 'poNumber', r.po_no, 'shipToCode', r.ship_to_code, 'shippingAddress', r.shipping_address,
     'packingDate', r.packing_date, 'dispatchDate', r.dispatch_date, 'checkInDate', r.check_in, 'remarks', r.remarks,
     'items', r.items, 'loosePlan', r.loose_plan, 'confirmed', r.confirmed, 'token', r.token_no, 'demandedAddress', r.demanded_address,
     'status', r.status, 'dispatchInfo', r.dispatch_info, 'packedQty', r.packed_qty,
@@ -1356,6 +1354,7 @@ returns jsonb language plpgsql volatile security definer set search_path to 'pub
 declare
   c jsonb := public.amz_ctx_(p_token);
   v_id uuid; v_po text := upper(replace(public.amz_txt_(p_row, 'poNumber', 40), ' ', ''));
+  v_seq text := upper(public.amz_txt_(p_row, 'poSequence', 40));
   it jsonb; v_items jsonb := '[]'::jsonb; v_qty int; s record; old public.amz_orders; r public.amz_orders;
   v_pd date; v_dd date; v_plan jsonb; v_conf boolean; v_dem text; v_token text; v_n int;
   v_status text; v_dinfo jsonb; v_packed jsonb;
@@ -1415,7 +1414,8 @@ begin
   end if;
   if v_id is not null then
     if p_rev is not null and old.rev <> p_rev then return jsonb_build_object('success', false, 'error', 'CONFLICT', 'row', public.amz_order_json_(old)); end if;
-    update public.amz_orders set po_no = v_po, ship_to_code = upper(public.amz_txt_(p_row, 'shipToCode', 60)),
+    update public.amz_orders set po_sequence = case when p_row ? 'poSequence' then v_seq else coalesce(old.po_sequence, '') end,
+           po_no = v_po, ship_to_code = upper(public.amz_txt_(p_row, 'shipToCode', 60)),
            shipping_address = upper(public.amz_txt_(p_row, 'shippingAddress', 400)), packing_date = v_pd, dispatch_date = v_dd,
            check_in = public.amz_txt_(p_row, 'checkInDate', 20), remarks = public.amz_txt_(p_row, 'remarks', 400), items = v_items,
            loose_plan = v_plan, confirmed = v_conf, token_no = v_token, demanded_address = coalesce(v_dem, ''),
@@ -1423,8 +1423,8 @@ begin
            rev = rev + 1, updated_by = c->>'name', updated_at = now()
      where id = v_id returning * into r;
   else
-    insert into public.amz_orders (po_no, ship_to_code, shipping_address, packing_date, dispatch_date, check_in, remarks, items, loose_plan, confirmed, token_no, demanded_address, status, dispatch_info, packed_qty, created_by, updated_by)
-    values (v_po, upper(public.amz_txt_(p_row, 'shipToCode', 60)), upper(public.amz_txt_(p_row, 'shippingAddress', 400)), v_pd, v_dd,
+    insert into public.amz_orders (po_sequence, po_no, ship_to_code, shipping_address, packing_date, dispatch_date, check_in, remarks, items, loose_plan, confirmed, token_no, demanded_address, status, dispatch_info, packed_qty, created_by, updated_by)
+    values (coalesce(v_seq, ''), v_po, upper(public.amz_txt_(p_row, 'shipToCode', 60)), upper(public.amz_txt_(p_row, 'shippingAddress', 400)), v_pd, v_dd,
             public.amz_txt_(p_row, 'checkInDate', 20), public.amz_txt_(p_row, 'remarks', 400), v_items, v_plan, v_conf, v_token, coalesce(v_dem, ''), v_status, v_dinfo, v_packed, c->>'name', c->>'name')
     returning * into r;
   end if;
