@@ -16,7 +16,7 @@
 
   var SANS = 'ui-sans-serif, system-ui, sans-serif';
   var MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace';
-  var MIN_PT = 3.2;          // shrink to fit never goes below this
+  var MIN_PT = 5;            // shrink to fit never goes below this (keeps text readable on thermal print)
   var BAR_MIN_MM = 0.25;     // a thinner Code 128 bar is hard to scan on a thermal print
   var TYPES = ['text', 'barcode', 'qr', 'image', 'line', 'box', 'table', 'extras'];
 
@@ -145,14 +145,14 @@
       E('bar', 'barcode', 4.2, 37.5, 91.5, 14.8, { value: '{sku}' }),
       T('skutxt', 4.2, 52.8, 91.5, 5.4, '{sku}', 10.5, 900, { mono: true, upper: true, align: 'center', spacing: 0.1, wrap: false }),
       E('l2', 'line', 4.2, 75.7, 91.5, 0.3),
-      T('asin', 4.2, 77, 50, 3.9, 'ASIN: {asin}', 8.25, 700, { mono: true, wrap: false }),
-      T('color', 54.5, 77, 41.2, 3.9, 'COLOR: {color}', 8.25, 700, { mono: true, align: 'right', wrap: false }),
-      T('size', 4.2, 81.2, 50, 3.9, 'SIZE: {size}', 8.25, 700, { mono: true, wrap: false }),
-      T('pack', 54.5, 81.2, 41.2, 3.9, 'STD PACK QTY: {stdPack} Pcs', 8.25, 700, { mono: true, align: 'right', wrap: false }),
-      E('ex', 'extras', 4.2, 85.3, 91.5, 3.6, { size: 7.5, weight: 700, mono: true }),
-      E('l3', 'line', 4.2, 89.3, 91.5, 0.3, { color: 'gray' }),
-      T('mrp', 4.2, 90.4, 38, 5.4, 'MRP: **{mrp}**', 9, 700, { valign: 'middle', wrap: false }),
-      T('sp', 42.5, 90.4, 53.2, 5.4, 'SELLING PRICE: ++**{sp}**++', 9, 700, { valign: 'middle', align: 'right', wrap: false })
+      T('asin', 4.2, 76.6, 46, 4.4, 'ASIN: {asin}', 8.25, 700, { mono: true, wrap: false }),
+      T('color', 50.5, 76.6, 45.2, 4.4, 'COLOR: {color}', 8.25, 700, { mono: true, align: 'right', wrap: false }),
+      T('size', 4.2, 81.1, 46, 4.4, 'SIZE: {size}', 8.25, 700, { mono: true, wrap: false }),
+      T('pack', 50.5, 81.1, 45.2, 4.4, 'STD PACK: {stdPack} Pcs', 8.25, 700, { align: 'right', wrap: false }),
+      E('ex', 'extras', 4.2, 85.6, 91.5, 3.6, { size: 7.5, weight: 700, mono: true }),
+      E('l3', 'line', 4.2, 89.4, 91.5, 0.3, { color: 'gray' }),
+      T('mrp', 4.2, 90.3, 35.5, 5.6, 'MRP: **{mrp}**', 9, 700, { valign: 'middle', wrap: false }),
+      T('sp', 40, 90.3, 55.7, 5.6, 'SELLING PRICE: ++**{sp}**++', 9, 700, { valign: 'middle', align: 'right', wrap: false })
     ];
     var wh = [
       T('band', 5.3, 5.3, 89.4, 7.4, '{brand} WAREHOUSE FBA', 10.5, 900, { upper: true, invert: true, align: 'center', valign: 'middle', spacing: 0.1, wrap: false }),
@@ -286,13 +286,14 @@
     text: function (el, node, vals) {
       var f = fill(el.text, vals);
       if (f.empty && el.hideEmpty !== false) { node.setAttribute('data-hidden', '1'); node.style.display = 'none'; return; }
-      css(node, { display: 'flex', flexDirection: 'column', textAlign: el.align || 'left', overflow: 'hidden',
+      var allowOverflow = el.fit === false;
+      css(node, { display: 'flex', flexDirection: 'column', textAlign: el.align || 'left', overflow: allowOverflow ? 'visible' : 'hidden',
         justifyContent: el.valign === 'middle' ? 'center' : el.valign === 'bottom' ? 'flex-end' : 'flex-start' });
       paint(el, node);
       var t = div('lbl-t'); t.innerHTML = f.html;
       var wrap = el.wrap !== false;
       css(t, { whiteSpace: wrap ? 'pre-wrap' : 'pre', overflowWrap: wrap ? 'break-word' : 'normal', flex: 'none', width: '100%' });
-      if (wrap && Number(el.lines) > 0) { css(t, { maxHeight: (el.lines * (el.lh || 1.25)) + 'em', overflow: 'hidden' }); t.setAttribute('data-lines', el.lines); }
+      if (wrap && !allowOverflow && Number(el.lines) > 0) { css(t, { maxHeight: (el.lines * (el.lh || 1.25)) + 'em', overflow: 'hidden' }); t.setAttribute('data-lines', el.lines); }
       font(node, el); node.appendChild(t);
     },
     barcode: function (el, node, vals) {
@@ -396,12 +397,12 @@
   function overflows(node) {
     var t = node.querySelector('.lbl-t');
     if (t) {
-      if (t.getAttribute('data-lines') && t.scrollHeight > t.clientHeight + 0.5) return true;
-      return t.offsetHeight > node.clientHeight + 0.5 || t.scrollWidth > t.clientWidth + 0.3;
+      if (t.getAttribute('data-lines') && t.scrollHeight > t.clientHeight + 1.5) return true;
+      return t.offsetHeight > node.clientHeight + 1.5 || t.scrollWidth > t.clientWidth + 1.5;
     }
     if (node.getAttribute('data-type') === 'table') {
-      if (node.scrollHeight > node.clientHeight + 0.5) return true;
-      return Array.prototype.some.call(node.querySelectorAll('.lbl-tr > div'), function (c) { return c.scrollWidth > c.clientWidth + 0.3; });
+      if (node.scrollHeight > node.clientHeight + 1.5) return true;
+      return Array.prototype.some.call(node.querySelectorAll('.lbl-tr > div'), function (c) { return c.scrollWidth > c.clientWidth + 1.5; });
     }
     return false;
   }
@@ -465,7 +466,12 @@
       var node = root && root.querySelector('[data-el="' + el.id + '"]');
       if (el.x < -0.05 || el.y < -0.05 || el.x + el.w > layout.w + 0.05 || el.y + el.h > layout.h + 0.05) out.push({ id: el.id, msg: name(el) + ' goes outside the sticker' });
       if (!node || node.getAttribute('data-hidden')) return;
-      if (node.getAttribute('data-cut')) out.push({ id: el.id, msg: name(el) + ' is cut: make the box bigger or the text smaller' });
+      var reqPt = Number(node.getAttribute('data-pt')) || 0;
+      var gotPt = parseFloat(node.style.fontSize) || reqPt;
+      if (el.fit !== false && reqPt > 0 && gotPt < reqPt - 0.5) {
+        out.push({ id: el.id, msg: name(el) + ' shrunk from ' + reqPt + 'pt to ' + gotPt + 'pt to fit box (widen box or untick "Shrink to fit")' });
+      }
+      if (el.fit !== false && node.getAttribute('data-cut')) out.push({ id: el.id, msg: name(el) + ' is cut: make the box bigger or the text smaller' });
       if (node.getAttribute('data-bad')) out.push({ id: el.id, msg: name(el) + ' cannot be made from this value' });
       var svg = el.type === 'barcode' && node.querySelector('svg[data-modules]');
       if (svg) {

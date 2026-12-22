@@ -54,9 +54,9 @@
     <!-- the stickers: barcode-labels.js draws them, barcode-designer.js (Admin) edits them -->
     <script src="sarv-qr.js?v=20261123a"></script>
     <script src="amz-boxes.js?v=20261208a"></script>
-    <script src="barcode-labels.js?v=20261222a"></script>
+    <script src="barcode-labels.js?v=20261222b"></script>
     <link rel="stylesheet" href="barcode-designer.css?v=20261208a">
-    <script src="barcode-designer.js?v=20261222a"></script>
+    <script src="barcode-designer.js?v=20261222b"></script>
 
     <style>
         body {
@@ -3492,7 +3492,7 @@
             if (!hasQr(layout) || qrAsked || !window.SarvQR) return;
             qrAsked = true; SarvQR.ready().then(ok => { if (ok) updateStudioPreview(); else qrAsked = false; });
         }
-        // The sticker is drawn at its true size and scaled with CSS transform (exact match to Designer preview).
+        // The sticker is drawn at its true size and scaled with CSS transform (exact match to Designer Fit view).
         function fitLabelPreview() {
             const c = $('thermalLabelContainer'), sizer = $('thermalPreviewSizer'); if (!c || !sizer) return;
             c.style.transform = '';
@@ -3501,7 +3501,7 @@
             const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
             const width = c.offsetWidth, height = c.offsetHeight;
             if (room > 0 && width > 0 && height > 0) {
-                const z = width > room ? (room / width) : width < 260 ? Math.min(2, room / width) : 1;
+                const z = width > room ? (room / width) : Math.min(1.4, room / width);
                 if (Math.abs(z - 1) > 0.005) c.style.transform = 'scale(' + z + ')';
                 sizer.style.width = Math.ceil(width * z) + 'px';
                 sizer.style.height = Math.ceil(height * z) + 'px';

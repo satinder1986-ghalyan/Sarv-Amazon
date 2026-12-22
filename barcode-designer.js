@@ -392,7 +392,8 @@
         if (o.max !== undefined) n = Math.min(o.max, n);
         e[prop] = r2(n);
         if (prop === 'size' && e.type === 'text' && e.fit !== false) {
-          var minH = r2((n * 0.3528 * (Number(e.lh) || 1.25)) + 0.7);
+          var lc = (e.wrap !== false && Number(e.lines) > 0) ? Number(e.lines) : 1;
+          var minH = r2((lc * n * 0.3528 * (Number(e.lh) || 1.25)) + 0.8);
           if (e.h < minH) e.h = minH;
         }
       } else e[prop] = o.number ? Number(ctl.value) : ctl.value;
