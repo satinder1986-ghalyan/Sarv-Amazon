@@ -7,7 +7,7 @@
        Opened from the barcode app's bottom nav. Saved plans sync to the server (sql/TRUCK_LOAD_MIGRATION.sql);
        localStorage stays the offline cache. -->
   <script src="sync-button.js?v=20261208a" defer></script>
-  <script>try { var t = localStorage.getItem('sarv_theme'); if (t === 'dark' || (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); } catch (e) {}</script>
+  <script>try { if (localStorage.getItem('sarv_theme') === 'dark') document.documentElement.classList.add('dark'); else document.documentElement.classList.remove('dark'); } catch (e) {}</script>
   <script src="amz-boxes.js?v=20261208a"></script>
   <script src="config.js"></script>
 <script src="no-login.js"></script>
@@ -17,7 +17,7 @@
        APPLE iOS DESIGN SYSTEM TOKENS & BASE STYLES
        ========================================================================== */
     :root {
-      --ios-bg: #F2F2F7;
+      --ios-bg: #FFFFFF;
       --ios-card: #FFFFFF;
       --ios-text: #000000;
       --ios-text-secondary: #8E8E93;
@@ -46,7 +46,7 @@
       margin: 0;
       padding: 0;
       font-family: var(--ios-font);
-      background-color: #E5E5EA;
+      background-color: #FFFFFF;
       color: var(--ios-text);
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;

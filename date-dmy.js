@@ -1,34 +1,14 @@
-/* date-dmy.js — every date box in every app reads and writes DD/MM/YYYY.
+/* date-dmy.js — keyboard-friendly DD/MM/YYYY (& DD/MM/YYYY HH:MM) date boxes across the app.
  *
- * Why: <input type="date"> is drawn by the browser in the computer's own
- * locale, so the same screen showed 10/21/2026 on one PC and 21/10/2026 on the
- * next. There is no attribute that fixes the display format, so this file turns
- * each date box into a text box that shows DD/MM/YYYY, while the element's
- * `.value` keeps speaking YYYY-MM-DD, exactly like a native date input. No code
- * that saves, filters or compares dates has to change.
- *
- * What the user gets:
- *   • slashes are typed for them (2110 → 21/10/)
- *   • after DD/MM the CURRENT YEAR is filled in and selected, so Tab accepts it
- *     and typing replaces it
- *   • the calendar icon on the right (or Alt+Down / F4) opens a DD/MM/YYYY
- *     calendar with month and year dropdowns, Today and Clear
- *   • 21-10-26, 21.10.2026 and 2026-10-21 are all understood on paste / blur
- *   • an impossible date (31/02) or one outside min / max gets a red border
- *
- * How the element keeps working for the rest of the code:
- *   • `.value` / `.valueAsDate` are redefined on the element itself: reading
- *     gives 'YYYY-MM-DD' ('' while the date is incomplete or invalid, as a
- *     native date input would), writing accepts 'YYYY-MM-DD' (or a DD/MM/YYYY
- *     string) and displays DD/MM/YYYY.
- *   • the element stays the same node: id, classes, inline styles, listeners,
- *     focus(), readOnly / disabled and min / max attributes all still apply.
- *   • it carries data-dmy="1", so code / CSS that used input[type=date] should
- *     also match input[data-dmy].
- *   • inputs added later (innerHTML, React) are converted as they appear.
- * datetime-local boxes are left alone (they carry a time as well).
- *
- * Loaded in <head> of every app, before the page's own scripts.
+ * Keyboard workflow:
+ *   • Empty date boxes show current Month & Year right away on focus: DD/MM/YYYY (e.g. DD/12/2026)
+ *     with "DD" selected so the user only types the day (e.g. "25") and is done!
+ *   • Typing 2 digits for the day fills DD/curMM/curYYYY immediately and selects MM (then YYYY on MM),
+ *     so Month & Year are always visible AND one-keystroke changeable whenever needed.
+ *   • datetime-local boxes work the same way as DD/MM/YYYY HH:MM (pre-filling current MM/YYYY HH:MM on focus).
+ *   • ArrowUp / ArrowDown on DD, MM, YYYY (or HH, MM) adjusts that part cleanly with the keyboard.
+ *   • `.value` keeps speaking ISO ('YYYY-MM-DD' for dates, 'YYYY-MM-DDTHH:MM' for datetime-local), returning ''
+ *     while "DD" is untouched or incomplete so optional pending dates stay empty until a real day is entered.
  */
 (function () {
   'use strict';
@@ -39,30 +19,58 @@
   const nSet = (el, v) => NATIVE.set.call(el, v);
   const pad = n => String(n).padStart(2, '0');
   const thisYear = () => new Date().getFullYear();
+  const thisMonth = () => pad(new Date().getMonth() + 1);
+  const curHm = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 
   function validYmd(y, m, d) {
     if (!(y >= 1000 && y <= 9999 && m >= 1 && m <= 12 && d >= 1)) return false;
     return d <= new Date(y, m, 0).getDate();
   }
-  // Anything a person might type or a program might set → 'YYYY-MM-DD' or ''.
+  function validHm(h, mi) { return h >= 0 && h <= 23 && mi >= 0 && mi <= 59; }
+
+  // Anything a person might type or a program might set -> 'YYYY-MM-DD' or ''.
   function toIso(v) {
     if (v == null) return '';
     if (v instanceof Date) return isNaN(v) ? '' : v.getFullYear() + '-' + pad(v.getMonth() + 1) + '-' + pad(v.getDate());
     const s = String(v).trim();
     if (!s) return '';
-    let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);                 // ISO (also with a time after it)
+    let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
     if (m) { const y = +m[1], mo = +m[2], d = +m[3]; return validYmd(y, mo, d) ? y + '-' + pad(mo) + '-' + pad(d) : ''; }
-    m = /^(\d{1,2})[\/.\-\s](\d{1,2})[\/.\-\s](\d{2}|\d{4})$/.exec(s);   // D/M/Y
+    m = /^(\d{1,2})[\/.\-\s](\d{1,2})[\/.\-\s](\d{2}|\d{4})$/.exec(s);
     if (m) {
       let y = +m[3]; if (m[3].length === 2) y += 2000;
       const mo = +m[2], d = +m[1];
       return validYmd(y, mo, d) ? y + '-' + pad(mo) + '-' + pad(d) : '';
     }
-    m = /^(\d{2})(\d{2})(\d{4})$/.exec(s);                             // DDMMYYYY
+    m = /^(\d{2})(\d{2})(\d{4})$/.exec(s);
     if (m) { const y = +m[3], mo = +m[2], d = +m[1]; return validYmd(y, mo, d) ? y + '-' + pad(mo) + '-' + pad(d) : ''; }
     return '';
   }
+
+  // Anything for datetime-local -> 'YYYY-MM-DDTHH:MM' or ''.
+  function toIsoDt(v) {
+    if (v == null) return '';
+    if (v instanceof Date) return isNaN(v) ? '' : v.getFullYear() + '-' + pad(v.getMonth() + 1) + '-' + pad(v.getDate()) + 'T' + pad(v.getHours()) + ':' + pad(v.getMinutes());
+    const s = String(v).trim();
+    if (!s) return '';
+    let m = /^(\d{4})-(\d{1,2})-(\d{1,2})[T\s](\d{1,2}):(\d{1,2})/.exec(s);
+    if (m) {
+      const y = +m[1], mo = +m[2], d = +m[3], h = +m[4], mi = +m[5];
+      return (validYmd(y, mo, d) && validHm(h, mi)) ? y + '-' + pad(mo) + '-' + pad(d) + 'T' + pad(h) + ':' + pad(mi) : '';
+    }
+    m = /^(\d{1,2})[\/.\-\s](\d{1,2})[\/.\-\s](\d{2}|\d{4})(?:\s+|T)(\d{1,2}):(\d{1,2})/.exec(s);
+    if (m) {
+      let y = +m[3]; if (m[3].length === 2) y += 2000;
+      const mo = +m[2], d = +m[1], h = +m[4], mi = +m[5];
+      return (validYmd(y, mo, d) && validHm(h, mi)) ? y + '-' + pad(mo) + '-' + pad(d) + 'T' + pad(h) + ':' + pad(mi) : '';
+    }
+    return '';
+  }
+
   const isoToDmy = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
+  const isoToDmyt = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] + ' ' + m[4] + ':' + m[5] : ''; };
+  const isDt = el => el && el.getAttribute('data-dmy-mode') === 'datetime-local';
+  const defaultPlaceholder = dt => 'DD/' + thisMonth() + '/' + thisYear() + (dt ? ' HH:MM' : '');
 
   /* ── look ─────────────────────────────────────────────────────────── */
   const ICON = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E\")";
@@ -76,7 +84,6 @@
       'font-variant-numeric:tabular-nums;}' +
       'input[data-dmy][readonly],input[data-dmy]:disabled{background-image:none !important;padding-right:8px !important;}' +
       'input[data-dmy].dmy-bad{border-color:#dc2626 !important;box-shadow:0 0 0 2px rgba(220,38,38,.15) !important;}' +
-      /* the calendar popup — all values set here so no page stylesheet can bend it */
       '#sarvDmyCal{position:fixed;z-index:2147483646;display:none;width:264px;box-sizing:border-box;background:#fff;color:#0f172a;' +
         'border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 12px 32px rgba(15,23,42,.22);padding:10px;' +
         'font:13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;text-transform:none;letter-spacing:0;}' +
@@ -101,13 +108,7 @@
     (document.head || document.documentElement).appendChild(st);
   }
 
-  /* ── the calendar popup ──────────────────────────────────────────────
-     Our own, not the browser's: the browser's picker can only be opened from
-     a hidden field with showPicker(), which some browsers refuse or do not
-     have, and it shows the date in the computer's own format again. This one
-     opens every time, reads DD/MM/YYYY, and has month and year dropdowns so
-     any date, years back or ahead, is two clicks away. Days outside the box's
-     min / max (e.g. Required By cannot be in the past) are greyed out. */
+  /* ── calendar popup ─────────────────────────────────────────────────── */
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   let cal = null, calFor = null, calY = 0, calM = 0;
   const ymd = (y, m, d) => y + '-' + pad(m + 1) + '-' + pad(d);
@@ -133,7 +134,6 @@
       '</div>' +
       '<div class="dc-note"></div>';
     cal.querySelector('.dc-m').innerHTML = MONTHS.map((m, i) => '<option value="' + i + '">' + m + '</option>').join('');
-    // Keep focus in the text box while the calendar is used with the mouse.
     cal.addEventListener('mousedown', e => { if (e.target.tagName !== 'SELECT') e.preventDefault(); });
     cal.addEventListener('click', e => {
       const t = e.target.closest('button'); if (!t || !calFor) return;
@@ -151,7 +151,6 @@
       if (cal.contains(e.target) || e.target === calFor) return;
       closeCal(false);
     }, true);
-    // Re-placed, not closed: on a phone the on-screen keyboard resizes the window.
     window.addEventListener('resize', () => { if (cal.style.display === 'block') placeCal(); });
     document.addEventListener('scroll', e => { if (cal.style.display === 'block' && !cal.contains(e.target)) placeCal(); }, true);
     (document.body || document.documentElement).appendChild(cal);
@@ -164,15 +163,18 @@
   }
   function pick(iso) {
     const el = calFor; if (!el) return;
-    el.value = iso;
+    if (isDt(el)) {
+      const m = /\s(\d{2}:\d{2})$/.exec(nGet(el).trim());
+      el.value = iso + 'T' + (m ? m[1] : curHm());
+    } else {
+      el.value = iso;
+    }
     fire(el);
     validate(el);
     closeCal(true);
   }
   function drawCal() {
     const c = getCal();
-    // Year list: wide enough for any business date, and always including the
-    // year on screen and the box's own min / max years.
     const ty = new Date().getFullYear();
     let y0 = Math.min(ty - 60, calY - 5), y1 = Math.max(ty + 20, calY + 5);
     const mn = calFor && calFor.getAttribute('min'), mx = calFor && calFor.getAttribute('max');
@@ -184,8 +186,8 @@
     }
     ys.value = String(calY);
     c.querySelector('.dc-m').value = String(calM);
-    const sel = calFor ? calFor.value : '', tIso = todayIso();
-    const first = new Date(calY, calM, 1).getDay();          // 0 = Sunday
+    const sel = calFor ? (calFor.value || '').slice(0, 10) : '', tIso = todayIso();
+    const first = new Date(calY, calM, 1).getDay();
     const dim = new Date(calY, calM + 1, 0).getDate();
     const prevDim = new Date(calY, calM, 0).getDate();
     let h = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => '<div class="dc-wd">' + d + '</div>').join('');
@@ -209,7 +211,7 @@
     let left = Math.min(Math.max(6, r.right - w), window.innerWidth - w - 6);
     if (r.left + w <= window.innerWidth - 6) left = Math.max(6, r.left);
     let top = r.bottom + 4;
-    if (top + h > window.innerHeight - 6 && r.top - h - 4 >= 6) top = r.top - h - 4;   // flip above
+    if (top + h > window.innerHeight - 6 && r.top - h - 4 >= 6) top = r.top - h - 4;
     cal.style.left = left + 'px';
     cal.style.top = Math.max(6, top) + 'px';
   }
@@ -217,8 +219,7 @@
     if (el.readOnly || el.disabled) return;
     getCal();
     calFor = el;
-    // Open on the box's date; empty → today; today outside min/max → the min / max month.
-    let base = el.value || todayIso();
+    let base = (el.value || '').slice(0, 10) || todayIso();
     if (!el.value) {
       const mn = el.getAttribute('min'), mx = el.getAttribute('max');
       if (mn && base < mn) base = mn; else if (mx && base > mx) base = mx;
@@ -239,17 +240,23 @@
     el.dispatchEvent(new Event('input', { bubbles: true }));
     el.dispatchEvent(new Event('change', { bubbles: true }));
   }
-  // Red border + a tooltip for an impossible date or one outside min / max.
+  function sel(el, a, b) {
+    try { el.setSelectionRange(a, b); } catch (x) {}
+  }
+
+  // Red border + tooltip for invalid date or outside min/max. Untouched "DD/MM/YYYY" template is treated as blank (no error).
   function validate(el) {
     const text = nGet(el).trim();
+    const dt = isDt(el);
     let msg = '';
-    if (text) {
-      const iso = toIso(text);
-      if (!iso) msg = 'Enter a valid date as DD/MM/YYYY';
+    if (text && !/^DD\//i.test(text)) {
+      const iso = dt ? toIsoDt(text) : toIso(text);
+      if (!iso) msg = dt ? 'Enter valid date & time as DD/MM/YYYY HH:MM' : 'Enter a valid date as DD/MM/YYYY';
       else {
         const mn = el.getAttribute('min'), mx = el.getAttribute('max');
-        if (mn && iso < mn) msg = 'Date cannot be before ' + isoToDmy(mn);
-        else if (mx && iso > mx) msg = 'Date cannot be after ' + isoToDmy(mx);
+        const isoD = iso.slice(0, 10);
+        if (mn && isoD < mn.slice(0, 10)) msg = 'Date cannot be before ' + isoToDmy(mn.slice(0, 10));
+        else if (mx && isoD > mx.slice(0, 10)) msg = 'Date cannot be after ' + isoToDmy(mx.slice(0, 10));
       }
     }
     el.classList.toggle('dmy-bad', !!msg);
@@ -258,112 +265,350 @@
     else if (el.dataset.dmyTitle != null) el.title = el.dataset.dmyTitle;
   }
 
-  /* ── typing: DD/MM/YYYY mask, year auto-filled after DD/MM ─────────── */
+  /* ── keyboard focus: pre-show current Month & Year, select DD ───────── */
+  function onFocus(e) {
+    const el = e.currentTarget;
+    if (el.readOnly || el.disabled) return;
+    const raw = nGet(el).trim();
+    const dt = isDt(el);
+    if (!raw) {
+      const tmpl = 'DD/' + thisMonth() + '/' + thisYear() + (dt ? ' ' + curHm() : '');
+      nSet(el, tmpl);
+      el._dmyPrefilled = true;
+      setTimeout(() => { if (document.activeElement === el && /^DD\//i.test(nGet(el))) sel(el, 0, 2); }, 0);
+    } else if (/^DD\//i.test(raw)) {
+      setTimeout(() => { if (document.activeElement === el) sel(el, 0, 2); }, 0);
+    }
+  }
+  function onMouseUp(e) {
+    const el = e.currentTarget;
+    if (el._dmyPrefilled) {
+      el._dmyPrefilled = false;
+      if (/^DD\//i.test(nGet(el))) { e.preventDefault(); sel(el, 0, 2); }
+    }
+  }
+
+  /* ── typing: segment-aware DD / curMM / curYYYY (+ HH:MM) ───────────── */
   function onInput(e) {
     const el = e.currentTarget;
     if (el.readOnly || el.disabled || el._dmyQuiet) return;
-    if (calOpenFor(el)) closeCal(false);                 // typing takes over from the calendar
+    if (calOpenFor(el)) closeCal(false);
+    el._dmyPrefilled = false;
+    const dt = isDt(el);
     const raw = nGet(el);
+    const caret = typeof el.selectionStart === 'number' ? el.selectionStart : raw.length;
     const deleting = /^delete/.test(e.inputType || '');
-    // A pasted / auto-filled whole date in any shape: normalise it straight away.
-    if (!deleting && /[-.]|^\d{4}-/.test(raw)) {
+
+    // Pasted or auto-filled ISO / hyphenated date
+    if (!deleting && !dt && /[-.]|^\d{4}-/.test(raw)) {
       const iso = toIso(raw);
       if (iso) { nSet(el, isoToDmy(iso)); validate(el); return; }
     }
+    if (!deleting && dt && (/^\d{4}-/.test(raw) || /[-.]/.test(raw.split(' ')[0] || ''))) {
+      const iso = toIsoDt(raw);
+      if (iso) { nSet(el, isoToDmyt(iso)); validate(el); return; }
+    }
     if (deleting) { el.classList.remove('dmy-bad'); return; }
-    const dg = raw.replace(/\D/g, '').slice(0, 8);
+
+    // Segment-aware masking when '/' already exists (preserves visible current Month & Year while user types Day!)
+    if (raw.includes('/')) {
+      const slashParts = raw.split('/');
+      const p0 = slashParts[0] || '';
+      const p1 = slashParts[1] || '';
+      const rest = slashParts.slice(2).join('');
+      const spaceIdx = rest.indexOf(' ');
+      const yRaw = spaceIdx >= 0 ? rest.slice(0, spaceIdx) : (dt && rest.length > 4 ? rest.slice(0, 4) : rest);
+      const tRaw = dt ? (spaceIdx >= 0 ? rest.slice(spaceIdx + 1) : (rest.length > 4 ? rest.slice(4) : '')) : '';
+
+      const dPart = p0.replace(/\D/g, '').slice(0, 2);
+      const mPart = p1.replace(/\D/g, '').slice(0, 2) || thisMonth();
+      const yPart = yRaw.replace(/\D/g, '').slice(0, 4) || thisYear();
+
+      // Determine which segment caret was in
+      const s1 = raw.indexOf('/');
+      const s2 = raw.indexOf('/', s1 + 1);
+      const inDay = caret <= s1 + 1;
+      const inMonth = caret > s1 + 1 && (s2 < 0 || caret <= s2 + 1);
+
+      let out = (dPart || 'DD') + '/' + mPart + '/' + yPart;
+      let nextSel = null;
+
+      if (dt) {
+        const cleanT = tRaw.replace(/[^\d:]/g, '');
+        let hh = '', mm = '';
+        if (cleanT.includes(':')) {
+          const tp = cleanT.split(':');
+          hh = (tp[0] || '').replace(/\D/g, '').slice(0, 2);
+          mm = (tp[1] || '').replace(/\D/g, '').slice(0, 2);
+        } else {
+          const tdg = cleanT.replace(/\D/g, '').slice(0, 4);
+          hh = tdg.slice(0, 2);
+          mm = tdg.slice(2, 4);
+        }
+        if (!cleanT) {
+          const cur = curHm().split(':');
+          hh = cur[0]; mm = cur[1];
+        }
+        const colonPosInRaw = s2 >= 0 ? raw.indexOf(':', s2) : -1;
+        const tStartInOut = out.length + 1;
+        out += ' ' + hh + (mm !== '' || cleanT.includes(':') ? ':' + mm : '');
+
+        if (inDay && dPart.length === 2) {
+          nextSel = [3, 3 + mPart.length];
+        } else if (inMonth && mPart.length === 2 && !/^DD/i.test(p0) && slashParts[1].replace(/\D/g, '').length === 2) {
+          nextSel = [3 + mPart.length + 1, 3 + mPart.length + 1 + yPart.length];
+        } else if (!inDay && !inMonth && s2 >= 0 && yRaw.replace(/\D/g, '').length === 4 && caret <= s2 + 5 && spaceIdx >= 0) {
+          nextSel = [tStartInOut, tStartInOut + hh.length];
+        } else if (colonPosInRaw < 0 && caret > s2 + 5 && hh.length === 2 && mm.length <= 2 && cleanT.replace(/\D/g, '').length === 2) {
+          nextSel = [tStartInOut + 3, out.length];
+        } else {
+          const diff = out.length - raw.length;
+          const pos = Math.max(0, Math.min(out.length, caret + diff));
+          nextSel = [pos, pos];
+        }
+      } else {
+        if (inDay && dPart.length === 2) {
+          nextSel = [3, 3 + mPart.length];
+        } else if (inMonth && slashParts[1].replace(/\D/g, '').length === 2) {
+          nextSel = [3 + mPart.length + 1, out.length];
+        } else {
+          const pos = inDay ? dPart.length : inMonth ? (3 + mPart.length) : Math.min(out.length, Math.max(6, caret));
+          nextSel = [pos, pos];
+        }
+      }
+
+      if (out !== raw) nSet(el, out);
+      if (nextSel) sel(el, nextSel[0], nextSel[1]);
+      el.classList.remove('dmy-bad');
+      return;
+    }
+
+    // Raw digits fallback (e.g. user erased slashes completely and typed digits)
+    const dg = raw.replace(/\D/g, '').slice(0, dt ? 12 : 8);
+    if (!dg) return;
+    if (dg.length === 2) {
+      const m = thisMonth(), y = thisYear();
+      const out = dg + '/' + m + '/' + y + (dt ? ' ' + curHm() : '');
+      nSet(el, out);
+      sel(el, 3, 5);
+      el.classList.remove('dmy-bad');
+      return;
+    }
     let out = dg.slice(0, 2);
     if (dg.length >= 2) out += '/' + dg.slice(2, 4);
     if (dg.length >= 4) out += '/' + dg.slice(4, 8);
     let selYear = false;
-    if (dg.length === 4) { out = dg.slice(0, 2) + '/' + dg.slice(2, 4) + '/' + thisYear(); selYear = true; }
+    if (dg.length === 4) { out = dg.slice(0, 2) + '/' + dg.slice(2, 4) + '/' + thisYear() + (dt ? ' ' + curHm() : ''); selYear = true; }
+    else if (dt && dg.length > 8) {
+      const t = dg.slice(8, 12);
+      out += ' ' + t.slice(0, 2) + (t.length > 2 ? ':' + t.slice(2, 4) : '');
+    }
     if (out !== raw) nSet(el, out);
-    if (selYear) { try { el.setSelectionRange(6, 10); } catch (x) {} }
-    else { try { el.setSelectionRange(out.length, out.length); } catch (x) {} }
+    if (selYear) sel(el, 6, 10);
+    else sel(el, out.length, out.length);
     el.classList.remove('dmy-bad');
   }
+
   function onBlur(e) {
     const el = e.currentTarget;
-    // Tab / click elsewhere closes the calendar; moving into the calendar itself
-    // (its month / year dropdowns) does not.
     if (calOpenFor(el)) setTimeout(() => {
       if (calOpenFor(el) && document.activeElement !== el && !cal.contains(document.activeElement)) closeCal(false);
     }, 0);
     if (el.readOnly || el.disabled) return;
+    const dt = isDt(el);
     const raw = nGet(el).trim();
-    if (!raw) { validate(el); return; }
-    // DD/MM with no year (or a half-typed year) gets this year.
-    const m = /^(\d{1,2})\/(\d{1,2})\/?(\d{0,3})$/.exec(raw);
-    let iso = m ? toIso(m[1] + '/' + m[2] + '/' + thisYear()) : toIso(raw);
-    if (iso) {
-      const shown = isoToDmy(iso);
-      if (shown !== raw) { nSet(el, shown); fire(el); }
+    if (!raw || /^DD\//i.test(raw) || raw.startsWith('/')) {
+      if (raw) nSet(el, '');
+      el.classList.remove('dmy-bad');
+      validate(el);
+      return;
+    }
+    if (dt) {
+      // Allow "5/12/2026 9:30" or "5/12 14:30" -> normalize
+      const parts = raw.split(/\s+/);
+      const dm = /^(\d{1,2})(?:\/(\d{1,2}))?(?:\/(\d{2,4}))?$/.exec(parts[0] || '');
+      const tm = /^(\d{1,2})(?::(\d{1,2}))?$/.exec(parts[1] || '');
+      let iso = '';
+      if (dm) {
+        const d = +dm[1], mo = dm[2] ? +dm[2] : (new Date().getMonth() + 1);
+        let y = dm[3] ? +dm[3] : thisYear(); if (dm[3] && dm[3].length === 2) y += 2000;
+        const hm = curHm().split(':');
+        const h = tm ? +tm[1] : +hm[0], mi = (tm && tm[2] != null) ? +tm[2] : (tm ? 0 : +hm[1]);
+        if (validYmd(y, mo, d) && validHm(h, mi)) iso = y + '-' + pad(mo) + '-' + pad(d) + 'T' + pad(h) + ':' + pad(mi);
+      } else iso = toIsoDt(raw);
+      if (iso) {
+        const shown = isoToDmyt(iso);
+        if (shown !== raw) { nSet(el, shown); fire(el); }
+      }
+    } else {
+      // Accept "5", "5/12", "5/12/26", "5/12/2026"
+      const m = /^(\d{1,2})(?:\/(\d{1,2}))?(?:\/(\d{0,4}))?$/.exec(raw);
+      let iso = '';
+      if (m) {
+        const d = +m[1], mo = m[2] ? +m[2] : (new Date().getMonth() + 1);
+        let y = (m[3] && m[3].length > 0) ? +m[3] : thisYear(); if (m[3] && m[3].length === 2) y += 2000;
+        iso = validYmd(y, mo, d) ? y + '-' + pad(mo) + '-' + pad(d) : '';
+      } else iso = toIso(raw);
+      if (iso) {
+        const shown = isoToDmy(iso);
+        if (shown !== raw) { nSet(el, shown); fire(el); }
+      }
     }
     validate(el);
   }
+
   const calOpenFor = el => !!cal && cal.style.display === 'block' && calFor === el;
+  function stepSegment(el, delta) {
+    const dt = isDt(el);
+    let raw = nGet(el).trim();
+    if (!raw || /^DD\//i.test(raw)) {
+      const now = new Date();
+      raw = pad(now.getDate()) + '/' + pad(now.getMonth() + 1) + '/' + now.getFullYear() + (dt ? ' ' + curHm() : '');
+      nSet(el, raw);
+      sel(el, 0, 2);
+      fire(el);
+      return;
+    }
+    const pos = el.selectionStart || 0;
+    const m = dt
+      ? /^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{1,2})$/.exec(raw)
+      : /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(raw);
+    if (!m) return;
+    let d = +m[1], mo = +m[2], y = +m[3], h = dt ? +m[4] : 0, mi = dt ? +m[5] : 0;
+    let sa = 0, sb = 2;
+    if (pos <= 2) {
+      const maxD = new Date(y, mo, 0).getDate();
+      d += delta; if (d < 1) d = maxD; if (d > maxD) d = 1;
+      sa = 0; sb = 2;
+    } else if (pos <= 5) {
+      mo += delta; if (mo < 1) mo = 12; if (mo > 12) mo = 1;
+      d = Math.min(d, new Date(y, mo, 0).getDate());
+      sa = 3; sb = 5;
+    } else if (pos <= 10) {
+      y = Math.max(1900, Math.min(2100, y + delta));
+      d = Math.min(d, new Date(y, mo, 0).getDate());
+      sa = 6; sb = 10;
+    } else if (dt && pos <= 13) {
+      h = (h + delta + 24) % 24;
+      sa = 11; sb = 13;
+    } else if (dt) {
+      mi = (mi + delta + 60) % 60;
+      sa = 14; sb = 16;
+    }
+    nSet(el, pad(d) + '/' + pad(mo) + '/' + y + (dt ? ' ' + pad(h) + ':' + pad(mi) : ''));
+    sel(el, sa, sb);
+    validate(el);
+    fire(el);
+  }
+
   function onKey(e) {
     const el = e.currentTarget;
     if (e.key === 'Escape' && calOpenFor(el)) { e.preventDefault(); e.stopPropagation(); closeCal(true); return; }
-    // Alt+Down / F4 opens the calendar, as on a native date box.
-    if ((e.altKey && e.key === 'ArrowDown') || e.key === 'F4') { e.preventDefault(); openPicker(el); }
+    if ((e.altKey && e.key === 'ArrowDown') || e.key === 'F4') { e.preventDefault(); openPicker(el); return; }
+    if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !calOpenFor(el) && !el.readOnly && !el.disabled) {
+      e.preventDefault();
+      stepSegment(el, e.key === 'ArrowUp' ? 1 : -1);
+    }
   }
   function onClick(e) {
     const el = e.currentTarget;
     if (el.readOnly || el.disabled) return;
     const r = el.getBoundingClientRect();
-    if (e.clientX < r.right - 30) return;               // the calendar icon only
+    if (e.clientX < r.right - 30) return;
     if (calOpenFor(el)) closeCal(true); else openPicker(el);
   }
 
-  /* ── convert one native date input ──────────────────────────────── */
+  /* ── convert / mode switch ───────────────────────────────────────── */
+  function setMode(el, mode) {
+    if (!el) return;
+    const targetMode = (mode === 'datetime-local') ? 'datetime-local' : 'date';
+    if (!el._dmy) {
+      el.type = targetMode;
+      convert(el);
+      return;
+    }
+    if (el.getAttribute('data-dmy-mode') === targetMode) return;
+    const curVal = el.value;
+    el.setAttribute('data-dmy-mode', targetMode);
+    el.maxLength = targetMode === 'datetime-local' ? 16 : 10;
+    el.setAttribute('placeholder', defaultPlaceholder(targetMode === 'datetime-local'));
+    el.title = targetMode === 'datetime-local' ? 'DD/MM/YYYY HH:MM' : 'DD/MM/YYYY';
+    el.dataset.dmyTitle = el.title;
+    if (curVal) {
+      if (targetMode === 'datetime-local') el.value = curVal.length === 10 ? curVal + 'T' + curHm() : curVal;
+      else el.value = curVal.slice(0, 10);
+    } else nSet(el, '');
+  }
+
   function convert(el) {
-    if (!el || el._dmy || el.type !== 'date') return;
+    if (!el || el._dmy) return;
+    const rawType = String(el.getAttribute('type') || el.type || '').toLowerCase();
+    if (rawType !== 'date' && rawType !== 'datetime-local') return;
     el._dmy = true;
-    const iso = nGet(el);              // a native date input's value is already ISO
+    const dt = rawType === 'datetime-local';
+    const iso = nGet(el);
     el.type = 'text';
     el.setAttribute('data-dmy', '1');
+    el.setAttribute('data-dmy-mode', dt ? 'datetime-local' : 'date');
     el.setAttribute('inputmode', 'numeric');
     el.setAttribute('autocomplete', 'off');
-    if (!el.getAttribute('placeholder')) el.setAttribute('placeholder', 'DD/MM/YYYY');
-    el.maxLength = 10;
-    if (!el.title) el.title = 'DD/MM/YYYY';
-    el.dataset.dmyTitle = el.title;          // restored once a red-border message clears
-    nSet(el, isoToDmy(iso));
+    const curPh = el.getAttribute('placeholder');
+    if (!curPh || curPh === 'DD/MM/YYYY' || curPh === 'DD/MM/YYYY HH:MM') {
+      el.setAttribute('placeholder', defaultPlaceholder(dt));
+    }
+    el.maxLength = dt ? 16 : 10;
+    if (!el.title) el.title = dt ? 'DD/MM/YYYY HH:MM' : 'DD/MM/YYYY';
+    el.dataset.dmyTitle = el.title;
+    nSet(el, dt ? isoToDmyt(toIsoDt(iso)) : isoToDmy(toIso(iso)));
     Object.defineProperty(el, 'value', {
       configurable: true,
-      get() { return toIso(nGet(this)); },
+      get() {
+        const txt = nGet(this);
+        if (/^DD\//i.test(txt.trim())) return '';
+        return isDt(this) ? toIsoDt(txt) : toIso(txt);
+      },
       set(v) {
         const s = v == null ? '' : String(v);
-        nSet(this, s ? isoToDmy(toIso(s)) : '');
+        if (!s) { nSet(this, ''); }
+        else if (isDt(this)) { nSet(this, isoToDmyt(toIsoDt(s))); }
+        else { nSet(this, isoToDmy(toIso(s))); }
         this.classList.remove('dmy-bad');
         try { this.setCustomValidity(''); } catch (e) {}
       }
     });
     Object.defineProperty(el, 'valueAsDate', {
       configurable: true,
-      get() { const i = toIso(nGet(this)); if (!i) return null; const p = i.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); },
+      get() { const i = toIso(nGet(this).slice(0, 10)); if (!i) return null; const p = i.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); },
       set(d) {
-        // The LOCAL calendar day. A native date input reads the Date in UTC, so
-        // packing.html's `valueAsDate = new Date()` showed YESTERDAY between
-        // midnight and 05:30 IST. A Date at UTC midnight (what the getter
-        // returns) still maps back to its own day.
         if (!d || isNaN(d)) { this.value = ''; return; }
         const utcMidnight = d.getUTCHours() === 0 && d.getUTCMinutes() === 0 && d.getUTCSeconds() === 0 && d.getUTCMilliseconds() === 0;
-        this.value = utcMidnight
+        const base = utcMidnight
           ? d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate())
           : d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+        this.value = isDt(this) ? base + 'T' + curHm() : base;
       }
     });
-    el.addEventListener('input', onInput, true);      // capture: tidy the text before the page's own handlers read it
+    el.addEventListener('focus', onFocus);
+    el.addEventListener('mouseup', onMouseUp);
+    el.addEventListener('input', onInput, true);
     el.addEventListener('blur', onBlur);
     el.addEventListener('keydown', onKey);
     el.addEventListener('click', onClick);
   }
+
   function scan(root) {
     if (!root || root.nodeType !== 1) return;
-    if (root.tagName === 'INPUT') { if (root.type === 'date') convert(root); return; }
-    if (root.firstElementChild) root.querySelectorAll('input[type="date"]').forEach(convert);
+    if (root.tagName === 'INPUT') {
+      const t = String(root.getAttribute('type') || root.type || '').toLowerCase();
+      if (root._dmy && (t === 'date' || t === 'datetime-local')) {
+        setMode(root, t);
+        root.type = 'text';
+        return;
+      }
+      if (t === 'date' || t === 'datetime-local') convert(root);
+      return;
+    }
+    if (root.firstElementChild) root.querySelectorAll('input[type="date"], input[type="datetime-local"]').forEach(convert);
   }
 
   addCss();
@@ -376,5 +621,5 @@
   }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['type'] });
   document.addEventListener('DOMContentLoaded', () => { addCss(); scan(document.body); });
 
-  window.SARV_DMY = { toIso, toDmy: v => isoToDmy(toIso(v)), convert, scan };
+  window.SARV_DMY = { toIso, toIsoDt, toDmy: v => isoToDmy(toIso(v)), toDmyt: v => isoToDmyt(toIsoDt(v)), setMode, convert, scan };
 })();
