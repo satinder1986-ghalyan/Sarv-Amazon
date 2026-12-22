@@ -16,7 +16,7 @@
 
   var SANS = 'ui-sans-serif, system-ui, sans-serif';
   var MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace';
-  var MIN_PT = 4.5;          // shrink to fit never goes below this
+  var MIN_PT = 3.2;          // shrink to fit never goes below this
   var BAR_MIN_MM = 0.25;     // a thinner Code 128 bar is hard to scan on a thermal print
   var TYPES = ['text', 'barcode', 'qr', 'image', 'line', 'box', 'table', 'extras'];
 
@@ -27,7 +27,7 @@
     ['brand', 'Brand', 'Parent SKU'], ['parentSku', 'Parent SKU', 'Parent SKU'], ['hsn', 'HSN Code', 'Parent SKU'], ['size', 'Size', 'Parent SKU'],
     ['stdPack', 'Standard Pack Qty', 'Parent SKU'], ['packType', 'Slave Packing Type', 'Parent SKU'], ['packing', 'Slave Packing', 'Parent SKU'],
     ['outerBox', 'Outer Box', 'Parent SKU'], ['wt', 'Weight', 'Parent SKU'], ['parentAsin', 'Parent ASIN', 'Parent SKU'],
-    ['po', 'PO No', 'Amazon PO'], ['shipTo', 'Ship To', 'Amazon PO'], ['address', 'Shipping Address', 'Amazon PO'], ['packDate', 'Packing Date', 'Amazon PO'],
+    ['po', 'PO No', 'Amazon PO'], ['poSeq', 'PO Sequence', 'Amazon PO'], ['shipTo', 'Ship To', 'Amazon PO'], ['address', 'Shipping Address', 'Amazon PO'], ['packDate', 'Packing Date', 'Amazon PO'],
     ['dispatchDate', 'Dispatch Date', 'Amazon PO'], ['checkIn', 'Check-in', 'Amazon PO'], ['remarks', 'PO Remarks', 'Amazon PO'], ['qty', 'PO Qty of this SKU', 'Amazon PO'],
     ['total', 'Total Units', 'Print time'], ['boxNo', 'Box No', 'Print time'], ['boxCount', 'Total Boxes', 'Print time'],
     ['today', 'Print Date', 'Print'], ['copy', 'Label No', 'Print'], ['copies', 'Total Labels', 'Print']
@@ -68,8 +68,7 @@
     put('stdPack', p.stdPackingQty); put('packType', p.slavePackingType); put('packing', p.slavePacking);
     Object.keys(s.custom || {}).forEach(function (k) { put('slave:' + k, s.custom[k]); });
     Object.keys(p.custom || {}).forEach(function (k) { put('parent:' + k, p.custom[k]); });
-    var poTxt = o.poSequence ? ('PO-SQ-' + o.poSequence + (o.poNumber ? ' · ' + o.poNumber : '')) : o.poNumber;
-    put('po', poTxt); put('shipTo', o.shipToCode); put('address', o.shippingAddress);
+    put('po', o.poNumber); put('poSeq', o.poSequence ? ('PO-SQ-' + o.poSequence) : ''); put('shipTo', o.shipToCode); put('address', o.shippingAddress);
     put('packDate', dmy(o.packingDate)); put('dispatchDate', dmy(o.dispatchDate)); put('checkIn', o.checkInDate); put('remarks', o.remarks);
     if (src.line) put('qty', src.line.qty);
     Object.keys(src.inputs || {}).forEach(function (k) { if (!blank(src.inputs[k])) put(k, src.inputs[k]); });
@@ -180,15 +179,15 @@
       T('sp', 50.5, 86.4, 41, 6, 'OFFER: {sp}', 9, 900, { valign: 'middle', align: 'right', wrap: false })
     ];
     var mc = [
-      T('band', 4.2, 4.2, 91.5, 7.4, '{brand} · MASTER CARTON', 10.5, 900, { upper: true, invert: true, align: 'center', valign: 'middle', spacing: 0.1, wrap: false }),
-      T('parent', 4.2, 11.6, 91.5, 7.4, '{parentSku}', 15, 900, { mono: true, upper: true, align: 'center', valign: 'middle', wrap: false }),
-      T('po', 4.2, 19, 91.5, 3.7, '[[PO: {po}]][[ · SHIP TO: {shipTo}]]', 8.25, 700, { align: 'center', wrap: false }),
-      E('bar', 'barcode', 4.2, 22.7, 91.5, 14.8, { value: '{parentSku}' }),
-      E('frame', 'box', 4.2, 37.5, 91.5, 51.3, { stroke: 0.3 }),
-      T('head', 5.6, 38.8, 44, 3.6, 'CARTON CONTENTS', 7.5, 900, { wrap: false }),
-      T('hsn', 50, 38.8, 44.5, 3.6, 'HSN: {hsn}', 7.5, 900, { align: 'right', wrap: false }),
-      E('l1', 'line', 5.6, 42.4, 88.9, 0.3),
-      E('tbl', 'table', 5.6, 43, 88.9, 45, { size: 7.5, weight: 600, maxRows: 10, header: false, cols: [{ key: 'sku', title: 'SKU', w: 70, mono: true }, { key: 'color', title: 'COLOUR', w: 30, align: 'right' }] }),
+      T('band', 4.2, 4.2, 91.5, 7.2, '{brand} · MASTER CARTON', 10.5, 900, { upper: true, invert: true, align: 'center', valign: 'middle', spacing: 0.1, wrap: false }),
+      T('parent', 4.2, 11.6, 91.5, 7.0, '{parentSku}', 14.5, 900, { mono: true, upper: true, align: 'center', valign: 'middle', wrap: false }),
+      T('po', 4.2, 18.8, 91.5, 5.2, '[[PO: {po}]][[ · SHIP TO: {shipTo}]]', 8, 700, { align: 'center', valign: 'middle', wrap: true, lines: 2, lh: 1.15 }),
+      E('bar', 'barcode', 4.2, 24.4, 91.5, 13.0, { value: '{parentSku}' }),
+      E('frame', 'box', 4.2, 37.8, 91.5, 50.8, { stroke: 0.3 }),
+      T('head', 5.6, 39.0, 44, 3.6, 'CARTON CONTENTS', 7.5, 900, { wrap: false }),
+      T('hsn', 50, 39.0, 44.5, 3.6, 'HSN: {hsn}', 7.5, 900, { align: 'right', wrap: false }),
+      E('l1', 'line', 5.6, 42.6, 88.9, 0.3),
+      E('tbl', 'table', 5.6, 43.2, 88.9, 44.8, { size: 7.5, weight: 600, maxRows: 10, header: false, cols: [{ key: 'sku', title: 'SKU', w: 70, mono: true }, { key: 'color', title: 'COLOUR', w: 30, align: 'right' }] }),
       E('l2', 'line', 4.2, 88.9, 91.5, 0.5),
       T('total', 4.2, 90.4, 55, 5.4, 'TOTAL UNITS: {total}', 10.5, 900, { valign: 'middle', wrap: false }),
       T('boxno', 59.5, 90.4, 36.2, 5.4, 'BOX {boxNo} OF {boxCount}', 10.5, 900, { valign: 'middle', align: 'right', wrap: false })
@@ -302,7 +301,7 @@
       css(node, { display: 'flex', flexDirection: 'column', alignItems: 'stretch' });
       var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.setAttribute('data-code', v);
-      css(svg, { display: 'block', width: '100%', flex: '1 1 auto', minHeight: '0' });
+      css(svg, { display: 'block', width: '100%', height: el.showText ? 'auto' : '100%', flex: '1 1 auto', minHeight: '0' });
       node.appendChild(svg);
       if (el.showText) {
         var t = div(); t.textContent = v;
@@ -397,12 +396,12 @@
   function overflows(node) {
     var t = node.querySelector('.lbl-t');
     if (t) {
-      if (t.getAttribute('data-lines') && t.scrollHeight > t.clientHeight + 1) return true;
-      return t.offsetHeight > node.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1;
+      if (t.getAttribute('data-lines') && t.scrollHeight > t.clientHeight + 0.5) return true;
+      return t.offsetHeight > node.clientHeight + 0.5 || t.scrollWidth > t.clientWidth + 0.3;
     }
     if (node.getAttribute('data-type') === 'table') {
-      if (node.scrollHeight > node.clientHeight + 1) return true;
-      return Array.prototype.some.call(node.querySelectorAll('.lbl-tr > div'), function (c) { return c.scrollWidth > c.clientWidth + 1; });
+      if (node.scrollHeight > node.clientHeight + 0.5) return true;
+      return Array.prototype.some.call(node.querySelectorAll('.lbl-tr > div'), function (c) { return c.scrollWidth > c.clientWidth + 0.3; });
     }
     return false;
   }
@@ -426,7 +425,7 @@
   }
   function finish(root, ctx) {
     Array.prototype.forEach.call(root.querySelectorAll('svg[data-code]'), function (svg) {
-      var v = svg.getAttribute('data-code');
+      var v = String(svg.getAttribute('data-code') || '').replace(/[^\x20-\x7E]/g, '-').trim();
       try {
         window.JsBarcode(svg, v, { format: 'CODE128', width: 2, height: 50, displayValue: false, margin: 0 });
         var w = parseFloat(svg.getAttribute('width')) || 0;

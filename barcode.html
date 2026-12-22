@@ -54,9 +54,9 @@
     <!-- the stickers: barcode-labels.js draws them, barcode-designer.js (Admin) edits them -->
     <script src="sarv-qr.js?v=20261123a"></script>
     <script src="amz-boxes.js?v=20261208a"></script>
-    <script src="barcode-labels.js?v=20261208a"></script>
+    <script src="barcode-labels.js?v=20261222a"></script>
     <link rel="stylesheet" href="barcode-designer.css?v=20261208a">
-    <script src="barcode-designer.js?v=20261208a"></script>
+    <script src="barcode-designer.js?v=20261222a"></script>
 
     <style>
         body {
@@ -73,17 +73,21 @@
         /* MRP and selling price are never struck through (Amazon label rule) */
         .no-cut, .no-cut * { text-decoration: none !important; text-decoration-line: none !important; }
         /* form boxes */
-        .fx { width: 100%; font-size: 12px; background: #f1f5f9; padding: 10px; border-radius: 12px; border: 1px solid #e2e8f0; outline: none; }
+        .fx { width: 100%; font-size: 12px; color: #0f172a; background: #ffffff; padding: 10px; border-radius: 12px; border: 1px solid #cbd5e1; outline: none; }
+        .fx::placeholder { color: #64748b; opacity: 1; }
         .dark .fx { background: #262626; border-color: #404040; color: #fff; }
+        .dark .fx::placeholder { color: #94a3b8; }
         .fx:focus { box-shadow: 0 0 0 2px #007AFF; }
         .fx.bad { border-color: #FF3B30; box-shadow: 0 0 0 1px #FF3B30; }
-        .fx[readonly] { opacity: .7; cursor: not-allowed; }
-        .fl { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 4px; }
+        .fx[readonly] { opacity: .78; cursor: not-allowed; background: #f1f5f9; }
+        .dark .fx[readonly] { background: #1f1f22; }
+        .fl { display: block; font-size: 11px; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
         .dark .fl { color: #cbd5e1; }
         .fl i.req { color: #FF3B30; font-style: normal; }
         .fe { display: block; min-height: 0; font-size: 10.5px; font-weight: 700; color: #FF3B30; margin-top: 3px; }
         .fe:empty { display: none; }
-        .fh { display: block; font-size: 10px; color: #94a3b8; margin-top: 3px; }
+        .fh { display: block; font-size: 10.5px; font-weight: 500; color: #475569; margin-top: 3px; }
+        .dark .fh { color: #94a3b8; }
 
         /* Print = the thermal labels only, one label per page. 100 x 100 mm unless the layout says another size (setPageSize) */
         #printContainer { display: none; }
@@ -114,7 +118,7 @@
         .dark .mc-chip:hover { border-color: #5AC8FA; color: #5AC8FA; }
         .dark .mc-chip.active { background: #007AFF; border-color: #007AFF; color: #fff; }
         .mc-chip small { display: block; font-size: 9.5px; font-weight: 600; opacity: .82; }
-        .mc-po-meta { display: block; font-size: 10.5px; color: #64748b; margin-top: 4px; line-height: 1.35; }
+        .mc-po-meta { display: block; font-size: 10.5px; color: #334155; font-weight: 600; margin-top: 4px; line-height: 1.35; }
         .dark .mc-po-meta { color: #94a3b8; }
         .mc-mt { margin-top: 8px; }
         /* Ship To autocomplete dropdown inside PO modal */
@@ -156,8 +160,9 @@
         .adm-tbl-wrap { overflow-x: auto; border: 1px solid rgba(148,163,184,.28); border-radius: 16px; background: #fff; }
         .dark .adm-tbl-wrap { background: #1c1c1e; border-color: #38383a; }
         .adm-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
-        .adm-tbl th, .adm-tbl td { padding: 9px 10px; border-bottom: 1px solid rgba(148,163,184,.2); vertical-align: middle; text-align: left; }
-        .adm-tbl th { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #64748b; background: #f8fafc; white-space: nowrap; }
+        .adm-tbl th, .adm-tbl td { padding: 9px 10px; border-bottom: 1px solid rgba(148,163,184,.28); vertical-align: middle; text-align: left; color: #0f172a; }
+        .dark .adm-tbl td { color: #f1f5f9; }
+        .adm-tbl th { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #1e293b; background: #e2e8f0; white-space: nowrap; }
         .dark .adm-tbl th { color: #94a3b8; background: #262626; }
         .adm-tbl tr:last-child td { border-bottom: 0; }
         .adm-tbl td.adm-c, .adm-tbl th.adm-c { text-align: center; }
@@ -190,7 +195,7 @@
         .adm-mini:hover { background: rgba(0,122,255,.1); }
         .adm-reset-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(0,122,255,.35); background: rgba(0,122,255,.06); margin-top: 10px; }
         .adm-avatar { width: 28px; height: 28px; border-radius: 999px; background: rgba(0,122,255,.14); color: #007AFF; font-weight: 800; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .adm-note { font-size: 10.5px; color: #64748b; line-height: 1.4; }
+        .adm-note { font-size: 10.5px; color: #334155; line-height: 1.4; font-weight: 500; }
         .dark .adm-note { color: #94a3b8; }
         .adm-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
         .adm-role-cnt { display: block; font-size: 9.5px; font-weight: 700; color: #007AFF; margin-top: 2px; }
@@ -239,8 +244,34 @@
         body.app-locked > header, body.app-locked > main, body.app-locked > nav, body.app-locked #sarvAppBack { display: none !important; }
         .app-gate { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; background: #F2F2F7; overflow-y: auto; }
         .dark .app-gate { background: #000; }
-        .app-gate-card { width: 100%; max-width: 390px; background: #fff; border-radius: 26px; padding: 24px; border: 1px solid rgba(148,163,184,.28); box-shadow: 0 20px 50px rgba(15,23,42,.12); }
+        .app-gate-card { width: 100%; max-width: 390px; background: #fff; border-radius: 26px; padding: 24px; border: 1px solid rgba(148,163,184,.35); box-shadow: 0 20px 50px rgba(15,23,42,.12); }
         .dark .app-gate-card { background: #1c1c1e; border-color: #2c2c2e; }
+        .po-btn-ind { background: rgba(88,86,214,.12); color: #5856D6; }
+        .dark .po-btn-ind { color: #a5b4fc; }
+        .po-btn-ind:hover { background: rgba(88,86,214,.2); }
+        /* Light mode crisp dark ink over white cards / tables / nav */
+        html:not(.dark) { color: #0f172a; }
+        html:not(.dark) body { background-color: #EEF2F6 !important; color: #0f172a !important; }
+        html:not(.dark) main .bg-white,
+        html:not(.dark) .fixed .bg-white,
+        html:not(.dark) .app-gate-card { border-color: #cbd5e1 !important; color: #0f172a; }
+        html:not(.dark) #poModal .bg-slate-900 .text-slate-400 { color: #94a3b8 !important; }
+        html:not(.dark) #poModal .bg-slate-900 .text-slate-300 { color: #cbd5e1 !important; }
+        html:not(.dark) header .text-slate-400,
+        html:not(.dark) main .text-slate-400:not(.bg-slate-900 *):not(#thermalLabelContainer *),
+        html:not(.dark) .fixed .text-slate-400:not(.bg-slate-900 *):not(#thermalLabelContainer *) { color: #475569 !important; }
+        html:not(.dark) header .text-slate-500,
+        html:not(.dark) main .text-slate-500:not(.bg-slate-900 *):not(#thermalLabelContainer *),
+        html:not(.dark) .fixed .text-slate-500:not(.bg-slate-900 *):not(#thermalLabelContainer *) { color: #334155 !important; }
+        html:not(.dark) main .text-slate-600:not(.bg-slate-900 *):not(#thermalLabelContainer *),
+        html:not(.dark) .fixed .text-slate-600:not(.bg-slate-900 *):not(#thermalLabelContainer *),
+        html:not(.dark) .plan-tbl td,
+        html:not(.dark) .plan-tbl th { color: #0f172a !important; }
+        html:not(.dark) body > nav { background-color: rgba(255,255,255,.96) !important; border-color: #cbd5e1 !important; }
+        html:not(.dark) body > nav .tab-nav-btn:not(.active) { color: #334155 !important; }
+        html:not(.dark) body > nav .tab-nav-btn:not(.active):hover { color: #007AFF !important; }
+        html:not(.dark) .po-status-pill:not(.active) { color: #1e293b; border-color: #cbd5e1; }
+        html:not(.dark) .bc-otbl td::before { color: #475569; }
         @media screen and (max-width: 760px) {
             .adm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .sf-price-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -349,7 +380,7 @@
     <div id="appLoginGate" class="app-gate">
         <div class="app-gate-card space-y-4">
             <div class="text-center space-y-1.5">
-                <div class="w-12 h-12 rounded-2xl bg-ios-blue text-white flex items-center justify-center mx-auto font-bold text-2xl shadow-sm">S</div>
+                <div class="w-10 h-10 rounded-2xl bg-ios-blue text-white flex items-center justify-center mx-auto font-bold text-xl shadow-sm">S</div>
                 <h2 class="font-bold text-base text-slate-900 dark:text-white">SARV &amp; AMAZON BARCODE</h2>
                 <p class="text-xs text-slate-500">Enter your User ID &amp; 4-digit Password to open software</p>
             </div>
@@ -456,9 +487,13 @@
             <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-ios-darkCard p-4 rounded-2xl shadow-sm border border-slate-200/60 dark:border-neutral-800">
                 <div>
                     <h2 class="font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2"><span>Saved Amazon Orders</span><span id="savedOrdersBadge" class="bg-ios-blue text-white text-xs px-2.5 py-0.5 rounded-full font-bold">0</span></h2>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Saved purchase orders, scan-to-pack verification, dispatch status &amp; thermal labels.</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Click any PO row to open its SKUs, carton breakdown, address &amp; thermal labels.</p>
                 </div>
-                <button onclick="openAcceptPOModal()" class="bg-ios-blue text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-sm hover:bg-ios-blue/90 transition"><i class="fa-solid fa-plus mr-1"></i> New Amazon PO</button>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="toggleAllOrders(true)" class="bg-slate-100 dark:bg-neutral-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-neutral-700 text-xs px-3 py-1.5 rounded-lg font-medium transition"><i class="fa-solid fa-angles-down mr-1"></i> Expand All</button>
+                    <button onclick="toggleAllOrders(false)" class="bg-slate-100 dark:bg-neutral-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-neutral-700 text-xs px-3 py-1.5 rounded-lg font-medium transition"><i class="fa-solid fa-angles-up mr-1"></i> Collapse All</button>
+                    <button onclick="openAcceptPOModal()" class="bg-ios-blue text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-sm hover:bg-ios-blue/90 transition"><i class="fa-solid fa-plus mr-1"></i> New Amazon PO</button>
+                </div>
             </div>
             <div id="poStatusFilterBar" class="po-status-pills"></div>
             <div id="savedOrdersList" class="space-y-4"></div>
@@ -519,7 +554,9 @@
                 <div class="lg:col-span-7 flex flex-col items-center justify-start">
                     <div class="bg-white dark:bg-ios-darkCard rounded-2xl p-6 shadow-sm border border-slate-200/60 dark:border-neutral-800 w-full flex flex-col items-center overflow-x-auto">
                         <div class="text-xs font-bold text-slate-400 mb-4 flex items-center gap-2"><i class="fa-solid fa-eye"></i> LIVE PREVIEW <span id="studioPreviewName"></span></div>
-                        <div id="thermalLabelContainer" class="shrink-0 bg-white text-black border-2 border-black select-none shadow-xl relative overflow-hidden"></div>
+                        <div id="thermalPreviewSizer" class="relative shrink-0">
+                            <div id="thermalLabelContainer" class="bg-white text-black select-none relative overflow-hidden" style="transform-origin: 0 0; box-shadow: 0 0 0 2px #000, 0 12px 30px rgba(0,0,0,.15);"></div>
+                        </div>
                         <p class="text-[11px] text-slate-400 mt-4 text-center">Both <b>MRP</b> and <b>SELLING PRICE</b> print in bold, never struck through.</p>
                     </div>
                 </div>
@@ -828,7 +865,7 @@
                 <div id="sfCustom" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                 <label class="fx flex items-center justify-between gap-3 cursor-pointer">
                     <span>
-                        <span class="block text-xs font-bold text-slate-800 dark:text-slate-100">Active Slave SKU</span>
+                        <span class="block text-xs font-bold text-slate-800 dark:text-slate-200">Active Slave SKU</span>
                         <span id="sfActiveHint" class="block text-[11px] text-slate-500">Active SKUs show in the main window. Untick to Deactivate (remains editable inside Edit Parent SKU).</span>
                     </span>
                     <input type="checkbox" id="sfActive" checked class="w-5 h-5 shrink-0">
@@ -1024,7 +1061,7 @@
         <div class="adm-dlg bg-white dark:bg-ios-darkCard rounded-3xl flex flex-col shadow-2xl border border-slate-200/80 dark:border-neutral-800 overflow-hidden">
             <div class="p-4 border-b border-slate-200/60 dark:border-neutral-800 flex items-center justify-between bg-slate-50/50 dark:bg-neutral-800/40">
                 <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-xl bg-ios-indigo/10 text-ios-indigo flex items-center justify-center font-bold"><i class="fa-solid fa-user-shield"></i></div>
+                    <div class="w-8 h-8 rounded-xl po-btn-ind flex items-center justify-center font-bold"><i class="fa-solid fa-user-shield"></i></div>
                     <div>
                         <h3 class="font-bold text-base text-slate-900 dark:text-white">ADMIN &amp; USER SETTINGS</h3>
                         <p class="text-[11px] text-slate-500">Create users, view/reset 4-digit passwords, active status &amp; role access matrix</p>
@@ -1036,7 +1073,7 @@
                 <!-- Step 1: Login Gate -->
                 <div id="admLoginView" class="adm-grid-login adm-card space-y-3">
                     <div class="text-center space-y-1">
-                        <div class="w-11 h-11 rounded-2xl bg-ios-blue/10 text-ios-blue flex items-center justify-center mx-auto text-lg"><i class="fa-solid fa-lock"></i></div>
+                        <div class="w-10 h-10 rounded-2xl bg-ios-blue/10 text-ios-blue flex items-center justify-center mx-auto text-lg"><i class="fa-solid fa-lock"></i></div>
                         <h4 class="font-bold text-sm text-slate-900 dark:text-white">Admin Panel Login</h4>
                         <p class="adm-note">Enter username (alphabets) and 4-digit password to open User Settings.</p>
                     </div>
@@ -1542,7 +1579,7 @@
         /* Application state: catalog / orders / customFields come from the server (amz_load); queue is this device's */
         let state = {
             catalog: [], orders: [], queue: [], customFields: { parent: [], slave: [] },
-            expandedParents: {}, skuView: 'cards', studioKind: 'slave', studioCurrentSku: null, studioLayout: '', studioInputs: {}, studioOver: {}, studioOverSku: '',
+            expandedParents: {}, expandedOrders: {}, skuView: 'cards', studioKind: 'slave', studioCurrentSku: null, studioLayout: '', studioInputs: {}, studioOver: {}, studioOverSku: '',
             studioPoId: '', studioPoCartonKey: '', studioPoBoxIdx: 0, studioMasterInputs: {}, studioMasterOver: {}, queueLayout: '', queueInputs: {},
             poTempQuantities: {}, poParents: [], poPlan: {}, shipTo: [], nextToken: '', me: { name: '', admin: false }
         };
@@ -1920,7 +1957,7 @@
                             </div>
                             <div class="flex items-center gap-1">
                                 <button onclick="quickPrintStudio(${S})" class="text-slate-500 hover:text-ios-blue p-1 text-xs" title="Open in 4x4 Studio" aria-label="Open in 4x4 Studio"><i class="fa-solid fa-barcode"></i></button>
-                                <button onclick="toggleSlaveActive(${P}, ${S}, false)" class="text-slate-500 hover:text-ios-red p-1 text-xs" title="Deactivate Slave SKU" aria-label="Deactivate Slave SKU"><i class="fa-solid fa-eye-slash"></i></button>
+                                <button onclick="toggleSlaveActive(${P}, ${S}, false)" class="text-slate-500 hover:opacity-90 p-1 text-xs" title="Deactivate Slave SKU" aria-label="Deactivate Slave SKU"><i class="fa-solid fa-eye-slash"></i></button>
                                 <button onclick="openSlaveForm(${P}, ${S})" class="text-slate-500 hover:text-slate-800 dark:hover:text-white p-1 text-xs" title="Edit Slave SKU" aria-label="Edit Slave SKU"><i class="fa-solid fa-pen"></i></button>
                             </div>
                         </div>
@@ -2879,6 +2916,7 @@
                 const notKept = Object.keys(row.loosePlan).length && saved && saved.row && !('loosePlan' in saved.row);
                 const savedNo = (saved && saved.row && saved.row.poNumber) || row.poNumber;
                 closePOModal(); toast(row.confirmed ? 'PO ' + savedNo + ' saved' : 'Saved with token ' + savedNo + ' (not confirmed)');
+                if (saved && saved.row && saved.row.id) state.expandedOrders[saved.row.id] = true;
                 await reloadAll(false); switchTab('orders');
                 if (isNewPo && saved && saved.row) maybeTriggerMakeAuto('po_created', saved.row);
                 if (notKept) alert('PO saved, but the loose pcs choice was NOT saved. The Admin must run sql/AMAZON_LOOSE_PLAN_MIGRATION.sql in the Supabase SQL Editor, then choose it again with Edit PO.');
@@ -2897,6 +2935,8 @@
             { key: 'READY', label: 'Ready' },
             { key: 'DISPATCHED', label: 'Dispatched' }
         ];
+        function toggleAllOrders(expand) { state.orders.forEach(o => { state.expandedOrders[o.id] = !!expand; }); renderSavedOrdersTab(curQuery()); }
+        function toggleOrderCard(orderId) { state.expandedOrders[orderId] = !state.expandedOrders[orderId]; renderSavedOrdersTab(curQuery()); }
         function setOrderStatusFilter(st) { orderStatusFilter = st || 'ALL'; renderSavedOrdersTab(curQuery()); }
         const normOrderStatus = o => String((o && o.status) || 'PENDING').toUpperCase();
         function orderPackedTotals(o) {
@@ -2937,15 +2977,22 @@
                 const plan = AmzBoxes.plan(Object.values(groups).map(g => ({ sku: g.parentSku, total: g.items.reduce((t, i) => t + (parseInt(i.qty) || 0), 0), std: g.stdPackingQty,
                     box: g.items[0].outerBox || (findParent(g.parentSku) || {}).outerBox })), order.loosePlan);
                 const st = normOrderStatus(order), di = order.dispatchInfo || {}, prog = orderPackedTotals(order);
+                const hdrHay = [o => o.poSequence ? ('PO-SQ-' + o.poSequence) : '', o => o.poSequence, o => o.poNumber, o => o.shipToCode, o => o.status].map(fn => fn(order)).join(' ');
+                const itemMatchOnly = !!filterQuery && !hit(hdrHay, filterQuery);
+                const isOpen = !!state.expandedOrders[order.id] || itemMatchOnly;
                 const dispParts = [di.carrier ? 'Carrier: ' + di.carrier : '', di.lrNo ? 'LR: ' + di.lrNo : '', di.vehicleNo ? 'Vehicle: ' + di.vehicleNo : '', di.apptId ? 'Appt: ' + di.apptId : '', di.packedBy ? 'By: ' + di.packedBy : ''].filter(Boolean);
                 return `<div class="bg-white dark:bg-ios-darkCard rounded-2xl shadow-sm border border-slate-200/70 dark:border-neutral-800 overflow-hidden">
-                    <div class="p-4 bg-slate-50/80 dark:bg-neutral-800/60 border-b border-slate-200/60 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
+                    <div class="p-4 bg-slate-50/80 dark:bg-neutral-800/60 ${isOpen ? 'border-b border-slate-200/60 dark:border-neutral-800 ' : ''}flex flex-wrap items-center justify-between gap-3">
+                        <div onclick="toggleOrderCard(${O})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleOrderCard(${O});}" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer select-none">
+                            <span aria-label="Open / collapse PO" class="w-8 h-8 shrink-0 rounded-xl bg-slate-200/70 dark:bg-neutral-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition">
+                                <i class="fa-solid fa-chevron-down transition-transform duration-200 ${isOpen ? '' : '-rotate-90'}"></i>
+                            </span>
                             <div class="w-10 h-10 shrink-0 rounded-xl bg-ios-blue/10 text-ios-blue flex items-center justify-center font-bold"><i class="fa-solid fa-receipt text-lg"></i></div>
-                            <div class="min-w-0">
+                            <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <h3 class="font-extrabold text-base tracking-tight text-slate-900 dark:text-white font-mono uppercase">${order.confirmed === false ? 'TOKEN' : 'PO'}: ${esc(poPrefixed(order))}</h3>
                                     <span class="st-badge st-${esc(st)}">${esc(st)}</span>
+                                    <span class="bg-slate-200/80 dark:bg-neutral-700 text-slate-800 dark:text-slate-200 text-[10px] font-bold px-2 py-0.5 rounded-md">${order.items.length} SKUs · ${prog.ordered} pcs · ${plan.totalBoxes} Box${plan.totalBoxes === 1 ? '' : 'es'}</span>
                                     ${order.confirmed === false ? '<span class="bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">NOT CONFIRMED</span>' : order.token ? `<span class="text-[10px] font-mono text-slate-400">was ${esc(order.token)}</span>` : ''}
                                     ${order.shipToCode ? `<span class="bg-ios-blue text-white text-[10px] font-bold px-2 py-0.5 rounded-md uppercase">${esc(order.shipToCode)}</span>` : ''}
                                 </div>
@@ -2965,19 +3012,21 @@
                             <button onclick="openOrderDispatchModal(${O})" class="po-btn-amb text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5"><i class="fa-solid fa-truck-fast"></i> Status / Dispatch</button>
                             <button onclick="downloadOrderManifestPDF(${O})" class="bg-slate-200/70 dark:bg-neutral-700 text-slate-700 dark:text-slate-200 hover:bg-slate-300 text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5"><i class="fa-solid fa-boxes-packing"></i> Manifest PDF</button>
                             <button onclick="openTruckLoad(${O})" class="bg-ios-blue text-white hover:opacity-90 text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5"><i class="fa-solid fa-truck-ramp-box"></i> Truck Load</button>
-                            <button onclick="quickPrintMasterPO(${O})" class="bg-ios-indigo/10 text-ios-indigo hover:bg-ios-indigo/20 text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5"><i class="fa-solid fa-box"></i> Master Sticker</button>
+                            <button onclick="quickPrintMasterPO(${O})" class="po-btn-ind text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5"><i class="fa-solid fa-box"></i> Master Sticker</button>
                             <button onclick="sendPOToQueue(${O})" class="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:opacity-90 text-xs font-bold px-2.5 py-1.5 rounded-xl transition flex items-center gap-1.5"><i class="fa-solid fa-print"></i> 4x4 Queue</button>
                             <button onclick="openAcceptPOModal(${O})" class="bg-slate-200/70 dark:bg-neutral-700 text-slate-700 dark:text-slate-200 text-xs font-bold px-2.5 py-1.5 rounded-xl hover:bg-slate-300">Edit PO</button>
                             ${state.me.admin ? `<button onclick="deleteAmazonPO(${O})" title="Delete PO (Admin)" aria-label="Delete PO" class="bg-ios-red/10 text-ios-red hover:bg-ios-red/20 text-xs font-bold px-2.5 py-1.5 rounded-xl"><i class="fa-solid fa-trash"></i></button>` : ''}
                         </div>
                     </div>
-                    <div class="p-4 space-y-4">${Object.values(groups).map((g, i) => renderOrderParentGroupHtml(order.id, g, plan.rows[i])).join('')}
-                        ${plan.mixed.map((m, i) => `<p class="bg-ios-blue/10 text-ios-blue rounded-xl px-3 py-2 text-xs font-bold">Mixed box ${i + 1}${m.box ? ' (' + esc(m.box) + ')' : ''}: ${m.pcs.map(x => esc(x.sku) + ' ' + x.qty + ' pcs').join(' + ')}</p>`).join('')}
-                        ${Object.keys(groups).length > 1 ? `<p class="text-xs font-extrabold text-right text-slate-700 dark:text-slate-200">Total master boxes of this PO: ${plan.totalBoxes}</p>` : ''}
+                    <div class="${isOpen ? '' : 'hidden'}">
+                        <div class="p-4 space-y-4">${Object.values(groups).map((g, i) => renderOrderParentGroupHtml(order.id, g, plan.rows[i])).join('')}
+                            ${plan.mixed.map((m, i) => `<p class="bg-ios-blue/10 text-ios-blue rounded-xl px-3 py-2 text-xs font-bold">Mixed box ${i + 1}${m.box ? ' (' + esc(m.box) + ')' : ''}: ${m.pcs.map(x => esc(x.sku) + ' ' + x.qty + ' pcs').join(' + ')}</p>`).join('')}
+                            ${Object.keys(groups).length > 1 ? `<p class="text-xs font-extrabold text-right text-slate-700 dark:text-slate-200">Total master boxes of this PO: ${plan.totalBoxes}</p>` : ''}
+                        </div>
+                        ${order.confirmed === false ? `<div class="px-4 py-2 border-t border-slate-200/60 dark:border-neutral-800 text-xs text-amber-600 dark:text-amber-400">Demanded shipping address: ${esc(order.demandedAddress)}</div>`
+                            : order.shippingAddress ? `<div class="px-4 py-2 border-t border-slate-200/60 dark:border-neutral-800 text-xs text-slate-500">Ship to: ${esc(order.shippingAddress)}</div>` : ''}
+                        ${order.remarks ? `<div class="px-4 py-2 bg-slate-50 dark:bg-neutral-900/40 border-t border-slate-200/60 dark:border-neutral-800 text-xs text-slate-500">Remarks: ${esc(order.remarks)}</div>` : ''}
                     </div>
-                    ${order.confirmed === false ? `<div class="px-4 py-2 border-t border-slate-200/60 dark:border-neutral-800 text-xs text-amber-600 dark:text-amber-400">Demanded shipping address: ${esc(order.demandedAddress)}</div>`
-                        : order.shippingAddress ? `<div class="px-4 py-2 border-t border-slate-200/60 dark:border-neutral-800 text-xs text-slate-500">Ship to: ${esc(order.shippingAddress)}</div>` : ''}
-                    ${order.remarks ? `<div class="px-4 py-2 bg-slate-50 dark:bg-neutral-900/40 border-t border-slate-200/60 dark:border-neutral-800 text-xs text-slate-500">Remarks: ${esc(order.remarks)}</div>` : ''}
                 </div>`;
             }).join('');
         }
@@ -3351,7 +3400,7 @@
             const activeOver = master ? state.studioMasterOver : state.studioOver;
             const dflt = k => {
                 if (master) {
-                    if (k === 'po') return poPrefixed(ctx.order);
+                    if (k === 'po') return ctx.order.poNumber || '';
                     if (k === 'shipto') return ctx.order.shipToCode || '';
                     if (k === 'total') return String(ctx.total || '');
                     if (k === 'boxno') return String(ctx.boxNo);
@@ -3383,7 +3432,7 @@
                 const ctx = studioPoContext(); if (!ctx) return null;
                 const layout = studioLayoutObj();
                 const inputs = Object.assign({
-                    po: poPrefixed(ctx.order),
+                    po: ctx.order.poNumber || '',
                     shipto: ctx.order.shipToCode || '',
                     total: String(ctx.total || ''),
                     boxno: String(ctx.boxNo),
@@ -3422,7 +3471,7 @@
                 const layout = manualLayout || SarvLabels.choose(labels.doc, 'master', built.parent.parentSku, built.parent.brand);
                 entry.boxes.forEach((qty, i) => {
                     const inputs = Object.assign({
-                        po: poPrefixed(order),
+                        po: order.poNumber || '',
                         shipto: order.shipToCode || ''
                     }, extraInputs, {
                         total: String(qty),
@@ -3443,25 +3492,34 @@
             if (!hasQr(layout) || qrAsked || !window.SarvQR) return;
             qrAsked = true; SarvQR.ready().then(ok => { if (ok) updateStudioPreview(); else qrAsked = false; });
         }
-        // The sticker is drawn at its true size. Only the PREVIEW is shrunk (narrow screen) or enlarged (small sticker).
+        // The sticker is drawn at its true size and scaled with CSS transform (exact match to Designer preview).
         function fitLabelPreview() {
-            const c = $('thermalLabelContainer'); if (!c) return;
-            c.style.zoom = '';
-            const box = c.parentElement, cs = getComputedStyle(box);
-            const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), width = c.offsetWidth;
-            if (room > 0 && width) c.style.zoom = width > room ? String(room / width) : width < 260 ? String(Math.min(2, room / width)) : '';
+            const c = $('thermalLabelContainer'), sizer = $('thermalPreviewSizer'); if (!c || !sizer) return;
+            c.style.transform = '';
+            sizer.style.width = ''; sizer.style.height = '';
+            const box = sizer.parentElement, cs = getComputedStyle(box);
+            const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+            const width = c.offsetWidth, height = c.offsetHeight;
+            if (room > 0 && width > 0 && height > 0) {
+                const z = width > room ? (room / width) : width < 260 ? Math.min(2, room / width) : 1;
+                if (Math.abs(z - 1) > 0.005) c.style.transform = 'scale(' + z + ')';
+                sizer.style.width = Math.ceil(width * z) + 'px';
+                sizer.style.height = Math.ceil(height * z) + 'px';
+            }
         }
         window.addEventListener('resize', fitLabelPreview);
         function updateStudioPreview() {
-            const c = $('thermalLabelContainer'); if (!c) return;
+            const c = $('thermalLabelContainer'), sizer = $('thermalPreviewSizer'); if (!c) return;
             const it = studioItem();
             c.innerHTML = '';
             c.style.width = it ? '' : '378px'; c.style.height = it ? '' : '378px';
+            if (sizer) { sizer.style.width = ''; sizer.style.height = ''; }
             $('studioPreviewName').textContent = it ? '· ' + layoutText(it.layout) : '';
             $('studioSizeBadge').textContent = it ? it.layout.w + ' x ' + it.layout.h + ' mm' : '100 x 100 mm';
             if (!it) {
                 const msg = state.studioKind === 'master' ? 'Save an Amazon PO first to make a Master Carton sticker.' : 'Add a Slave SKU to make a label.';
                 c.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 font-semibold">${msg}</div>`;
+                fitLabelPreview();
                 return;
             }
             wantQr(it.layout);
@@ -3542,17 +3600,26 @@
             const f = master ? null : findSlave(id);
             const parent = (master ? state.catalog.find(p => p.parentSku === id) : f && f.parent) || DEMO.parent;
             const slave = master ? {} : (f && f.slave) || DEMO.slave;
-            const order = state.orders.find(o => (o.items || []).some(i => master ? i.parentSku === parent.parentSku : i.sku === slave.sku)) || null;
+            const studioOrd = state.studioPoId ? state.orders.find(o => o.id === state.studioPoId && (o.items || []).some(i => master ? i.parentSku === parent.parentSku : i.sku === slave.sku)) : null;
+            const order = studioOrd || state.orders.find(o => (o.items || []).some(i => master ? i.parentSku === parent.parentSku : i.sku === slave.sku)) || null;
+            const ctx = (master && studioOrd && studioOrd.id === state.studioPoId) ? studioPoContext() : null;
             const line = s => order ? order.items.find(i => i.sku === s.sku) : null;
-            const inputs = { po: order ? order.poNumber : '4X98A1B2', shipTo: (order && order.shipToCode) || 'DED4-GURUGRAM, HARYANA', total: parent.stdPackingQty || 6, boxNo: '1', boxCount: '4' };
+            const poStr = order ? (order.poNumber || '') : '4X98A1B2';
+            const inputs = {
+                po: poStr,
+                shipTo: (order && order.shipToCode) || 'DED4-GURUGRAM, HARYANA',
+                total: ctx ? ctx.total : (parent.stdPackingQty || 6),
+                boxNo: ctx ? String(ctx.boxNo) : '1',
+                boxCount: ctx ? String(ctx.boxCount) : '4'
+            };
             (doc.inputs || []).forEach(i => { inputs[i.key] = i.label.toUpperCase(); });
-            const vals = SarvLabels.values({ slave, parent, order, line: master ? null : line(slave) || { qty: 24 }, inputs });
+            const vals = SarvLabels.values({ slave, parent: (ctx && ctx.parent) || parent, order, line: master ? null : line(slave) || { qty: 24 }, inputs });
             SarvLabels.fields(doc, state.customFields).forEach(x => {
                 const k = x.key.toLowerCase(), slaveOnly = x.group === 'Slave SKU' || x.group === 'Custom (Slave)';
                 if (!(master && slaveOnly) && (vals[k] === undefined || vals[k] === '')) vals[k] = x.money ? 0 : '(' + x.label + ')';
             });
-            const kids = parent.slaves && parent.slaves.length ? parent.slaves : ['CAMEL', 'MOUSE', 'WINE'].map(c => ({ sku: parent.parentSku + '-' + c, color: c }));
-            const rows = master ? kids.map(s => SarvLabels.values({ slave: s, parent, line: line(s) })) : [];
+            const kids = parent.slaves && parent.slaves.length ? parent.slaves.filter(isSlaveActive) : ['CAMEL', 'MOUSE', 'WINE'].map(c => ({ sku: parent.parentSku + '-' + c, color: c }));
+            const rows = master ? ((ctx && ctx.rows && ctx.rows.length) ? ctx.rows : kids.map(s => SarvLabels.values({ slave: s, parent, order, line: line(s) }))) : [];
             const extras = master ? [] : (state.customFields.slave || []).filter(x => x.printOn4x4).map(x => ({ name: x.name, value: (slave.custom && slave.custom[x.name]) || '(value)' }));
             return { vals, rows, extras };
         }
@@ -3572,6 +3639,9 @@
                     let d;
                     try { d = await rpc('amz_layouts_save', { p_doc: doc, p_rev: rev }); } catch (e) { throw layoutFail(e); }
                     labels.noSql = false; useLayouts({ doc, rev: d.rev }); lsSet(LAYOUT_KEY, { rev: d.rev, doc });
+                    const ed = window.SarvDesigner && SarvDesigner._state && SarvDesigner._state();
+                    const edited = ed && labels.doc.layouts.find(l => l.id === ed.cur);
+                    if (edited && edited.kind === state.studioKind) state.studioLayout = edited.id;
                     paintStudio(); renderBatchQueueTab();
                     return d.rev;
                 },
