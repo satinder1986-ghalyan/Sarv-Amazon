@@ -438,6 +438,25 @@
             .label-page { width: 100mm; height: 100mm; box-sizing: border-box; overflow: hidden; break-after: page; page-break-after: always; }
             .label-page:last-child { break-after: auto; page-break-after: auto; }
         }
+        .due-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 14px; border-radius: 16px; border: 1.5px solid #BFDBFE; background: linear-gradient(90deg, #FFFFFF 0%, #F0F7FF 100%); box-shadow: 0 3px 12px rgba(37,99,235,.08); }
+        .dark .due-strip { background: #1c1c1e; border-color: #38383a; box-shadow: 0 3px 12px rgba(0,0,0,.35); }
+        .due-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+        .due-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800; border: 1.5px solid transparent; cursor: pointer; transition: transform .12s, box-shadow .12s, background .12s; white-space: nowrap; }
+        .due-chip:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(15,23,42,.08); }
+        .due-chip.amb { background: #FFFBEB; border-color: #F59E0B; color: #92400E; }
+        .dark .due-chip.amb { background: rgba(245,158,11,.18); border-color: rgba(245,158,11,.45); color: #FCD34D; }
+        .due-chip.amb.active { background: #D97706 !important; border-color: #B45309 !important; color: #FFFFFF !important; }
+        .due-chip.sky { background: #F0F9FF; border-color: #0284C7; color: #0369A1; }
+        .dark .due-chip.sky { background: rgba(56,189,248,.16); border-color: rgba(56,189,248,.45); color: #7DD3FC; }
+        .due-chip.sky.active { background: #0284C7 !important; border-color: #0369A1 !important; color: #FFFFFF !important; }
+        .due-chip.ind { background: #EEF2FF; border-color: #6366F1; color: #3730A3; }
+        .dark .due-chip.ind { background: rgba(99,102,241,.2); border-color: rgba(129,140,248,.45); color: #C7D2FE; }
+        .due-chip.ind.active { background: #4F46E5 !important; border-color: #4338CA !important; color: #FFFFFF !important; }
+        .due-chip.red { background: #FEF2F2; border-color: #DC2626; color: #991B1B; }
+        .dark .due-chip.red { background: rgba(244,63,94,.22); border-color: rgba(244,63,94,.5); color: #FDA4AF; }
+        .due-chip.red.active { background: #DC2626 !important; border-color: #B91C1C !important; color: #FFFFFF !important; }
+        .due-clr { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155; cursor: pointer; white-space: nowrap; }
+        .dark .due-clr { background: #2c2c2e; border-color: #48484a; color: #e2e8f0; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(142, 142, 147, 0.3); border-radius: 3px; }
@@ -844,6 +863,8 @@
     <main class="max-w-7xl mx-auto px-4 pt-4">
         <!-- the server is not set up / offline / the old browser data can be uploaded -->
         <div id="dbBanner" class="hidden mb-4 rounded-2xl px-4 py-3 text-xs font-semibold border"></div>
+        <!-- ISA Appointment / Dispatch Due Countdown Alert -->
+        <div id="poDueBanner" class="hidden mb-4"></div>
 
         <!-- TAB 1: PARENT & SLAVE SKUS -->
         <section id="tab-skus" class="tab-content space-y-4">
@@ -1921,6 +1942,54 @@
         </div>
     </div>
 
+    <!-- MODAL 9: SLAVE / MASTER STICKER PRINT POPUP (ASIN + ORDER QTY + EXTRA STICKER + TOTAL) -->
+    <div id="stickerPrintModal" class="fixed inset-0 z-50 hidden bg-black/60 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-ios-darkCard rounded-3xl max-w-md w-full flex flex-col shadow-2xl border border-slate-200/80 dark:border-neutral-800 overflow-hidden">
+            <div class="p-4 border-b border-slate-200/60 dark:border-neutral-800 flex items-center justify-between bg-slate-50/50 dark:bg-neutral-800/40">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-ios-blue/10 text-ios-blue flex items-center justify-center font-bold shrink-0"><i id="spModalIcon" class="fa-solid fa-barcode"></i></div>
+                    <div class="min-w-0">
+                        <h3 id="spModalTitle" class="font-bold text-base text-slate-900 dark:text-white truncate">PRINT BARCODE STICKERS</h3>
+                        <p id="spModalSub" class="text-[11px] text-slate-500 truncate"></p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('stickerPrintModal')" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-200/60 dark:bg-neutral-800 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 sm:p-6 space-y-3 overflow-y-auto flex-1">
+                <div class="rounded-2xl p-3 bg-slate-50 dark:bg-neutral-800/50 border border-slate-200 dark:border-neutral-700 space-y-1">
+                    <span id="spAsinLbl" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">ASIN NO</span>
+                    <div id="spAsinVal" class="font-mono font-extrabold text-sm text-ios-blue break-all">-</div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="rounded-2xl p-3 bg-slate-50 dark:bg-neutral-800/50 border border-slate-200 dark:border-neutral-700 space-y-1 text-center">
+                        <span id="spOrderQtyLbl" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">ORDER QUANTITY</span>
+                        <div id="spOrderQtyVal" class="font-mono font-black text-lg text-slate-900 dark:text-white">0</div>
+                    </div>
+                    <div class="rounded-2xl p-3 bg-slate-50 dark:bg-neutral-800/50 border border-slate-200 dark:border-neutral-700 space-y-1 text-center">
+                        <label for="spExtraQty" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500">EXTRA STICKER</label>
+                        <div class="flex items-center justify-center gap-1.5">
+                            <button type="button" onclick="stepStickerExtra(-1)" class="plan-chip-btn" aria-label="Decrease extra stickers">-</button>
+                            <input type="number" id="spExtraQty" min="0" max="9999" step="1" value="0" oninput="updateStickerPrintTotal()" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmStickerPrint();}" class="fx font-mono font-extrabold text-center" style="width:70px;padding:6px 4px;">
+                            <button type="button" onclick="stepStickerExtra(1)" class="plan-chip-btn" aria-label="Increase extra stickers">+</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="rounded-2xl p-4 bg-ios-blue/10 border border-slate-200 dark:border-neutral-700 text-center space-y-1">
+                    <span class="block text-[10px] font-extrabold uppercase tracking-wider text-ios-blue">TOTAL STICKER TO BE PRINT</span>
+                    <div id="spTotalQty" class="font-mono font-black text-lg text-slate-900 dark:text-white">0</div>
+                    <p id="spTotalNote" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300"></p>
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-200/60 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50 dark:bg-neutral-800/40">
+                <button type="button" id="spOpenStudioBtn" onclick="openStudioFromPrintModal()" class="hidden adm-btn"><i class="fa-solid fa-up-right-from-square"></i> 4x4 Studio</button>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button type="button" onclick="closeModal('stickerPrintModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500">Cancel</button>
+                    <button type="button" id="spPrintBtn" onclick="confirmStickerPrint()" class="bg-ios-blue text-white px-5 py-2 rounded-xl text-xs font-bold shadow-sm hover:opacity-90 transition flex items-center gap-1.5"><i class="fa-solid fa-print"></i> Print Stickers</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <datalist id="dlBrands"></datalist>
     <datalist id="dlPackTypes"></datalist>
     <div id="toast" class="ios-toast hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-white text-slate-900 text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-lg max-w-[92vw]"></div>
@@ -2298,7 +2367,31 @@
         }
         function applyServer(d) {
             state.catalog = (d.catalog || []).map(p => Object.assign({}, p, { slaves: (p.slaves || []).map(s => Object.assign({}, s, { mrp: num(s.mrp), sp: num(s.sp), costPrice: num(s.costPrice), active: s.active !== false })) }));
-            state.orders = d.orders || [];
+            const parBySku = {}, parBySlave = {};
+            state.catalog.forEach(p => {
+                parBySku[p.parentSku] = p;
+                (p.slaves || []).forEach(s => { parBySlave[s.sku] = p; });
+            });
+            const syncItemFromParent = it => {
+                const lp = parBySlave[it.sku] || parBySku[it.parentSku];
+                if (!lp) return it;
+                const liveStd = parseInt(lp.stdPackingQty, 10);
+                return Object.assign({}, it, {
+                    parentSku: lp.parentSku || it.parentSku,
+                    brand: lp.brand || it.brand,
+                    hsn: lp.hsn || it.hsn,
+                    stdPackingQty: liveStd >= 1 ? liveStd : it.stdPackingQty,
+                    slavePackingType: lp.slavePackingType || it.slavePackingType,
+                    slavePacking: lp.slavePacking || it.slavePacking,
+                    outerBox: lp.outerBox || it.outerBox,
+                    size: lp.size || it.size,
+                    wt: lp.wt || it.wt
+                });
+            };
+            state.orders = (d.orders || []).map(o => Object.assign({}, o, { items: (o.items || []).map(syncItemFromParent) }));
+            if (Array.isArray(state.queue) && state.queue.length) {
+                state.queue = state.queue.map(syncItemFromParent);
+            }
             state.customFields = d.customFields && typeof d.customFields === 'object' ? { parent: d.customFields.parent || [], slave: d.customFields.slave || [] } : { parent: [], slave: [] };
             if (d.me) state.me = d.me;
             if (d.appSettings && typeof applyAppSettingsFromServer === 'function') applyAppSettingsFromServer(d.appSettings);
@@ -2318,7 +2411,7 @@
             s.className = 'text-xs mt-0.5 ' + (DB.nomig ? 'text-red-600' : DB.offline ? 'text-amber-600' : 'text-emerald-600 dark:text-emerald-400');
         }
         function renderAll() {
-            renderSKUsTab(curQuery()); renderSavedOrdersTab(curQuery()); populateStudioSelect(); populateStudioPoSelect(); renderBatchQueueTab(); renderSettingsTab(); updateGlobalBadges(); fillDatalists(); renderShipToTab(curQuery());
+            renderSKUsTab(curQuery()); renderSavedOrdersTab(curQuery()); renderDueCountdownBanner(); populateStudioSelect(); populateStudioPoSelect(); renderBatchQueueTab(); renderSettingsTab(); updateGlobalBadges(); fillDatalists(); renderShipToTab(curQuery());
         }
         const curQuery = () => ($('globalSearchInput') || {}).value || '';
         function canSave() {
@@ -2414,7 +2507,7 @@
             if (document.visibilityState === 'visible' && DB.loaded && !anyModalOpen() && (!DB.at || Date.now() - new Date(DB.at).getTime() > 60000)) reloadAll(false);
         });
         window.addEventListener('online', () => { if (DB.offline) reloadAll(false); });
-        const anyModalOpen = () => ['poModal', 'poReportModal', 'parentModal', 'slaveModal', 'shipModal', 'planningModal', 'adminModal', 'waModal', 'dispatchModal', 'scanPackModal', 'pipePinModal'].some(id => !$(id).classList.contains('hidden')) || !!(window.SarvDesigner && SarvDesigner.isOpen());
+        const anyModalOpen = () => ['poModal', 'poReportModal', 'parentModal', 'slaveModal', 'shipModal', 'planningModal', 'adminModal', 'waModal', 'dispatchModal', 'scanPackModal', 'pipePinModal', 'stickerPrintModal'].some(id => !$(id).classList.contains('hidden')) || !!(window.SarvDesigner && SarvDesigner.isOpen());
 
         function toggleDarkMode() {
             const isDark = document.documentElement.classList.toggle('dark');
@@ -3749,6 +3842,64 @@
 
         /* ── SAVED ORDERS & WORKFLOW / SCAN / MANIFEST ─────────────────── */
         let orderStatusFilter = 'ALL';
+        let orderDueFilter = '';
+        const localTomorrow = () => { const d = new Date(); d.setDate(d.getDate() + 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+        const DUE_LABELS = { DISPATCH_TODAY: 'Aaj Dispatch Due', CHECKIN_TODAY: 'Aaj Check-In', CHECKIN_TOMORROW: 'Kal Check-In', DELAYED: 'Delayed' };
+        function evalOrderDueFlags(o, todayYmd, tomorrowYmd) {
+            if (!o || normOrderStatus(o) === 'COMPLETED') return { DISPATCH_TODAY: false, CHECKIN_TODAY: false, CHECKIN_TOMORROW: false, DELAYED: false };
+            const tdy = todayYmd || localToday(), tmr = tomorrowYmd || localTomorrow();
+            const pl = (o.dispatchInfo && o.dispatchInfo.pipeline) || {};
+            const dispDone = !!(pl.dispatch && pl.dispatch.doneAt);
+            const chkDone = !!(pl.checkin && pl.checkin.doneAt);
+            const dispYmd = String(o.dispatchDate || '').slice(0, 10);
+            const chkYmd = String(o.checkInDate || '').slice(0, 10);
+            return {
+                DISPATCH_TODAY: !dispDone && dispYmd === tdy,
+                CHECKIN_TODAY: !chkDone && chkYmd === tdy,
+                CHECKIN_TOMORROW: !chkDone && chkYmd === tmr,
+                DELAYED: !!(typeof evalOrderPipeline === 'function' && evalOrderPipeline(o).hasDelay)
+            };
+        }
+        function renderDueCountdownBanner() {
+            const box = $('poDueBanner');
+            if (!box) return;
+            const canView = typeof hasPerm === 'function' ? hasPerm('orders_view') : true;
+            if (!canView || !state.orders.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+            const tdy = localToday(), tmr = localTomorrow();
+            const counts = { DISPATCH_TODAY: 0, CHECKIN_TODAY: 0, CHECKIN_TOMORROW: 0, DELAYED: 0 };
+            state.orders.forEach(o => {
+                const f = evalOrderDueFlags(o, tdy, tmr);
+                if (f.DISPATCH_TODAY) counts.DISPATCH_TODAY++;
+                if (f.CHECKIN_TODAY) counts.CHECKIN_TODAY++;
+                if (f.CHECKIN_TOMORROW) counts.CHECKIN_TOMORROW++;
+                if (f.DELAYED) counts.DELAYED++;
+            });
+            const total = counts.DISPATCH_TODAY + counts.CHECKIN_TODAY + counts.CHECKIN_TOMORROW + counts.DELAYED;
+            if (!total && !orderDueFilter) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+            const poWord = n => n === 1 ? '1 PO' : n + ' POs';
+            const chip = (key, cls, icon, label, n) => `<button type="button" onclick="applyDueAlertFilter(${ja(key)})" class="due-chip ${cls}${orderDueFilter === key ? ' active' : ''}"><i class="fa-solid ${icon}"></i><span>${esc(label)}: <b>${poWord(n)}</b></span></button>`;
+            const chips = [
+                chip('DISPATCH_TODAY', 'amb', 'fa-truck-fast', 'Aaj Dispatch Due', counts.DISPATCH_TODAY),
+                counts.CHECKIN_TODAY > 0 || orderDueFilter === 'CHECKIN_TODAY' ? chip('CHECKIN_TODAY', 'sky', 'fa-calendar-check', 'Aaj Check-In', counts.CHECKIN_TODAY) : '',
+                chip('CHECKIN_TOMORROW', 'ind', 'fa-clock', 'Kal Check-In', counts.CHECKIN_TOMORROW),
+                chip('DELAYED', 'red', 'fa-triangle-exclamation', 'Delayed', counts.DELAYED)
+            ].filter(Boolean).join('');
+            box.innerHTML = `<div class="due-strip">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="flex items-center gap-1.5 text-xs font-extrabold text-slate-900 dark:text-white whitespace-nowrap"><i class="fa-solid fa-bell text-ios-blue"></i> ISA &amp; Dispatch Alert</span>
+                    <div class="due-chips">${chips}</div>
+                </div>
+                ${orderDueFilter ? `<button type="button" onclick="applyDueAlertFilter('')" class="due-clr"><i class="fa-solid fa-xmark mr-1"></i>Clear Alert Filter</button>` : ''}
+            </div>`;
+            box.classList.remove('hidden');
+        }
+        function applyDueAlertFilter(dueKey) {
+            orderDueFilter = (dueKey && orderDueFilter !== dueKey) ? dueKey : '';
+            orderStatusFilter = 'ALL';
+            renderDueCountdownBanner();
+            if ($('tab-orders') && $('tab-orders').classList.contains('hidden')) switchTab('orders');
+            else renderSavedOrdersTab(curQuery());
+        }
         const ORD_VIEW_KEY = 'sarv_amz_order_view_v1';
         state.orderView = lsGet(ORD_VIEW_KEY, 'list') === 'cards' ? 'cards' : 'list';
         function switchOrderView(view) {
@@ -3766,7 +3917,7 @@
         ];
         function toggleAllOrders(expand) { state.orders.forEach(o => { state.expandedOrders[o.id] = !!expand; }); renderSavedOrdersTab(curQuery()); }
         function toggleOrderCard(orderId) { state.expandedOrders[orderId] = !state.expandedOrders[orderId]; renderSavedOrdersTab(curQuery()); }
-        function setOrderStatusFilter(st) { orderStatusFilter = st || 'ALL'; renderSavedOrdersTab(curQuery()); }
+        function setOrderStatusFilter(st) { orderStatusFilter = st || 'ALL'; orderDueFilter = ''; renderDueCountdownBanner(); renderSavedOrdersTab(curQuery()); }
         const normOrderStatus = o => {
             const di = o && o.dispatchInfo;
             if (di && di.completedSlip && di.completedSlip.photo) return 'COMPLETED';
@@ -3790,10 +3941,13 @@
             if (bar) {
                 const counts = { ALL: state.orders.length, PENDING: 0, PACKING: 0, READY: 0, DISPATCHED: 0, COMPLETED: 0 };
                 state.orders.forEach(o => { const st = normOrderStatus(o); if (st in counts) counts[st]++; });
-                bar.innerHTML = ORDER_STATUSES.map(s => `<button type="button" data-st="${esc(s.key)}" onclick="setOrderStatusFilter(${ja(s.key)})" class="po-status-pill ${orderStatusFilter === s.key ? 'active' : ''}">${esc(s.label)} <span class="font-mono">(${counts[s.key] || 0})</span></button>`).join('');
+                const dueTag = orderDueFilter ? `<button type="button" onclick="applyDueAlertFilter('')" class="due-clr"><i class="fa-solid fa-filter text-ios-blue"></i><span>${esc(DUE_LABELS[orderDueFilter] || orderDueFilter)}</span><i class="fa-solid fa-xmark"></i></button>` : '';
+                bar.innerHTML = ORDER_STATUSES.map(s => `<button type="button" data-st="${esc(s.key)}" onclick="setOrderStatusFilter(${ja(s.key)})" class="po-status-pill ${!orderDueFilter && orderStatusFilter === s.key ? 'active' : ''}">${esc(s.label)} <span class="font-mono">(${counts[s.key] || 0})</span></button>`).join('') + dueTag;
             }
             const container = $('savedOrdersList');
+            const tdy = localToday(), tmr = localTomorrow();
             const list = state.orders.filter(o => {
+                if (orderDueFilter && !evalOrderDueFlags(o, tdy, tmr)[orderDueFilter]) return false;
                 if (orderStatusFilter !== 'ALL' && normOrderStatus(o) !== orderStatusFilter) return false;
                 const d = o.dispatchInfo || {};
                 return hit([o.poSequence ? ('PO-SQ-' + o.poSequence) : '', o.poSequence, o.poNumber, o.token, o.shipToCode, o.status, d.lrNo, d.vehicleNo, d.apptId, d.carrier, o.remarks, o.shippingAddress, o.demandedAddress, o.confirmed === false ? 'not confirmed' : ''].concat(o.items.map(i => i.sku + ' ' + i.asin)).join(' '), filterQuery);
@@ -3801,8 +3955,8 @@
             if (!list.length) {
                 container.innerHTML = `<div class="bg-white dark:bg-ios-darkCard rounded-2xl p-8 text-center border border-slate-200/60 dark:border-neutral-800">
                     <i class="fa-solid fa-file-circle-xmark text-4xl text-slate-300 dark:text-neutral-700 mb-2"></i>
-                    <p class="text-sm font-semibold text-slate-500">${(filterQuery || orderStatusFilter !== 'ALL') ? 'No PO matches this filter.' : 'No saved Amazon Purchase Order.'}</p>
-                    ${(filterQuery || orderStatusFilter !== 'ALL') ? '' : '<button onclick="openAcceptPOModal()" class="mt-3 text-xs bg-ios-blue text-white font-bold px-4 py-2 rounded-xl">+ Create First Amazon PO</button>'}
+                    <p class="text-sm font-semibold text-slate-500">${(filterQuery || orderStatusFilter !== 'ALL' || orderDueFilter) ? 'No PO matches this filter.' : 'No saved Amazon Purchase Order.'}</p>
+                    ${(filterQuery || orderStatusFilter !== 'ALL' || orderDueFilter) ? '' : '<button onclick="openAcceptPOModal()" class="mt-3 text-xs bg-ios-blue text-white font-bold px-4 py-2 rounded-xl">+ Create First Amazon PO</button>'}
                 </div>`;
                 return;
             }
@@ -3997,18 +4151,132 @@
                 brand: it.brand || (parent && parent.brand) || 'SARV',
                 parentSku: it.parentSku || (parent && parent.parentSku) || '',
                 size: it.size || (parent && parent.size) || '',
-                stdPackingQty: it.stdPackingQty, hsn: it.hsn,
+                stdPackingQty: (parent && parseInt(parent.stdPackingQty, 10) >= 1) ? parseInt(parent.stdPackingQty, 10) : it.stdPackingQty, hsn: (parent && parent.hsn) || it.hsn,
                 custom: it.custom || (cur && cur.slave.custom) || {},
                 labelQty: parseInt(it.qty, 10) || 1
             };
         }
-        async function printOrderSkuStickers(orderId, sku) {
-            const order = state.orders.find(o => o.id === orderId); if (!order) return;
-            const it = (order.items || []).find(i => i.sku === sku); if (!it) return;
-            const item = Object.assign(orderRowQueueItem(order, it), { _order: order });
+        const SP_STATE = { kind: 'slave', orderId: '', sku: '', baseQty: 0, fromStudio: false };
+        function updateStickerPrintTotal() {
+            const extraEl = $('spExtraQty');
+            const raw = parseInt(extraEl ? extraEl.value : '0', 10);
+            const extra = (isNaN(raw) || raw < 0) ? 0 : raw;
+            const total = SP_STATE.baseQty + extra;
+            $('spTotalQty').textContent = String(total);
+            const unit = SP_STATE.kind === 'master' ? 'Master Box' : 'Order Qty';
+            $('spTotalNote').textContent = `${SP_STATE.baseQty} ${unit} + ${extra} Extra = ${total} Sticker${total === 1 ? '' : 's'}`;
+            const btn = $('spPrintBtn');
+            if (btn) btn.disabled = total <= 0;
+        }
+        function stepStickerExtra(delta) {
+            const el = $('spExtraQty'); if (!el) return;
+            const cur = Math.max(0, parseInt(el.value, 10) || 0);
+            el.value = String(Math.max(0, cur + delta));
+            updateStickerPrintTotal();
+        }
+        function openStickerPrintModal({ kind, order, it, fromStudio }) {
+            if (!order) return;
+            const isMaster = kind === 'master';
+            let baseQty = 0, asinTxt = '-', subTxt = 'PO: ' + poPrefixed(order);
+            if (isMaster) {
+                const pd = studioPoData(order);
+                if (!pd || !pd.totalBoxes) { toast('This PO has no master cartons to print', true); return; }
+                baseQty = pd.totalBoxes;
+                const asins = Array.from(new Set((order.items || []).map(x => String(x.asin || '').trim()).filter(Boolean)));
+                asinTxt = asins.length ? asins.join(', ') : ((order.items || []).map(x => x.sku).filter(Boolean).join(', ') || '-');
+                subTxt += ' · ' + pd.entries.map(e => e.label).join(', ');
+            } else {
+                if (!it) return;
+                const cur = findSlave(it.sku);
+                baseQty = Math.max(1, parseInt(it.qty, 10) || 1);
+                asinTxt = it.asin || (cur && cur.slave && cur.slave.asin) || '-';
+                subTxt += ' · SKU: ' + it.sku;
+            }
+            SP_STATE.kind = isMaster ? 'master' : 'slave';
+            SP_STATE.orderId = order.id;
+            SP_STATE.sku = it ? it.sku : '';
+            SP_STATE.baseQty = baseQty;
+            SP_STATE.fromStudio = !!fromStudio;
+            $('spModalIcon').className = isMaster ? 'fa-solid fa-box' : 'fa-solid fa-barcode';
+            $('spModalTitle').textContent = isMaster ? 'PRINT MASTER STICKERS' : 'PRINT SLAVE BARCODE STICKERS';
+            $('spModalSub').textContent = subTxt;
+            $('spAsinLbl').textContent = isMaster ? 'ASIN NO (IN PO)' : 'ASIN NO';
+            $('spAsinVal').textContent = asinTxt;
+            $('spOrderQtyLbl').textContent = isMaster ? 'ORDER CARTONS QTY' : 'ORDER QUANTITY';
+            $('spOrderQtyVal').textContent = String(baseQty);
+            $('spExtraQty').value = '0';
+            $('spOpenStudioBtn').classList.toggle('hidden', !isMaster || !!fromStudio);
+            updateStickerPrintTotal();
+            $('stickerPrintModal').classList.remove('hidden');
+            setTimeout(() => { if ($('spExtraQty')) { $('spExtraQty').focus(); $('spExtraQty').select(); } }, 40);
+        }
+        function openStudioFromPrintModal() {
+            const orderId = SP_STATE.orderId;
+            closeModal('stickerPrintModal');
+            state.studioPoId = orderId || '';
+            state.studioPoCartonKey = '';
+            state.studioPoBoxIdx = 0;
+            state.studioMasterInputs = {};
+            state.studioMasterOver = {};
+            switchTab('studio');
+            switchStudioKind('master');
+        }
+        function buildMasterStickerList(order, manualLayout, extraInputs) {
+            const pd = studioPoData(order);
+            if (!pd) return [];
+            const extra = Object.assign({}, extraInputs || {});
+            delete extra.total; delete extra.boxno; delete extra.boxcount;
+            const list = [];
+            pd.entries.forEach(entry => {
+                const built = studioEntryBuild(order, entry);
+                const layout = manualLayout || SarvLabels.choose(labels.doc, 'master', built.parent.parentSku, built.parent.brand);
+                entry.boxes.forEach((qty, i) => {
+                    const inputs = Object.assign({
+                        po: order.poNumber || '',
+                        shipto: order.shipToCode || ''
+                    }, extra, {
+                        total: String(qty),
+                        boxno: String(entry.startNo + i),
+                        boxcount: String(pd.totalBoxes)
+                    });
+                    const vals = SarvLabels.values({ slave: {}, parent: built.parent, order, inputs });
+                    list.push({ layout, vals, rows: built.rows, extras: [], _printName: poFileBase(order) });
+                });
+            });
+            return list;
+        }
+        async function confirmStickerPrint() {
+            const order = state.orders.find(o => o.id === SP_STATE.orderId);
+            if (!order) { closeModal('stickerPrintModal'); return; }
+            const extra = Math.max(0, parseInt($('spExtraQty').value, 10) || 0);
+            const total = SP_STATE.baseQty + extra;
+            if (total <= 0) { toast('Total sticker count must be at least 1', true); return; }
+            if (SP_STATE.kind === 'master') {
+                const manualLayout = SP_STATE.fromStudio ? (labels.doc.layouts.find(l => l.id === state.studioLayout && l.kind === 'master') || null) : null;
+                const extraInputs = SP_STATE.fromStudio ? state.studioMasterInputs : {};
+                const list = buildMasterStickerList(order, manualLayout, extraInputs);
+                if (!list.length) { toast('This PO has no master cartons to print', true); return; }
+                for (let k = 0; k < extra; k++) {
+                    const src = list[k % list.length];
+                    list.push({ layout: src.layout, vals: Object.assign({}, src.vals), rows: src.rows, extras: src.extras, _printName: src._printName });
+                }
+                closeModal('stickerPrintModal');
+                if (list.length > 50 && !(await askConfirm(list.length + ' master carton labels will print for PO ' + poPrefixed(order) + '. Continue?'))) return;
+                printLabels(list);
+                return;
+            }
+            const it = (order.items || []).find(i => i.sku === SP_STATE.sku);
+            if (!it) { closeModal('stickerPrintModal'); return; }
+            const item = Object.assign(orderRowQueueItem(order, it), { labelQty: total, _order: order });
             const list = queueLabels(item, true);
+            closeModal('stickerPrintModal');
             if (list.length > 300 && !(await askConfirm(list.length + ' labels will print for ' + it.sku + '. Continue?'))) return;
             printLabels(list);
+        }
+        function printOrderSkuStickers(orderId, sku) {
+            const order = state.orders.find(o => o.id === orderId); if (!order) return;
+            const it = (order.items || []).find(i => i.sku === sku); if (!it) return;
+            openStickerPrintModal({ kind: 'slave', order, it, fromStudio: false });
         }
         function saveQueue() { lsSet(QUEUE_KEY, state.queue); updateGlobalBadges(); }
         function sendPOToQueue(orderId) {
@@ -4100,7 +4368,7 @@
                 brand: first.brand || (catParent && catParent.brand) || '',
                 hsn: first.hsn || (catParent && catParent.hsn) || '',
                 size: first.size || (catParent && catParent.size) || '',
-                stdPackingQty: first.stdPackingQty || (catParent && catParent.stdPackingQty) || 0,
+                stdPackingQty: (catParent && parseInt(catParent.stdPackingQty, 10) >= 1) ? parseInt(catParent.stdPackingQty, 10) : (first.stdPackingQty || 0),
                 outerBox: first.outerBox || (catParent && catParent.outerBox) || ''
             });
             const rows = g.items.map(it => {
@@ -4236,13 +4504,9 @@
             paintStudio();
         }
         function quickPrintMasterPO(orderId) {
-            state.studioPoId = orderId || '';
-            state.studioPoCartonKey = '';
-            state.studioPoBoxIdx = 0;
-            state.studioMasterInputs = {};
-            state.studioMasterOver = {};
-            switchTab('studio');
-            switchStudioKind('master');
+            const order = state.orders.find(o => o.id === orderId);
+            if (!order) return;
+            openStickerPrintModal({ kind: 'master', order, fromStudio: false });
         }
         function quickPrintStudio(sku) { switchTab('studio'); switchStudioKind('slave'); $('studioSkuSelect').value = sku; loadStudioSku(sku); }
         function loadStudioSku(sku, silent) {
@@ -4362,33 +4626,10 @@
             });
             return { layout, vals, rows: [], extras, _printName: slaveFileBase(f.slave.sku, f.slave.asin) };
         }
-        async function printAllStudioPoCartons() {
+        function printAllStudioPoCartons() {
             const ctx = studioPoContext();
             if (!ctx) { toast('Choose a PO first', true); return; }
-            const { pd, order } = ctx;
-            const manualLayout = labels.doc.layouts.find(l => l.id === state.studioLayout && l.kind === 'master') || null;
-            const extraInputs = Object.assign({}, state.studioMasterInputs);
-            delete extraInputs.total; delete extraInputs.boxno; delete extraInputs.boxcount;
-            const list = [];
-            pd.entries.forEach(entry => {
-                const built = studioEntryBuild(order, entry);
-                const layout = manualLayout || SarvLabels.choose(labels.doc, 'master', built.parent.parentSku, built.parent.brand);
-                entry.boxes.forEach((qty, i) => {
-                    const inputs = Object.assign({
-                        po: order.poNumber || '',
-                        shipto: order.shipToCode || ''
-                    }, extraInputs, {
-                        total: String(qty),
-                        boxno: String(entry.startNo + i),
-                        boxcount: String(pd.totalBoxes)
-                    });
-                    const vals = SarvLabels.values({ slave: {}, parent: built.parent, order, inputs });
-                    list.push({ layout, vals, rows: built.rows, extras: [], _printName: poFileBase(order) });
-                });
-            });
-            if (!list.length) { toast('This PO has no master cartons to print', true); return; }
-            if (list.length > 50 && !(await askConfirm(list.length + ' master carton labels will print for PO ' + poPrefixed(order) + '. Continue?'))) return;
-            printLabels(list);
+            openStickerPrintModal({ kind: 'master', order: ctx.order, fromStudio: true });
         }
         const hasQr = layout => layout.els.some(e => e.type === 'qr');
         let qrAsked = false;
@@ -4599,7 +4840,7 @@
         // layout + values of one queued SKU (the queue keeps its own copy of the SKU as it was ordered)
         function queueSource(it, useRuleLayout) {
             const f = findSlave(it.sku), order = it._order || state.orders.find(o => o.poNumber === it.poNumber) || { poNumber: it.poNumber, poSequence: it.poSequence || '' };
-            const parent = Object.assign({}, f ? f.parent : {}, { brand: it.brand || (f && f.parent.brand) || 'SARV', hsn: it.hsn, stdPackingQty: it.stdPackingQty, size: it.size || (f && f.parent.size) || '' });
+            const parent = Object.assign({}, f ? f.parent : {}, { brand: (f && f.parent.brand) || it.brand || 'SARV', hsn: (f && f.parent.hsn) || it.hsn, stdPackingQty: (f && parseInt(f.parent.stdPackingQty, 10) >= 1) ? parseInt(f.parent.stdPackingQty, 10) : it.stdPackingQty, size: (f && f.parent.size) || it.size || '' });
             if (it.parentSku) parent.parentSku = it.parentSku;
             const slave = { sku: it.sku, asin: it.asin, color: it.color, title: it.title, mrp: it.mrp, sp: it.sp, custom: it.custom || {} };
             const layout = (!useRuleLayout && labels.doc.layouts.find(l => l.id === state.queueLayout && l.kind === 'slave'))
@@ -4944,7 +5185,7 @@
                             parentSku: it.parentSku || parent.parentSku || '-',
                             color: it.color || (slave && slave.color) || '-',
                             hsn: it.hsn || parent.hsn || '-',
-                            stdQty: Math.max(1, parseInt(it.stdPackingQty || parent.stdPackingQty, 10) || 1),
+                            stdQty: Math.max(1, parseInt(parent.stdPackingQty || it.stdPackingQty, 10) || 1),
                             totalQty: 0,
                             poMap: new Map()
                         });
@@ -5140,7 +5381,7 @@
                 const found = findSlave(it.sku);
                 const parent = (found && found.parent) || findParent(it.parentSku) || {};
                 const slave = found && found.slave;
-                const stdQty = Math.max(1, parseInt(it.stdPackingQty || parent.stdPackingQty, 10) || 1);
+                const stdQty = Math.max(1, parseInt(parent.stdPackingQty || it.stdPackingQty, 10) || 1);
                 const poQty = parseInt(it.qty, 10) || 0;
                 const full = Math.floor(poQty / stdQty), rem = poQty % stdQty;
                 const pr = planMap[it.parentSku];
@@ -6887,7 +7128,7 @@
                     const found = findSlave(it.sku);
                     const par = (found && found.parent) || findParent(it.parentSku) || {};
                     const slv = found && found.slave;
-                    const std = Math.max(1, parseInt(it.stdPackingQty || par.stdPackingQty, 10) || 1);
+                    const std = Math.max(1, parseInt(par.stdPackingQty || it.stdPackingQty, 10) || 1);
                     const full = Math.floor(qty / std);
                     const itemInfo = {
                         sku: it.sku,

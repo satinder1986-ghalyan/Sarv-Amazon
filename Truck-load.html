@@ -2445,7 +2445,7 @@
         const parent = AMZ.parents[parentSku] || {};
         return {
           parentSku, items,
-          std: Math.max(1, parseInt(items[0].stdPackingQty || parent.stdPackingQty, 10) || 1),
+          std: Math.max(1, parseInt(parent.stdPackingQty || items[0].stdPackingQty, 10) || 1),
           box: items[0].outerBox || parent.outerBox || '',   // filled later on the Parent = used too
           kg: amzKg(parent.wt),
           total: items.reduce((t, i) => t + parseInt(i.qty, 10), 0)
