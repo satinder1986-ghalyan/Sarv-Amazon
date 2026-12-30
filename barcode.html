@@ -1,8 +1,19 @@
 <!DOCTYPE html>
 <html lang="en" class="h-full">
 <head><script src="sync-button.js?v=20261208a" defer></script>    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Amazon Barcode</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>SARV Barcode</title>
+    <!-- PWA / Native App Support -->
+    <link rel="manifest" href="manifest.json?v=sarv1">
+    <meta name="theme-color" content="#007AFF" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="SARV Barcode">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=sarv1">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=sarv1">
+    <script src="pwa-native.js?v=20261230a" defer></script>
     <!-- Default Light Mode unless user explicitly picked Dark Mode (sarv_theme === 'dark') -->
     <script>try { if (localStorage.getItem('sarv_theme') === 'dark') document.documentElement.classList.add('dark'); else document.documentElement.classList.remove('dark'); } catch (e) {}</script>
     <script src="date-dmy.js"></script>
@@ -844,6 +855,7 @@
             </div>
             <p class="fe" id="appLoginErr"></p>
             <button type="button" id="appLoginBtn" onclick="submitAppLogin()" class="w-full bg-ios-blue text-white py-2.5 rounded-xl text-xs font-bold shadow-sm hover:opacity-90 transition"><i class="fa-solid fa-right-to-bracket mr-1"></i> Open Software</button>
+            <button type="button" id="pwaInstallBtnLogin" onclick="triggerPwaInstall()" class="pwa-install-btn"><i class="fa-solid fa-download"></i><span>Install App</span></button>
             <p id="appLoginSyncNote" class="text-[11px] text-center text-slate-400">Connecting to server users...</p>
         </div>
     </div>
@@ -859,6 +871,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 md:hidden">
+                    <button type="button" id="pwaInstallBtnHdr" onclick="triggerPwaInstall()" title="Install App" aria-label="Install App" class="pwa-hdr-install hidden"><i class="fa-solid fa-download"></i><span>Install</span></button>
                     <button onclick="reloadAll(true)" title="Read the data again" aria-label="Refresh" class="w-9 h-9 rounded-full bg-slate-200/60 dark:bg-neutral-800 flex items-center justify-center text-slate-700 dark:text-slate-200"><i class="fa-solid fa-rotate dbSpin"></i></button>
                     <button onclick="toggleDarkMode()" title="Dark / Light" aria-label="Dark / Light" class="w-9 h-9 rounded-full bg-slate-200/60 dark:bg-neutral-800 flex items-center justify-center text-slate-700 dark:text-amber-400 transition">
                         <i class="fa-solid fa-moon dark:hidden"></i><i class="fa-solid fa-sun hidden dark:inline"></i>
