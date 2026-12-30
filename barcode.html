@@ -476,7 +476,7 @@
             #adminModal input:not([type=checkbox]):not([type=radio]), #adminModal select,
             #waModal input:not([type=checkbox]):not([type=radio]), #waModal select,
             #dispatchModal input, #dispatchModal select,
-            #scanPackModal input, #pipePinModal input,
+            #scanPackModal input, #pipePinModal input, #catalogModal select,
             #appLoginGate input { font-size: 16px !important; }
 
             .fl, .fe, .fh,
@@ -485,15 +485,16 @@
             #parentModal .text-\[10px\], #parentModal .text-\[11px\],
             #slaveModal .text-\[10px\], #slaveModal .text-\[11px\] { font-size: 12px !important; }
 
-            main button, header button, #poModal button, #parentModal button, #slaveModal button, #planningModal button, #poReportModal button, #adminModal button, #waModal button, #dispatchModal button, #scanPackModal button, #pipePinModal button { min-height: 36px; min-width: 36px; }
+            main button, header button, #poModal button, #parentModal button, #slaveModal button, #planningModal button, #poReportModal button, #adminModal button, #waModal button, #dispatchModal button, #scanPackModal button, #pipePinModal button, #catalogModal button { min-height: 36px; min-width: 36px; }
 
-            #poModal, #parentModal, #slaveModal, #planningModal, #poReportModal, #adminModal, #waModal, #dispatchModal, #scanPackModal, #pipePinModal { padding: 8px !important; }
-            #poModal > div, #parentModal > div, #slaveModal > div, #planningModal > div, #poReportModal > div, #adminModal > div, #waModal > div, #dispatchModal > div, #scanPackModal > div, #pipePinModal > div { max-height: calc(100vh - 16px) !important; max-height: calc(100dvh - 16px) !important; }
+            #poModal, #parentModal, #slaveModal, #planningModal, #poReportModal, #adminModal, #waModal, #dispatchModal, #scanPackModal, #pipePinModal, #catalogModal { padding: 8px !important; }
+            #poModal > div, #parentModal > div, #slaveModal > div, #planningModal > div, #poReportModal > div, #adminModal > div, #waModal > div, #dispatchModal > div, #scanPackModal > div, #pipePinModal > div, #catalogModal > div { max-height: calc(100vh - 16px) !important; max-height: calc(100dvh - 16px) !important; }
             body:has(#poModal:not(.hidden)) #sarvAppBack, body:has(#parentModal:not(.hidden)) #sarvAppBack,
             body:has(#slaveModal:not(.hidden)) #sarvAppBack, body:has(#planningModal:not(.hidden)) #sarvAppBack,
             body:has(#poReportModal:not(.hidden)) #sarvAppBack, body:has(#pipePinModal:not(.hidden)) #sarvAppBack,
             body:has(#adminModal:not(.hidden)) #sarvAppBack, body:has(#waModal:not(.hidden)) #sarvAppBack,
-            body:has(#dispatchModal:not(.hidden)) #sarvAppBack, body:has(#scanPackModal:not(.hidden)) #sarvAppBack { display: none !important; }
+            body:has(#dispatchModal:not(.hidden)) #sarvAppBack, body:has(#scanPackModal:not(.hidden)) #sarvAppBack,
+            body:has(#catalogModal:not(.hidden)) #sarvAppBack { display: none !important; }
 
             /* long SKUs wrap instead of ending in "..." */
             #parentCardsContainer .truncate, #poSlavesContainer .truncate { white-space: normal; word-break: break-all; }
@@ -655,7 +656,7 @@
             #admMatrixPane .adm-tbl th, #admMatrixPane .adm-tbl td { padding: 6px 5px; font-size: 11px; }
         }
     </style>
-<link rel="stylesheet" href="tw/barcode.css?v=1772f177" data-tw><script src="tw-guard.js?v=bf855758" defer data-tw-guard></script>
+<link rel="stylesheet" href="tw/barcode.css?v=1772f177" data-tw><script src="tw-guard.js?v=20261230a" defer data-tw-guard></script>
     <style id="lightThemeFix">
         /* Pure White & Colorful iOS Light Theme (Locked AFTER tw/barcode.css)
            - Crisp pure #FFFFFF white base, zero black buttons or dull grey surfaces
@@ -747,8 +748,30 @@
         html:not(.dark) #nav-truck i { color: #EA580C; }
         html:not(.dark) #nav-settings i { color: #475569; }
         html:not(.dark) #nav-planning i { color: #DB2777; }
+        html:not(.dark) #nav-catalog i { color: #0D9488; }
         html:not(.dark) #nav-whatsapp i { color: #16A34A; }
         html:not(.dark) #nav-admin i { color: #6D28D9; }
+        /* Catalog PDF Modal & 4-per-page Card Preview */
+        .cat-dlg { max-width: 900px; width: 100%; max-height: 92vh; }
+        .cat-page { background: #FFFFFF; color: #0F172A; border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 14px 16px 12px; box-shadow: 0 6px 22px rgba(15,23,42,.08); display: flex; flex-direction: column; gap: 10px; max-width: 720px; margin: 0 auto; }
+        .cat-page-hdr { border-bottom: 2px solid #007AFF; padding-bottom: 6px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+        .cat-brand { font-size: 16px; font-weight: 900; letter-spacing: .06em; color: #0F172A; line-height: 1.2; }
+        .cat-parent { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 800; color: #007AFF; text-transform: uppercase; letter-spacing: .04em; }
+        .cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .cat-card { background: #FFFFFF; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 7px; overflow: hidden; }
+        .cat-img-wrap { width: 100%; aspect-ratio: 1 / 1; background: #FFFFFF; border-radius: 8px; border: 1px solid #E2E8F0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .cat-img-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+        .cat-meta { display: flex; flex-direction: column; gap: 3px; font-size: 11px; line-height: 1.3; color: #0F172A; }
+        .cat-asin { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 800; color: #007AFF; }
+        .cat-sku { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 800; color: #0F172A; word-break: break-all; }
+        .cat-title { font-size: 10.5px; color: #334155; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .cat-mrp { font-size: 12.5px; font-weight: 900; color: #0F172A; margin-top: 2px; padding-top: 3px; border-top: 1px dashed #CBD5E1; text-decoration: none !important; }
+        .cat-page-ftr { border-top: 1px solid #CBD5E1; padding-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 800; color: #007AFF; }
+        .cat-page-ftr span.pg { color: #64748B; font-weight: 700; font-size: 10px; }
+        .cat-page-sep { text-align: center; font-size: 10px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: .06em; }
+        @media screen and (max-width: 560px) {
+            .cat-grid { grid-template-columns: 1fr; }
+        }
         /* Contrast Guard: Readable dark ink everywhere on light surfaces, NEVER white text on white base */
         html:not(.dark) header .text-slate-400,
         html:not(.dark) main .text-slate-400:not(#thermalLabelContainer *),
@@ -1084,6 +1107,7 @@
         <button onclick="openTruckLoad()" id="nav-truck" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition" title="Truck Load Calculator"><i class="fa-solid fa-truck-ramp-box text-base"></i><span class="text-[10px] font-semibold mt-0.5">Truck Load</span></button>
         <button onclick="switchTab('settings')" id="nav-settings" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"><i class="fa-solid fa-sliders text-base"></i><span class="text-[10px] font-semibold mt-0.5">Settings</span></button>
         <button onclick="openPlanningModal()" id="nav-planning" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition" title="PO Packing Planning (PDF / Excel)"><i class="fa-solid fa-clipboard-list text-base"></i><span class="text-[10px] font-semibold mt-0.5">Planning</span></button>
+        <button onclick="openCatalogModal()" id="nav-catalog" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition" title="Parent-wise Product Catalog PDF"><i class="fa-solid fa-book-open text-base"></i><span class="text-[10px] font-semibold mt-0.5">Catalog</span></button>
         <button onclick="openWaModal()" id="nav-whatsapp" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition" title="WhatsApp Web &amp; Contacts / Groups"><i class="fa-brands fa-whatsapp text-base"></i><span class="text-[10px] font-semibold mt-0.5">WhatsApp</span></button>
         <button onclick="openAdminModal()" id="nav-admin" class="tab-nav-btn flex flex-col items-center px-3 py-1 rounded-2xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition" title="Admin &amp; User Settings"><i class="fa-solid fa-user-shield text-base"></i><span class="text-[10px] font-semibold mt-0.5">Admin</span></button>
     </nav>
@@ -1990,6 +2014,54 @@
         </div>
     </div>
 
+    <!-- MODAL 10: PARENT-WISE PRODUCT CATALOG PDF (4 CARDS PER PAGE) -->
+    <div id="catalogModal" class="fixed inset-0 z-50 hidden bg-black/60 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="cat-dlg bg-white dark:bg-ios-darkCard rounded-3xl flex flex-col shadow-2xl border border-slate-200/80 dark:border-neutral-800 overflow-hidden">
+            <div class="p-4 border-b border-slate-200/60 dark:border-neutral-800 flex items-center justify-between bg-slate-50/50 dark:bg-neutral-800/40">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-ios-blue/10 text-ios-blue flex items-center justify-center font-bold"><i class="fa-solid fa-book-open"></i></div>
+                    <div>
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white">PRODUCT CATALOG (PDF)</h3>
+                        <p class="text-[11px] text-slate-500">Select a Parent SKU to view &amp; download 4-card per page catalog PDF</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('catalogModal')" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-200/60 dark:bg-neutral-800 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
+                <div class="flex flex-wrap gap-3" style="align-items:flex-end;">
+                    <div class="flex-1" style="min-width:220px;">
+                        <label for="catParentSelect" class="fl">SELECT PARENT SKU <i class="req">*</i></label>
+                        <select id="catParentSelect" onchange="selectCatalogParent(this.value)" class="fx font-bold"></select>
+                    </div>
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer pb-2">
+                        <input type="checkbox" id="catIncludeInactive" onchange="renderCatalogPreview()" class="adm-chk">
+                        <span>Include Deactive SKUs</span>
+                    </label>
+                </div>
+                <div id="catMetaBar" class="hidden bg-slate-100/80 dark:bg-neutral-800/60 rounded-2xl p-3 border border-slate-200/60 dark:border-neutral-700 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+                <div id="catPdfPreview" class="hidden bg-slate-100/80 dark:bg-neutral-800/60 rounded-2xl p-3 border border-slate-200/70 dark:border-neutral-700 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span id="catPreviewMeta" class="text-xs font-bold text-slate-800 dark:text-white">PDF Preview</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <a id="catPreviewTab" href="#" target="_blank" rel="noopener" class="adm-btn"><i class="fa-solid fa-up-right-from-square"></i> Open Fullscreen</a>
+                            <button type="button" onclick="downloadCatalogPDF()" class="adm-btn primary"><i class="fa-solid fa-file-pdf"></i> Download PDF</button>
+                            <button type="button" onclick="closeCatalogPdfPreview()" class="adm-btn danger">Close Preview</button>
+                        </div>
+                    </div>
+                    <iframe id="catPdfFrame" title="Catalog PDF Preview" class="w-full rounded-xl border border-slate-300 dark:border-neutral-700" style="height:520px;background:#fff"></iframe>
+                </div>
+                <div id="catPreviewWrap" class="space-y-4"></div>
+            </div>
+            <div class="p-4 border-t border-slate-200/60 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50 dark:bg-neutral-800/40">
+                <button type="button" onclick="closeModal('catalogModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500">Close</button>
+                <div id="catActions" class="hidden flex items-center gap-2 ml-auto flex-wrap">
+                    <button type="button" id="catPreviewBtn" onclick="previewCatalogPDF()" class="adm-btn primary px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-eye"></i> Preview PDF</button>
+                    <button type="button" id="catPdfBtn" onclick="downloadCatalogPDF()" class="bg-ios-blue text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-sm hover:opacity-95 transition flex items-center gap-1.5"><i class="fa-solid fa-file-pdf"></i> Download Catalog PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <datalist id="dlBrands"></datalist>
     <datalist id="dlPackTypes"></datalist>
     <div id="toast" class="ios-toast hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-white text-slate-900 text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-lg max-w-[92vw]"></div>
@@ -2507,7 +2579,7 @@
             if (document.visibilityState === 'visible' && DB.loaded && !anyModalOpen() && (!DB.at || Date.now() - new Date(DB.at).getTime() > 60000)) reloadAll(false);
         });
         window.addEventListener('online', () => { if (DB.offline) reloadAll(false); });
-        const anyModalOpen = () => ['poModal', 'poReportModal', 'parentModal', 'slaveModal', 'shipModal', 'planningModal', 'adminModal', 'waModal', 'dispatchModal', 'scanPackModal', 'pipePinModal', 'stickerPrintModal'].some(id => !$(id).classList.contains('hidden')) || !!(window.SarvDesigner && SarvDesigner.isOpen());
+        const anyModalOpen = () => ['poModal', 'poReportModal', 'parentModal', 'slaveModal', 'shipModal', 'planningModal', 'catalogModal', 'adminModal', 'waModal', 'dispatchModal', 'scanPackModal', 'pipePinModal', 'stickerPrintModal'].some(id => !$(id).classList.contains('hidden')) || !!(window.SarvDesigner && SarvDesigner.isOpen());
 
         function toggleDarkMode() {
             const isDark = document.documentElement.classList.toggle('dark');
@@ -2697,6 +2769,7 @@
         function closeModal(id) {
             if (id === 'scanPackModal' && typeof stopScanCamera === 'function') stopScanCamera();
             if (id === 'waModal' && typeof stopWaLocalPoll === 'function') stopWaLocalPoll();
+            if (id === 'catalogModal' && typeof closeCatalogPdfPreview === 'function') closeCatalogPdfPreview();
             $(id).classList.add('hidden');
         }
         function setErr(id, msg) { const e = $(id + 'Err'), f = $(id); if (e) e.textContent = msg || ''; if (f) f.classList.toggle('bad', !!msg); return !msg; }
@@ -6178,49 +6251,22 @@
             if (!uname) { err.textContent = 'Enter username (alphabets only).'; $('admLoginUser').focus(); return; }
             if (!/^\d{4}$/.test(pass)) { err.textContent = 'Enter a valid 4-digit password.'; $('admLoginPass').focus(); return; }
             const u = ADM_STATE.users.find(x => x.username === uname);
-            if (!u) { err.textContent = 'User "' + uname + '" not found.'; return; }
-            if (!u.active) { err.textContent = 'User "' + uname + '" is inactive. Contact Admin.'; return; }
+            if (!u) { err.textContent = 'User "' + uname + '" not found.'; $('admLoginUser').focus(); return; }
+            if (!u.active) { err.textContent = 'User "' + uname + '" is inactive.'; return; }
+            if (u.role !== 'ADMIN') { err.textContent = 'Only an Admin user can open Admin Settings.'; return; }
             if (u.password !== pass) { err.textContent = 'Wrong password for "' + uname + '".'; $('admLoginPass').select(); return; }
-            const canAdmin = u.role === 'ADMIN' || !!(ADM_STATE.matrix[u.role] && ADM_STATE.matrix[u.role].admin_panel);
-            if (!canAdmin) { err.textContent = roleLabel(u.role) + ' role does not have Admin Panel access.'; return; }
             err.textContent = '';
             ADM_STATE.unlocked = true;
-            ADM_STATE.activeUser = u.username;
-            saveActiveLocalUser();
-            applyUserPermissions();
             paintAdminView();
-            toast('Welcome ' + u.username + ' (' + roleLabel(u.role) + ')');
         }
         function lockAdminPanel() {
             ADM_STATE.unlocked = false;
-            ADM_STATE.revealAll = false;
-            ADM_STATE.revealed = {};
             ADM_STATE.resetTarget = '';
             paintAdminView();
         }
         function switchAdminTab(tab) {
-            ADM_STATE.tab = (tab === 'matrix' || tab === 'logs') ? tab : 'users';
+            ADM_STATE.tab = tab === 'matrix' ? 'matrix' : tab === 'logs' ? 'logs' : 'users';
             paintAdminView();
-        }
-        async function loadAdminLogs() {
-            const tbody = $('admLogsTbody'); if (!tbody) return;
-            const kind = $('admLogKind') ? $('admLogKind').value : '';
-            tbody.innerHTML = '<tr><td colspan="6" class="adm-c adm-note">Loading activity logs...</td></tr>';
-            try {
-                const res = await rpc('amz_log_list', { p_limit: 120, p_kind: kind || null });
-                const rows = Array.isArray(res && res.rows) ? res.rows : [];
-                if (!rows.length) { tbody.innerHTML = '<tr><td colspan="6" class="adm-c adm-note">No activity logs found.</td></tr>'; return; }
-                tbody.innerHTML = rows.map(r => `<tr>
-                    <td class="whitespace-nowrap font-mono text-[11px] text-slate-500">${esc(whenTxt(r.at))}</td>
-                    <td class="font-bold text-ios-blue">${esc(r.who || '-')}</td>
-                    <td><span class="adm-badge def">${esc(r.kind || '-')}</span></td>
-                    <td class="font-semibold">${esc(r.action || '-')}</td>
-                    <td class="font-mono font-bold">${esc(r.itemKey || '-')}</td>
-                    <td class="text-[11px] text-slate-500">${esc(r.detail || '-')}</td>
-                </tr>`).join('');
-            } catch (e) {
-                tbody.innerHTML = '<tr><td colspan="6" class="adm-c adm-note">' + esc(e.missing ? 'Run sql/10_advanced_features.sql in Supabase SQL Editor to enable Activity Logs.' : errText(e)) + '</td></tr>';
-            }
         }
         function fillRandomPin(inputId) {
             const el = $(inputId); if (!el) return;
@@ -6228,113 +6274,69 @@
             el.focus();
         }
         function createAdminUser() {
-            $('admNewUserErr').textContent = '';
-            $('admNewPassErr').textContent = '';
-            const uname = $('admNewUser').value.replace(/[^A-Za-z]/g, '').toUpperCase();
-            const pass = $('admNewPass').value.replace(/\D/g, '').slice(0, 4);
-            const role = $('admNewRole').value;
-            const active = $('admNewActive').checked;
-            let ok = true;
-            if (!uname) { $('admNewUserErr').textContent = 'Username required (alphabets only)'; ok = false; }
-            else if (!/^[A-Z]+$/.test(uname)) { $('admNewUserErr').textContent = 'Only alphabets allowed (A-Z)'; ok = false; }
-            else if (ADM_STATE.users.some(u => u.username === uname)) { $('admNewUserErr').textContent = 'Username already exists'; ok = false; }
-            if (!/^\d{4}$/.test(pass)) { $('admNewPassErr').textContent = 'Password must be exactly 4 digits'; ok = false; }
-            if (!ok) return;
-            ADM_STATE.users.push({ username: uname, password: pass, role: ADM_ROLES.some(r => r.key === role) ? role : 'VIEW_ONLY', active: !!active, isDefault: false, createdAt: new Date().toISOString() });
-            saveAdminUsers();
-            $('admNewUser').value = '';
-            $('admNewPass').value = '';
-            $('admNewActive').checked = true;
-            toast('User ' + uname + ' created (' + roleLabel(role) + ')');
+            const uEl = $('admNewUser'), pEl = $('admNewPass'), rEl = $('admNewRole'), aEl = $('admNewActive');
+            const uErr = $('admNewUserErr'), pErr = $('admNewPassErr');
+            if (uErr) uErr.textContent = ''; if (pErr) pErr.textContent = '';
+            const username = (uEl.value || '').replace(/[^A-Za-z]/g, '').toUpperCase();
+            const password = (pEl.value || '').replace(/\D/g, '').slice(0, 4);
+            const role = ADM_ROLES.some(r => r.key === rEl.value) ? rEl.value : 'VIEW_ONLY';
+            const active = !!(aEl && aEl.checked);
+            if (!username) { if (uErr) uErr.textContent = 'Username required (letters only).'; uEl.focus(); return; }
+            if (ADM_STATE.users.some(x => x.username === username)) { if (uErr) uErr.textContent = 'User already exists.'; uEl.focus(); return; }
+            if (!/^\d{4}$/.test(password)) { if (pErr) pErr.textContent = 'Enter exactly 4 digits.'; pEl.focus(); return; }
+            ADM_STATE.users.push({ username, password, role, active, isDefault: false, createdAt: new Date().toISOString() });
+            saveAdminUsers(true);
+            uEl.value = ''; pEl.value = ''; rEl.value = 'VIEW_ONLY'; if (aEl) aEl.checked = true;
+            toast('User ' + username + ' created');
             paintAdminView();
         }
         function toggleRevealAllPins() {
             ADM_STATE.revealAll = !ADM_STATE.revealAll;
-            if (!ADM_STATE.revealAll) ADM_STATE.revealed = {};
+            const b = $('admRevealAllBtn');
+            if (b) b.innerHTML = ADM_STATE.revealAll ? '<i class="fa-solid fa-eye-slash"></i> Hide All Passwords' : '<i class="fa-solid fa-eye"></i> Show All Passwords';
             renderAdminUsers();
         }
-        function toggleOnePin(uname) {
-            ADM_STATE.revealed[uname] = !ADM_STATE.revealed[uname];
+        function toggleRevealPin(username) {
+            ADM_STATE.revealed[username] = !ADM_STATE.revealed[username];
             renderAdminUsers();
         }
-        function renderAdminUsers() {
-            const tbody = $('admUsersTbody'); if (!tbody) return;
-            const q = String(($('admUserSearch') || {}).value || '').trim().toUpperCase();
-            const allBtn = $('admRevealAllBtn');
-            if (allBtn) allBtn.innerHTML = ADM_STATE.revealAll ? '<i class="fa-solid fa-eye-slash"></i> Hide All Passwords' : '<i class="fa-solid fa-eye"></i> Show All Passwords';
-            const list = ADM_STATE.users.filter(u => !q || u.username.includes(q) || roleLabel(u.role).toUpperCase().includes(q));
-            if (!list.length) {
-                tbody.innerHTML = '<tr><td colspan="5" class="adm-c adm-note">No matching user found.</td></tr>';
-                return;
-            }
-            tbody.innerHTML = list.map(u => {
-                const shown = ADM_STATE.revealAll || !!ADM_STATE.revealed[u.username];
-                const isCur = u.username === ADM_STATE.activeUser;
-                const U = ja(u.username);
-                const roleSel = u.isDefault
-                    ? `<span class="font-bold text-ios-blue">${esc(roleLabel(u.role))}</span>`
-                    : `<select class="fx font-bold" style="padding:5px 8px;min-width:140px;" onchange="changeAdminUserRole(${U}, this.value)">${ADM_ROLES.map(r => `<option value="${esc(r.key)}"${r.key === u.role ? ' selected' : ''}>${esc(r.label)}</option>`).join('')}</select>`;
-                return `<tr>
-                    <td>
-                        <div class="flex items-center gap-2">
-                            <span class="adm-avatar">${esc(u.username.slice(0, 1))}</span>
-                            <div>
-                                <span class="font-mono font-bold text-slate-900 dark:text-white">${esc(u.username)}</span>
-                                ${u.isDefault ? '<span class="adm-badge def">Default</span>' : ''}
-                                ${isCur ? '<span class="adm-badge cur">Active Now</span>' : ''}
-                            </div>
-                        </div>
-                    </td>
-                    <td>${roleSel}</td>
-                    <td>
-                        <div class="adm-pw-row">
-                            <span class="adm-pw">${shown ? esc(u.password) : '••••'}</span>
-                            <button type="button" class="adm-btn" onclick="toggleOnePin(${U})" title="${shown ? 'Hide password' : 'Show password'}"><i class="fa-solid ${shown ? 'fa-eye-slash' : 'fa-eye'}"></i></button>
-                        </div>
-                    </td>
-                    <td class="adm-c">
-                        <button type="button" class="adm-pill ${u.active ? 'on' : 'off'}" ${u.isDefault ? 'disabled title="Default ADMIN cannot be deactivated"' : `onclick="toggleAdminUserActive(${U})"`}>
-                            <i class="fa-solid ${u.active ? 'fa-circle-check' : 'fa-circle-xmark'}"></i> ${u.active ? 'ACTIVE' : 'INACTIVE'}
-                        </button>
-                    </td>
-                    <td>
-                        <div class="adm-act-row">
-                            <button type="button" class="adm-btn" onclick="openResetUserPin(${U})" title="Reset 4-digit password"><i class="fa-solid fa-key"></i> Reset</button>
-                            ${!isCur && u.active ? `<button type="button" class="adm-btn" onclick="switchActiveLocalUser(${U})" title="Switch active user to test access"><i class="fa-solid fa-right-left"></i> Use</button>` : ''}
-                            ${u.isDefault ? '' : `<button type="button" class="adm-btn danger" onclick="deleteAdminUser(${U})" title="Delete user"><i class="fa-solid fa-trash"></i></button>`}
-                        </div>
-                    </td>
-                </tr>`;
-            }).join('');
-            const rBox = $('admResetPinBox');
-            if (rBox) rBox.classList.toggle('hidden', !ADM_STATE.resetTarget);
-        }
-        function changeAdminUserRole(uname, newRole) {
-            const u = ADM_STATE.users.find(x => x.username === uname); if (!u || u.isDefault) return;
-            if (!ADM_ROLES.some(r => r.key === newRole)) return;
-            u.role = newRole;
-            saveAdminUsers();
-            applyUserPermissions();
-            paintAdminView();
-            toast(u.username + ' role changed to ' + roleLabel(newRole));
-        }
-        function toggleAdminUserActive(uname) {
-            const u = ADM_STATE.users.find(x => x.username === uname); if (!u || u.isDefault) return;
+        function toggleAdminUserActive(username) {
+            const u = ADM_STATE.users.find(x => x.username === username);
+            if (!u || u.isDefault) return;
             u.active = !u.active;
-            if (!u.active && ADM_STATE.activeUser === uname) ADM_STATE.activeUser = 'ADMIN';
-            saveAdminUsers(); saveActiveLocalUser();
+            if (!u.active && ADM_STATE.activeUser === u.username) { ADM_STATE.activeUser = 'ADMIN'; saveActiveLocalUser(); }
+            saveAdminUsers(true);
             applyUserPermissions();
             paintAdminView();
-            toast(u.username + (u.active ? ' activated' : ' deactivated'));
         }
-        function openResetUserPin(uname) {
-            const u = ADM_STATE.users.find(x => x.username === uname); if (!u) return;
-            ADM_STATE.resetTarget = uname;
-            $('admResetUserLbl').textContent = uname;
+        function changeAdminUserRole(username, role) {
+            const u = ADM_STATE.users.find(x => x.username === username);
+            if (!u || u.isDefault || !ADM_ROLES.some(r => r.key === role)) return;
+            u.role = role;
+            saveAdminUsers(true);
+            applyUserPermissions();
+            paintAdminView();
+            toast(username + ' role set to ' + roleLabel(role));
+        }
+        function switchActiveUser(username) {
+            const u = ADM_STATE.users.find(x => x.username === username && x.active);
+            if (!u) { toast('User is inactive or not found.', true); return; }
+            ADM_STATE.activeUser = u.username;
+            saveActiveLocalUser();
+            applyUserPermissions();
+            renderAll();
+            paintAdminView();
+            toast('Switched active user to ' + u.username);
+        }
+        function openResetUserPin(username) {
+            const u = ADM_STATE.users.find(x => x.username === username);
+            if (!u) return;
+            ADM_STATE.resetTarget = username;
+            $('admResetUserLbl').textContent = username;
             $('admResetPinInput').value = '';
             $('admResetPinErr').textContent = '';
             $('admResetPinBox').classList.remove('hidden');
-            setTimeout(() => $('admResetPinInput').focus(), 20);
+            setTimeout(() => $('admResetPinInput').focus(), 40);
         }
         function cancelResetUserPin() {
             ADM_STATE.resetTarget = '';
@@ -6342,99 +6344,137 @@
             $('admResetPinErr').textContent = '';
         }
         function saveResetUserPin() {
-            const uname = ADM_STATE.resetTarget;
-            const u = ADM_STATE.users.find(x => x.username === uname); if (!u) return;
-            const pass = $('admResetPinInput').value.replace(/\D/g, '').slice(0, 4);
-            if (!/^\d{4}$/.test(pass)) { $('admResetPinErr').textContent = 'Enter exactly 4 digits'; return; }
-            u.password = pass;
-            saveAdminUsers();
-            ADM_STATE.revealed[uname] = true;
+            const u = ADM_STATE.users.find(x => x.username === ADM_STATE.resetTarget);
+            if (!u) { cancelResetUserPin(); return; }
+            const pin = ($('admResetPinInput').value || '').replace(/\D/g, '').slice(0, 4);
+            if (!/^\d{4}$/.test(pin)) { $('admResetPinErr').textContent = 'Enter exactly 4 digits.'; $('admResetPinInput').focus(); return; }
+            u.password = pin;
+            saveAdminUsers(true);
             cancelResetUserPin();
             renderAdminUsers();
-            toast('Password reset for ' + uname + ' → ' + pass);
+            toast('Password updated for ' + u.username);
         }
-        function switchActiveLocalUser(uname) {
-            const u = ADM_STATE.users.find(x => x.username === uname && x.active); if (!u) return;
-            ADM_STATE.activeUser = u.username;
-            saveActiveLocalUser();
-            if (u.role !== 'ADMIN' && !(ADM_STATE.matrix[u.role] && ADM_STATE.matrix[u.role].admin_panel)) {
-                ADM_STATE.unlocked = false;
-                closeModal('adminModal');
-            }
-            applyUserPermissions();
-            renderSKUsTab(curQuery()); renderSavedOrdersTab(curQuery()); renderSettingsTab();
-            if (!$('adminModal').classList.contains('hidden')) paintAdminView();
-            toast('Switched to ' + u.username + ' (' + roleLabel(u.role) + ')');
-        }
-        async function deleteAdminUser(uname) {
-            const u = ADM_STATE.users.find(x => x.username === uname); if (!u || u.isDefault) return;
-            if (!(await askConfirm('Delete user "' + uname + '"?'))) return;
-            ADM_STATE.users = ADM_STATE.users.filter(x => x.username !== uname);
-            if (ADM_STATE.activeUser === uname) { ADM_STATE.activeUser = 'ADMIN'; saveActiveLocalUser(); }
-            if (ADM_STATE.resetTarget === uname) cancelResetUserPin();
-            saveAdminUsers();
+        async function deleteAdminUser(username) {
+            const u = ADM_STATE.users.find(x => x.username === username);
+            if (!u || u.isDefault) return;
+            if (!(await askConfirm('Delete user "' + username + '"?'))) return;
+            ADM_STATE.users = ADM_STATE.users.filter(x => x.username !== username);
+            if (ADM_STATE.activeUser === username) { ADM_STATE.activeUser = 'ADMIN'; saveActiveLocalUser(); }
+            saveAdminUsers(true);
             applyUserPermissions();
             paintAdminView();
-            toast('User ' + uname + ' deleted');
+            toast('User ' + username + ' deleted');
+        }
+        function renderAdminUsers() {
+            const tb = $('admUsersTbody'); if (!tb) return;
+            const q = ($('admUserSearch') ? $('admUserSearch').value : '').trim();
+            const list = ADM_STATE.users.filter(u => !q || hit(u.username + ' ' + roleLabel(u.role), q));
+            if (!list.length) {
+                tb.innerHTML = '<tr><td colspan="5" class="adm-c adm-note">No matching user found.</td></tr>';
+                return;
+            }
+            tb.innerHTML = list.map(u => {
+                const show = ADM_STATE.revealAll || !!ADM_STATE.revealed[u.username];
+                const isCur = u.username === ADM_STATE.activeUser;
+                const U = ja(u.username);
+                const roleOpts = ADM_ROLES.map(r => `<option value="${esc(r.key)}"${r.key === u.role ? ' selected' : ''}>${esc(r.label)}</option>`).join('');
+                return `<tr>
+                    <td>
+                        <div class="flex items-center gap-2">
+                            <span class="adm-avatar">${esc(u.username.slice(0, 1))}</span>
+                            <div>
+                                <span class="font-mono font-extrabold">${esc(u.username)}</span>
+                                ${u.isDefault ? '<span class="adm-badge def">DEFAULT</span>' : ''}
+                                ${isCur ? '<span class="adm-badge cur">ACTIVE</span>' : ''}
+                            </div>
+                        </div>
+                    </td>
+                    <td>${u.isDefault ? '<span class="font-bold">Admin</span>' : `<select onchange="changeAdminUserRole(${U}, this.value)" class="fx font-bold" style="padding:5px 8px;min-width:130px;">${roleOpts}</select>`}</td>
+                    <td>
+                        <span class="adm-pw-row">
+                            <span class="adm-pw">${show ? esc(u.password) : '••••'}</span>
+                            <button type="button" class="adm-mini" onclick="toggleRevealPin(${U})">${show ? 'Hide' : 'Show'}</button>
+                        </span>
+                    </td>
+                    <td class="adm-c"><button type="button" class="adm-pill ${u.active ? 'on' : 'off'}" ${u.isDefault ? 'disabled' : `onclick="toggleAdminUserActive(${U})"`}>${u.active ? 'Active' : 'Inactive'}</button></td>
+                    <td>
+                        <div class="adm-act-row">
+                            ${!isCur && u.active ? `<button type="button" class="adm-btn" onclick="switchActiveUser(${U})">Use</button>` : ''}
+                            <button type="button" class="adm-btn" onclick="openResetUserPin(${U})"><i class="fa-solid fa-key"></i> PIN</button>
+                            ${u.isDefault ? '' : `<button type="button" class="adm-btn danger" onclick="deleteAdminUser(${U})"><i class="fa-solid fa-trash"></i></button>`}
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
         }
         function renderAdminMatrix() {
-            const thead = $('admMatrixThead'), tbody = $('admMatrixTbody');
-            if (!thead || !tbody) return;
-            const roleCount = rKey => ADM_PERMS.filter(p => rKey === 'ADMIN' || !!(ADM_STATE.matrix[rKey] && ADM_STATE.matrix[rKey][p.key])).length;
-            thead.innerHTML = `<tr>
-                <th>Feature / Module</th>
-                ${ADM_ROLES.map(r => `<th class="adm-c">
-                    ${esc(r.label)}
-                    <span class="adm-role-cnt">${roleCount(r.key)} / ${ADM_PERMS.length}</span>
-                    ${r.key === 'ADMIN' ? '<span class="adm-note">Locked All</span>' : `<div class="flex items-center justify-center gap-1 mt-1"><button type="button" class="adm-mini" onclick="setRoleMatrixAll(${ja(r.key)}, true)">All</button><button type="button" class="adm-mini" onclick="setRoleMatrixAll(${ja(r.key)}, false)">None</button></div>`}
-                </th>`).join('')}
-            </tr>`;
-            let lastGrp = '', html = '';
-            ADM_PERMS.forEach(p => {
-                if (p.group !== lastGrp) {
-                    lastGrp = p.group;
-                    html += `<tr class="adm-grp-row"><td colspan="${ADM_ROLES.length + 1}">${esc(p.group)}</td></tr>`;
-                }
-                html += `<tr>
-                    <td class="font-semibold text-slate-800 dark:text-slate-200">${esc(p.label)}</td>
-                    ${ADM_ROLES.map(r => {
-                        const isAdm = r.key === 'ADMIN';
-                        const on = isAdm ? true : !!(ADM_STATE.matrix[r.key] && ADM_STATE.matrix[r.key][p.key]);
-                        return `<td class="adm-c"><input type="checkbox" class="adm-chk"${on ? ' checked' : ''}${isAdm ? ' disabled title="Admin always has full access"' : ` onchange="toggleRolePerm(${ja(r.key)}, ${ja(p.key)}, this.checked)"`} aria-label="${esc(p.label + ' for ' + r.label)}"></td>`;
-                    }).join('')}
-                </tr>`;
-            });
-            tbody.innerHTML = html;
+            const th = $('admMatrixThead'), tb = $('admMatrixTbody');
+            if (!th || !tb) return;
+            th.innerHTML = '<tr><th>Feature / Permission</th>' + ADM_ROLES.map(r => {
+                const cnt = ADM_PERMS.filter(p => r.key === 'ADMIN' || (ADM_STATE.matrix[r.key] && ADM_STATE.matrix[r.key][p.key])).length;
+                return `<th class="adm-c">${esc(r.label)}<span class="adm-role-cnt">${cnt}/${ADM_PERMS.length}</span></th>`;
+            }).join('') + '</tr>';
+            let lastGrp = '';
+            tb.innerHTML = ADM_PERMS.map(p => {
+                const grpRow = p.group !== lastGrp ? `<tr class="adm-grp-row"><td colspan="${ADM_ROLES.length + 1}">${esc(lastGrp = p.group)}</td></tr>` : '';
+                const cells = ADM_ROLES.map(r => {
+                    const isAdm = r.key === 'ADMIN';
+                    const checked = isAdm || !!(ADM_STATE.matrix[r.key] && ADM_STATE.matrix[r.key][p.key]);
+                    return `<td class="adm-c"><input type="checkbox" class="adm-chk" ${checked ? 'checked' : ''} ${isAdm ? 'disabled' : `onchange="toggleRoleMatrixPerm(${ja(r.key)}, ${ja(p.key)}, this.checked)"`}></td>`;
+                }).join('');
+                return grpRow + `<tr><td>${esc(p.label)}</td>${cells}</tr>`;
+            }).join('');
         }
-        function toggleRolePerm(roleKey, permKey, checked) {
+        function toggleRoleMatrixPerm(roleKey, permKey, checked) {
             if (roleKey === 'ADMIN') return;
             if (!ADM_STATE.matrix[roleKey]) ADM_STATE.matrix[roleKey] = {};
             ADM_STATE.matrix[roleKey][permKey] = !!checked;
-            saveAdminMatrix();
+            saveAdminMatrix(true);
             applyUserPermissions();
             renderAdminMatrix();
-        }
-        function setRoleMatrixAll(roleKey, val) {
-            if (roleKey === 'ADMIN') return;
-            if (!ADM_STATE.matrix[roleKey]) ADM_STATE.matrix[roleKey] = {};
-            ADM_PERMS.forEach(p => { ADM_STATE.matrix[roleKey][p.key] = !!val; });
-            saveAdminMatrix();
-            applyUserPermissions();
-            renderAdminMatrix();
-            toast(roleLabel(roleKey) + ': ' + (val ? 'all features enabled' : 'all features disabled'));
         }
         async function resetRoleMatrixDefault() {
-            if (!(await askConfirm('Reset the role access matrix back to default settings?'))) return;
+            if (!(await askConfirm('Reset all role permissions back to default?'))) return;
             ADM_STATE.matrix = defaultRoleMatrix();
-            saveAdminMatrix();
+            saveAdminMatrix(true);
             applyUserPermissions();
             renderAdminMatrix();
-            toast('Access matrix reset to default');
+            toast('Role matrix reset to default');
         }
-        // ensure defaults exist even if boot takes offline fallback path
-        initAdminUsers();
+        async function loadAdminLogs() {
+            const tb = $('admLogsTbody'); if (!tb) return;
+            const kind = $('admLogKind') ? $('admLogKind').value : '';
+            tb.innerHTML = '<tr><td colspan="6" class="adm-c adm-note">Loading activity logs...</td></tr>';
+            try {
+                const d = await rpc('amz_log_list', { p_limit: 120, p_kind: kind || null });
+                const rows = d.rows || [];
+                if (!rows.length) {
+                    tb.innerHTML = '<tr><td colspan="6" class="adm-c adm-note">No activity logs found.</td></tr>';
+                    return;
+                }
+                tb.innerHTML = rows.map(r => {
+                    let info = '';
+                    if (r.after && typeof r.after === 'object') {
+                        if (r.kind === 'ORDER') info = [r.after.status, r.after.ship_to_code, r.after.po_no].filter(Boolean).join(' · ');
+                        else if (r.kind === 'SLAVE') info = [r.after.asin, r.after.color, r.after.sp ? 'SP ₹' + r.after.sp : ''].filter(Boolean).join(' · ');
+                        else if (r.kind === 'PARENT') info = [r.after.brand, r.after.std_packing_qty ? 'STD ' + r.after.std_packing_qty : ''].filter(Boolean).join(' · ');
+                        else info = r.key || '';
+                    }
+                    return `<tr>
+                        <td class="font-mono text-[11px] whitespace-nowrap">${esc(whenTxt(r.at))}</td>
+                        <td class="font-bold">${esc(r.by || '-')}</td>
+                        <td><span class="adm-badge def">${esc(r.kind || '-')}</span></td>
+                        <td class="font-bold">${esc(r.action || '-')}</td>
+                        <td class="font-mono text-[11px]">${esc(r.key || '-')}</td>
+                        <td class="text-[11px]">${esc(info)}</td>
+                    </tr>`;
+                }).join('');
+            } catch (e) {
+                tb.innerHTML = `<tr><td colspan="6" class="adm-c adm-note">${esc(e.missing ? 'Run sql/10_advanced_features.sql in Supabase SQL Editor to enable Activity Log.' : errText(e))}</td></tr>`;
+            }
+        }
 
-        /* ── WHATSAPP APP / MAKE AUTOMATION / WEB & PO PDF SHARE ──────── */
+        /* ── WHATSAPP APP / LOCAL BRIDGE / MAKE AUTOMATION ─────────────── */
         const WA_KEY = 'sarv_amz_wa_targets_v1';
         const WA_MODE_KEY = 'sarv_amz_wa_mode_v1';
         const WA_MAKE_KEY = 'sarv_amz_wa_make_url_v1';
@@ -6443,210 +6483,15 @@
         const WA_AUTO_DISP_KEY = 'sarv_amz_wa_auto_disp_v1';
         const WA_STATE = {
             targets: lsGet(WA_KEY, []),
-            mode: (m => (m === 'web' || m === 'make' || m === 'local' ? m : 'app'))(lsGet(WA_MODE_KEY, 'app')),
-            makeUrl: lsGet(WA_MAKE_KEY, ''),
+            mode: lsGet(WA_MODE_KEY, 'app') || 'app',
+            makeUrl: lsGet(WA_MAKE_KEY, '') || '',
             localUrl: lsGet(WA_LOCAL_KEY, 'http://127.0.0.1:3080') || 'http://127.0.0.1:3080',
             autoPo: !!lsGet(WA_AUTO_PO_KEY, false),
             autoDispatch: !!lsGet(WA_AUTO_DISP_KEY, false),
-            shareOrderId: '', builtPdf: null
+            shareBuilt: null
         };
         if (!Array.isArray(WA_STATE.targets)) WA_STATE.targets = [];
-        function saveWaTargets() { lsSet(WA_KEY, WA_STATE.targets); syncAppSettingsToServer(); }
-        function saveWaMakeUrl(v) { WA_STATE.makeUrl = String(v || '').trim(); lsSet(WA_MAKE_KEY, WA_STATE.makeUrl); syncAppSettingsToServer(); }
-        function saveWaLocalUrl(v) { WA_STATE.localUrl = String(v || '').trim().replace(/\/+$/, '') || 'http://127.0.0.1:3080'; lsSet(WA_LOCAL_KEY, WA_STATE.localUrl); syncAppSettingsToServer(); }
-        function saveWaAutoFlags() {
-            WA_STATE.autoPo = !!($('waAutoPoChk') && $('waAutoPoChk').checked);
-            WA_STATE.autoDispatch = !!($('waAutoDispChk') && $('waAutoDispChk').checked);
-            lsSet(WA_AUTO_PO_KEY, WA_STATE.autoPo);
-            lsSet(WA_AUTO_DISP_KEY, WA_STATE.autoDispatch);
-            syncAppSettingsToServer();
-        }
-        let _waPollTimer = null;
-        function stopWaLocalPoll() { if (_waPollTimer) { clearInterval(_waPollTimer); _waPollTimer = null; } }
-        function startWaLocalPoll() {
-            stopWaLocalPoll();
-            if (WA_STATE.mode !== 'local') return;
-            pollLocalWaStatus(false);
-            _waPollTimer = setInterval(() => {
-                if (WA_STATE.mode !== 'local' || ($('waModal') && $('waModal').classList.contains('hidden'))) { stopWaLocalPoll(); return; }
-                pollLocalWaStatus(false);
-            }, 3000);
-        }
-        function waLocalBase() { return String(($('waLocalUrl') ? $('waLocalUrl').value : WA_STATE.localUrl) || 'http://127.0.0.1:3080').trim().replace(/\/+$/, ''); }
-        async function pollLocalWaStatus(manual) {
-            const stEl = $('waLocalStatus'), qrWrap = $('waLocalQrWrap'), qrImg = $('waLocalQrImg');
-            const grpBtn = $('waLocalGroupsBtn'), outBtn = $('waLocalLogoutBtn');
-            if (!stEl) return;
-            try {
-                const r = await fetch(waLocalBase() + '/status');
-                const d = await r.json();
-                if (d.ready) {
-                    stEl.textContent = 'Connected: ' + ((d.me && d.me.name) || 'WhatsApp') + (d.me && d.me.number ? ' (+' + d.me.number + ')' : '');
-                    if (qrWrap) qrWrap.classList.add('hidden');
-                    if (grpBtn) grpBtn.classList.remove('hidden');
-                    if (outBtn) outBtn.classList.remove('hidden');
-                } else if (d.qrDataUrl) {
-                    stEl.textContent = 'Scan QR code below with WhatsApp mobile app:';
-                    if (qrImg) qrImg.src = d.qrDataUrl;
-                    if (qrWrap) qrWrap.classList.remove('hidden');
-                    if (grpBtn) grpBtn.classList.add('hidden');
-                    if (outBtn) outBtn.classList.add('hidden');
-                } else {
-                    stEl.textContent = 'Bridge status: ' + (d.status || 'Starting...') + (d.error ? ' — ' + d.error : '');
-                    if (qrWrap) qrWrap.classList.add('hidden');
-                    if (grpBtn) grpBtn.classList.add('hidden');
-                    if (outBtn) outBtn.classList.add('hidden');
-                }
-            } catch (e) {
-                stEl.textContent = 'Bridge offline — double-click wa-bridge/START_WHATSAPP_BRIDGE.bat on your laptop.';
-                if (qrWrap) qrWrap.classList.add('hidden');
-                if (grpBtn) grpBtn.classList.add('hidden');
-                if (outBtn) outBtn.classList.add('hidden');
-                if (manual) toast('Local Bridge not running on ' + waLocalBase(), true);
-            }
-        }
-        async function loadLocalWaGroups() {
-            const box = $('waLocalGroupsBox'), list = $('waLocalGroupsList'); if (!box || !list) return;
-            try {
-                const r = await fetch(waLocalBase() + '/groups');
-                const d = await r.json();
-                if (!r.ok || !d.success) throw new Error(d.error || 'Could not load groups');
-                box.classList.remove('hidden');
-                list.innerHTML = (d.groups || []).length
-                    ? d.groups.map(g => `<button type="button" class="wa-grp-chip" onclick="pickLocalWaGroup(${ja(g.id)}, ${ja(g.name)})">${esc(g.name)}</button>`).join('')
-                    : '<span class="text-xs text-slate-400">No WhatsApp groups found.</span>';
-            } catch (e) { toast(e.message || e, true); }
-        }
-        function pickLocalWaGroup(gid, name) {
-            if (WA_STATE.targets.some(t => t.type === 'group' && t.value === gid)) {
-                toast('Group "' + name + '" is already saved'); return;
-            }
-            WA_STATE.targets.push({ id: 'W-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5), type: 'group', name: String(name || 'GROUP').toUpperCase(), value: gid });
-            saveWaTargets();
-            renderWaTargets();
-            toast('Added group "' + name + '"');
-        }
-        async function logoutLocalWa() {
-            if (!(await askConfirm('Unlink current WhatsApp session on Local Bridge?'))) return;
-            try { await fetch(waLocalBase() + '/logout', { method: 'POST' }); toast('WhatsApp unlinked'); pollLocalWaStatus(true); }
-            catch (e) { toast('Failed: ' + (e.message || e), true); }
-        }
-        function setWaMode(m) {
-            WA_STATE.mode = (m === 'web' || m === 'make' || m === 'local') ? m : 'app';
-            lsSet(WA_MODE_KEY, WA_STATE.mode);
-            syncAppSettingsToServer();
-            paintWaMode();
-            if (WA_STATE.mode === 'local' && $('waModal') && !$('waModal').classList.contains('hidden')) startWaLocalPoll();
-            else stopWaLocalPoll();
-        }
-        function paintWaMode() {
-            if ($('waModeApp')) $('waModeApp').classList.toggle('active', WA_STATE.mode === 'app');
-            if ($('waModeLocal')) $('waModeLocal').classList.toggle('active', WA_STATE.mode === 'local');
-            if ($('waModeMake')) $('waModeMake').classList.toggle('active', WA_STATE.mode === 'make');
-            if ($('waModeWeb')) $('waModeWeb').classList.toggle('active', WA_STATE.mode === 'web');
-            if ($('waLocalBox')) $('waLocalBox').classList.toggle('hidden', WA_STATE.mode !== 'local');
-            if ($('waMakeBox')) $('waMakeBox').classList.toggle('hidden', WA_STATE.mode !== 'make');
-            if ($('waAutoBox')) $('waAutoBox').classList.toggle('hidden', WA_STATE.mode !== 'make' && WA_STATE.mode !== 'local');
-            if ($('waMakeUrl') && $('waMakeUrl').value !== WA_STATE.makeUrl) $('waMakeUrl').value = WA_STATE.makeUrl || '';
-            if ($('waLocalUrl') && $('waLocalUrl').value !== WA_STATE.localUrl) $('waLocalUrl').value = WA_STATE.localUrl || 'http://127.0.0.1:3080';
-            if ($('waAutoPoChk')) $('waAutoPoChk').checked = !!WA_STATE.autoPo;
-            if ($('waAutoDispChk')) $('waAutoDispChk').checked = !!WA_STATE.autoDispatch;
-            if ($('waOpenMainBtn')) {
-                $('waOpenMainBtn').classList.toggle('hidden', WA_STATE.mode === 'make' || WA_STATE.mode === 'local');
-                $('waOpenMainBtn').innerHTML = WA_STATE.mode === 'app'
-                    ? '<i class="fa-brands fa-whatsapp"></i> Open WhatsApp App'
-                    : '<i class="fa-brands fa-whatsapp"></i> Open WhatsApp Web';
-            }
-            if ($('waShareNote')) {
-                $('waShareNote').textContent = WA_STATE.mode === 'local'
-                    ? 'Free Local Bridge mode: clicking Send automatically delivers the PDF & summary directly into the selected WhatsApp chat or group!'
-                    : WA_STATE.mode === 'make'
-                    ? 'Make Automation mode: clicking Send sends the PDF file + PO details + recipient directly to your Make.com Webhook.'
-                    : 'Click Send below: PDF downloads automatically & WhatsApp opens with the PO message ready to attach the PDF.';
-            }
-        }
-        function validMakeUrl(u) { return /^(https:\/\/[a-z0-9.-]+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)\/.+/i.test(String(u || '').trim()); }
-        function blobToBase64(blob) {
-            return new Promise((res, rej) => {
-                const rd = new FileReader();
-                rd.onload = () => { const s = String(rd.result || ''); const i = s.indexOf(','); res(i >= 0 ? s.slice(i + 1) : s); };
-                rd.onerror = rej;
-                rd.readAsDataURL(blob);
-            });
-        }
-        async function testMakeWebhook() {
-            const url = String(($('waMakeUrl') ? $('waMakeUrl').value : WA_STATE.makeUrl) || '').trim();
-            saveWaMakeUrl(url);
-            if (!validMakeUrl(url)) { toast('Enter a valid https:// Make.com Webhook URL', true); if ($('waMakeUrl')) $('waMakeUrl').focus(); return; }
-            const btn = $('waMakeTestBtn'); if (btn) { btn.disabled = true; btn.textContent = 'Testing...'; }
-            try {
-                const fd = new FormData();
-                fd.append('event', 'test');
-                fd.append('source', 'SARV_BARCODE');
-                fd.append('timestamp', new Date().toISOString());
-                fd.append('po_number', 'TEST-PO-001');
-                fd.append('recipient_type', 'individual');
-                fd.append('recipient_name', 'TEST CONTACT');
-                fd.append('recipient_phone', '919876543210');
-                fd.append('group_target', '');
-                fd.append('message', 'Test connection from SARV Barcode Software');
-                const r = await fetch(url, { method: 'POST', body: fd });
-                if (!r.ok) throw new Error('HTTP ' + r.status);
-                toast('Make.com Webhook connected successfully!');
-            } catch (e) {
-                toast('Webhook failed: ' + (e.message || e), true);
-            } finally {
-                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-bolt mr-1"></i> Test Webhook'; }
-            }
-        }
-        async function sendViaMakeWebhook(target, btn, overrideUrl) {
-            const isLocal = !!overrideUrl;
-            const url = overrideUrl || String(($('waMakeUrl') ? $('waMakeUrl').value : WA_STATE.makeUrl) || '').trim();
-            if (!isLocal) {
-                saveWaMakeUrl(url);
-                if (!validMakeUrl(url)) { toast('Enter your Webhook URL first', true); if ($('waMakeUrl')) $('waMakeUrl').focus(); return; }
-            }
-            const b = WA_STATE.builtPdf;
-            if (!b) { toast('Generate PO Planning PDF first', true); return; }
-            const oldHtml = btn ? btn.innerHTML : '';
-            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...'; }
-            try {
-                const b64 = await blobToBase64(b.blob);
-                const file = new File([b.blob], b.filename, { type: 'application/pdf' });
-                const o = b.order || {}, d = b.data || { rows: [], totalQty: 0, totalBoxes: 0 };
-                const fd = new FormData();
-                fd.append('event', 'po_planning_pdf');
-                fd.append('file', file, b.filename);
-                fd.append('pdf_base64', b64);
-                fd.append('filename', b.filename);
-                fd.append('po_sequence', o.poSequence || '');
-                fd.append('po_number', poPrefixed(o));
-                fd.append('confirmed', String(o.confirmed !== false));
-                fd.append('ship_to', o.shipToCode || '');
-                fd.append('packing_date', dmy(o.packingDate));
-                fd.append('dispatch_date', dmy(o.dispatchDate));
-                fd.append('total_skus', String(d.rows.length));
-                fd.append('total_qty', String(d.totalQty));
-                fd.append('total_boxes', String(d.totalBoxes));
-                fd.append('recipient_type', target.type);
-                fd.append('recipient_name', target.name);
-                fd.append('recipient_phone', target.type === 'individual' ? target.value : '');
-                fd.append('group_target', target.type === 'group' ? target.value : '');
-                fd.append('message', b.summaryText);
-                fd.append('items_json', JSON.stringify(d.rows.map(r => ({
-                    sku: r.sku, asin: r.asin, hsn: r.hsn, mrp: r.mrp, sp: r.sp,
-                    stdQty: r.stdQty, packType: r.packType, poQty: r.poQty, packStyle: r.packStyle
-                }))));
-                const r = await fetch(url, { method: 'POST', body: fd });
-                const jr = await r.json().catch(() => null);
-                if (!r.ok || (jr && jr.success === false)) throw new Error((jr && jr.error) || ('HTTP ' + r.status));
-                toast('Sent ' + b.filename + (isLocal ? ' on WhatsApp (' : ' to Make Automation (') + target.name + ')!');
-            } catch (e) {
-                toast((isLocal ? 'Local WhatsApp send failed: ' : 'Webhook send failed: ') + (e.message || e), true);
-            } finally {
-                if (btn) { btn.disabled = false; btn.innerHTML = oldHtml; }
-            }
-        }
+        let _waLocalTimer = null;
         function normalizeWaPhone(raw) {
             const d = String(raw || '').replace(/\D/g, '');
             if (!d) return '';
@@ -6654,598 +6499,306 @@
             if (d.length === 11 && d.startsWith('0')) return '91' + d.slice(1);
             return d;
         }
-        function launchWaUri(uri) {
-            if (/^whatsapp:/i.test(uri)) {
-                const a = document.createElement('a');
-                a.href = uri; a.style.display = 'none';
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
+        function waBaseUrl() {
+            return String(WA_STATE.localUrl || 'http://127.0.0.1:3080').trim().replace(/\/+$/, '');
+        }
+        function paintWaMode() {
+            const m = WA_STATE.mode || 'app';
+            if ($('waModeApp')) $('waModeApp').classList.toggle('active', m === 'app');
+            if ($('waModeLocal')) $('waModeLocal').classList.toggle('active', m === 'local');
+            if ($('waModeMake')) $('waModeMake').classList.toggle('active', m === 'make');
+            if ($('waModeWeb')) $('waModeWeb').classList.toggle('active', m === 'web');
+            if ($('waLocalBox')) $('waLocalBox').classList.toggle('hidden', m !== 'local');
+            if ($('waMakeBox')) $('waMakeBox').classList.toggle('hidden', m !== 'make');
+            if ($('waAutoBox')) $('waAutoBox').classList.toggle('hidden', m !== 'local' && m !== 'make');
+            if ($('waLocalUrl')) $('waLocalUrl').value = WA_STATE.localUrl || 'http://127.0.0.1:3080';
+            if ($('waMakeUrl')) $('waMakeUrl').value = WA_STATE.makeUrl || '';
+            if ($('waAutoPoChk')) $('waAutoPoChk').checked = !!WA_STATE.autoPo;
+            if ($('waAutoDispChk')) $('waAutoDispChk').checked = !!WA_STATE.autoDispatch;
+            const btn = $('waOpenMainBtn');
+            if (btn) btn.innerHTML = m === 'web' ? '<i class="fa-brands fa-whatsapp"></i> Open WhatsApp Web' : '<i class="fa-brands fa-whatsapp"></i> Open WhatsApp App';
+            if (m === 'local') {
+                if ($('waModal') && !$('waModal').classList.contains('hidden')) pollLocalWaStatus(false);
             } else {
-                window.open(uri, 'sarv_wa_web');
+                stopWaLocalPoll();
             }
         }
-        function buildWaUrl(kind, val, text) {
-            const app = WA_STATE.mode === 'app';
-            if (kind === 'individual') {
-                const base = app ? 'whatsapp://send?phone=' : 'https://web.whatsapp.com/send?phone=';
-                return base + encodeURIComponent(val) + (text ? '&text=' + encodeURIComponent(text) : '');
-            }
-            if (kind === 'group') {
-                const m = /^https?:\/\/chat\.whatsapp\.com\/([A-Za-z0-9_-]+)/i.exec(String(val || '').trim());
-                if (m) return app ? 'whatsapp://chat?code=' + encodeURIComponent(m[1]) : 'https://chat.whatsapp.com/' + m[1];
-                return app ? 'whatsapp://' : 'https://web.whatsapp.com/';
-            }
-            return app ? 'whatsapp://' : 'https://web.whatsapp.com/';
+        function setWaMode(mode) {
+            WA_STATE.mode = (mode === 'local' || mode === 'make' || mode === 'web') ? mode : 'app';
+            lsSet(WA_MODE_KEY, WA_STATE.mode);
+            syncAppSettingsToServer();
+            paintWaMode();
         }
-        function openWhatsAppTargetUrl() {
-            launchWaUri(buildWaUrl('open'));
+        function saveWaLocalUrl(v) {
+            WA_STATE.localUrl = String(v || '').trim() || 'http://127.0.0.1:3080';
+            lsSet(WA_LOCAL_KEY, WA_STATE.localUrl);
+            syncAppSettingsToServer();
         }
-        function waTypeChanged() {
-            const isGrp = $('waNewType').value === 'group';
-            $('waNewTargetLbl').innerHTML = isGrp ? 'GROUP LINK OR NAME <i class="req">*</i>' : 'MOBILE NO <i class="req">*</i>';
-            $('waNewTarget').placeholder = isGrp ? 'https://chat.whatsapp.com/... or Group Name' : '9876543210 (or 91...)';
-            $('waNewHint').textContent = isGrp
-                ? 'Paste WhatsApp Group invite link (https://chat.whatsapp.com/...) or type the Group Name to open WhatsApp.'
-                : '10-digit Indian mobile numbers automatically get +91.';
+        function saveWaMakeUrl(v) {
+            WA_STATE.makeUrl = String(v || '').trim();
+            lsSet(WA_MAKE_KEY, WA_STATE.makeUrl);
+            syncAppSettingsToServer();
         }
-        function addWaTarget() {
-            const type = $('waNewType').value === 'group' ? 'group' : 'individual';
-            const name = $('waNewName').value.trim().toUpperCase();
-            const raw = $('waNewTarget').value.trim();
-            if (!name) { toast('Enter a name', true); $('waNewName').focus(); return; }
-            if (type === 'individual') {
-                const phone = normalizeWaPhone(raw);
-                if (phone.length < 10) { toast('Enter a valid 10+ digit mobile number', true); $('waNewTarget').focus(); return; }
-                WA_STATE.targets.push({ id: 'W-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5), type: 'individual', name, value: phone });
-            } else {
-                const val = raw || name;
-                WA_STATE.targets.push({ id: 'W-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5), type: 'group', name, value: val });
+        function saveWaAutoFlags() {
+            WA_STATE.autoPo = !!($('waAutoPoChk') && $('waAutoPoChk').checked);
+            WA_STATE.autoDispatch = !!($('waAutoDispChk') && $('waAutoDispChk').checked);
+            lsSet(WA_AUTO_PO_KEY, WA_STATE.autoPo);
+            lsSet(WA_AUTO_DISP_KEY, WA_STATE.autoDispatch);
+            syncAppSettingsToServer();
+        }
+        function stopWaLocalPoll() {
+            if (_waLocalTimer) { clearInterval(_waLocalTimer); _waLocalTimer = null; }
+        }
+        async function pollLocalWaStatus(manual) {
+            const stEl = $('waLocalStatus'), qrWrap = $('waLocalQrWrap'), qrImg = $('waLocalQrImg');
+            const gBtn = $('waLocalGroupsBtn'), lBtn = $('waLocalLogoutBtn');
+            if (!stEl) return;
+            try {
+                const res = await fetch(waBaseUrl() + '/status');
+                const d = await res.json();
+                if (d.ready) {
+                    const who = d.me ? (d.me.name + (d.me.number ? ' (+' + d.me.number + ')' : '')) : 'Connected';
+                    stEl.textContent = 'WhatsApp Connected: ' + who;
+                    if (qrWrap) qrWrap.classList.add('hidden');
+                    if (gBtn) gBtn.classList.remove('hidden');
+                    if (lBtn) lBtn.classList.remove('hidden');
+                } else if (d.status === 'QR' && d.qrDataUrl) {
+                    stEl.textContent = 'Scan QR code with your phone WhatsApp';
+                    if (qrImg) qrImg.src = d.qrDataUrl;
+                    if (qrWrap) qrWrap.classList.remove('hidden');
+                    if (gBtn) gBtn.classList.add('hidden');
+                    if (lBtn) lBtn.classList.add('hidden');
+                } else {
+                    stEl.textContent = 'Bridge status: ' + (d.status || 'UNKNOWN') + (d.error ? ' — ' + d.error : '');
+                    if (qrWrap) qrWrap.classList.add('hidden');
+                    if (gBtn) gBtn.classList.add('hidden');
+                    if (lBtn) lBtn.classList.add('hidden');
+                }
+                if (manual) toast(d.ready ? 'Bridge connected!' : 'Bridge reachable (' + d.status + ')');
+            } catch (e) {
+                stEl.textContent = 'Bridge offline. Run wa-bridge/START_WHATSAPP_BRIDGE.bat first.';
+                if (qrWrap) qrWrap.classList.add('hidden');
+                if (gBtn) gBtn.classList.add('hidden');
+                if (lBtn) lBtn.classList.add('hidden');
+                if (manual) toast('Local WhatsApp bridge is not running at ' + waBaseUrl(), true);
             }
-            saveWaTargets();
-            $('waNewName').value = ''; $('waNewTarget').value = '';
+        }
+        async function loadLocalWaGroups() {
+            const box = $('waLocalGroupsBox'), listEl = $('waLocalGroupsList');
+            if (!box || !listEl) return;
+            try {
+                const res = await fetch(waBaseUrl() + '/groups');
+                const d = await res.json();
+                const groups = d.groups || [];
+                if (!groups.length) { toast('No WhatsApp groups found', true); return; }
+                box.classList.remove('hidden');
+                listEl.innerHTML = groups.map(g => `<button type="button" class="wa-grp-chip" onclick="addLocalWaGroupTarget(${ja(g.name)}, ${ja(g.id)})"><i class="fa-solid fa-plus mr-1"></i>${esc(g.name)}</button>`).join('');
+            } catch (e) {
+                toast('Could not load groups: ' + (e.message || e), true);
+            }
+        }
+        function addLocalWaGroupTarget(name, id) {
+            const cleanName = String(name || '').trim().toUpperCase();
+            if (!cleanName) return;
+            if (WA_STATE.targets.some(t => t.type === 'group' && t.value === id)) { toast('Group already saved'); return; }
+            WA_STATE.targets.push({ type: 'group', name: cleanName, value: id });
+            lsSet(WA_KEY, WA_STATE.targets);
+            syncAppSettingsToServer();
             renderWaTargets();
-            toast(name + ' saved');
+            toast('Added group: ' + cleanName);
         }
-        function delWaTarget(id) {
-            WA_STATE.targets = WA_STATE.targets.filter(t => t.id !== id);
-            saveWaTargets();
-            renderWaTargets();
+        async function logoutLocalWa() {
+            if (!(await askConfirm('Unlink WhatsApp session from the local bridge?'))) return;
+            try { await fetch(waBaseUrl() + '/logout', { method: 'POST' }); toast('Unlinked'); pollLocalWaStatus(false); }
+            catch (e) { toast('Logout failed: ' + (e.message || e), true); }
         }
-        function openWaTarget(id) {
-            const t = WA_STATE.targets.find(x => x.id === id); if (!t) return;
-            launchWaUri(buildWaUrl(t.type, t.value, ''));
-            if (t.type === 'group' && !/^https?:\/\/chat\.whatsapp\.com\//i.test(t.value)) {
-                try { if (navigator.clipboard) navigator.clipboard.writeText(t.name); } catch (e) {}
-                toast('WhatsApp opened — select group "' + t.name + '"');
-            }
+        async function testMakeWebhook() {
+            const url = (WA_STATE.makeUrl || '').trim();
+            if (!url) { toast('Enter Make.com webhook URL first', true); return; }
+            try {
+                const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'test', message: 'Test from SARV Amazon Barcode Software' }) });
+                toast(res.ok ? 'Webhook test sent successfully!' : ('Webhook responded HTTP ' + res.status), !res.ok);
+            } catch (e) { toast('Webhook error: ' + (e.message || e), true); }
         }
         function openWaModal() {
-            WA_STATE.shareOrderId = '';
-            WA_STATE.builtPdf = null;
-            $('waTitle').textContent = 'WHATSAPP';
-            $('waSub').textContent = 'Send PO PDFs free via Local Bridge, Make Automation, or Laptop WhatsApp App';
-            $('waShareBox').classList.add('hidden');
+            WA_STATE.shareBuilt = null;
+            if ($('waShareBox')) $('waShareBox').classList.add('hidden');
             paintWaMode();
-            waTypeChanged();
             renderWaTargets();
             $('waModal').classList.remove('hidden');
-            if (WA_STATE.mode === 'local') startWaLocalPoll();
+            if (WA_STATE.mode === 'local') {
+                stopWaLocalPoll();
+                _waLocalTimer = setInterval(() => {
+                    if ($('waModal') && !$('waModal').classList.contains('hidden')) pollLocalWaStatus(false);
+                    else stopWaLocalPoll();
+                }, 4000);
+            }
         }
         async function openPlanWaShare() {
             const order = state.orders.find(o => o.id === planState.poId);
-            if (!order) return;
-            const btn = $('planShareWaBtn'); btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Preparing...';
+            if (!order) { toast('Select a Purchase Order first', true); return; }
+            const btn = $('planShareWaBtn'); if (btn) btn.disabled = true;
             try {
                 const built = await buildPlanningPdf(order);
                 if (!built) return;
-                WA_STATE.shareOrderId = order.id;
-                WA_STATE.builtPdf = built;
-                $('waTitle').textContent = 'SHARE PO PDF ON WHATSAPP';
-                $('waSub').textContent = (order.confirmed === false ? 'TOKEN: ' : 'PO: ') + poPrefixed(order) + ' · Choose a Mobile No or Group';
-                $('waShareFileLbl').textContent = built.filename;
-                $('waShareBox').classList.remove('hidden');
-                const file = new File([built.blob], built.filename, { type: 'application/pdf' });
-                const canNative = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
-                $('waNativeShareBtn').classList.toggle('hidden', !canNative);
+                WA_STATE.shareBuilt = built;
+                if ($('waShareFileLbl')) $('waShareFileLbl').textContent = built.filename;
+                if ($('waShareBox')) $('waShareBox').classList.remove('hidden');
+                if ($('waNativeShareBtn')) $('waNativeShareBtn').classList.toggle('hidden', !(navigator.canShare && navigator.share));
                 paintWaMode();
-                waTypeChanged();
                 renderWaTargets();
                 $('waModal').classList.remove('hidden');
-                if (WA_STATE.mode === 'local') startWaLocalPoll();
-            } finally {
-                btn.disabled = false; btn.innerHTML = '<i class="fa-brands fa-whatsapp"></i> Share';
-            }
+            } finally { if (btn) btn.disabled = false; }
         }
         async function sharePlanNative() {
-            const b = WA_STATE.builtPdf; if (!b) return;
+            const b = WA_STATE.shareBuilt; if (!b || !navigator.share) return;
             try {
                 const file = new File([b.blob], b.filename, { type: 'application/pdf' });
-                await navigator.share({ title: b.filename, text: b.summaryText, files: [file] });
-            } catch (e) {
-                if (e && e.name !== 'AbortError') toast('Direct share cancelled or not supported', true);
-            }
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ title: b.filename, text: b.summaryText, files: [file] });
+                } else {
+                    await navigator.share({ title: b.filename, text: b.summaryText });
+                }
+            } catch (e) {}
         }
-        function dispatchWaWithPdf(url, note) {
-            const b = WA_STATE.builtPdf;
-            if (b) {
-                b.doc.save(b.filename);
-                try { if (navigator.clipboard) navigator.clipboard.writeText(b.summaryText); } catch (e) {}
-            }
-            launchWaUri(url);
-            toast(note || 'PDF downloaded! Attach it in WhatsApp.');
+        function openWhatsAppTargetUrl(phone, text) {
+            const msg = encodeURIComponent(text || '');
+            const p = normalizeWaPhone(phone);
+            const url = WA_STATE.mode === 'web'
+                ? (p ? 'https://web.whatsapp.com/send?phone=' + p + '&text=' + msg : 'https://web.whatsapp.com/')
+                : (p ? 'whatsapp://send?phone=' + p + '&text=' + msg : 'whatsapp://');
+            window.open(url, '_blank');
         }
-        function sendPlanQuickNumber() {
-            const phone = normalizeWaPhone($('waQuickNum').value);
-            if (phone.length < 10) { toast('Enter a valid 10+ digit mobile number', true); $('waQuickNum').focus(); return; }
+        async function dispatchWaPayload(target, built, eventName) {
+            const msg = (built && built.summaryText) || '';
             if (WA_STATE.mode === 'local') {
-                sendViaMakeWebhook({ type: 'individual', name: '+' + phone, value: phone }, $('waQuickSendBtn'), waLocalBase() + '/send');
+                const fd = new FormData();
+                if (eventName) fd.append('event', eventName);
+                if (built && built.blob) fd.append('file', built.blob, built.filename);
+                fd.append('filename', (built && built.filename) || 'PO_Planning.pdf');
+                fd.append('recipient_type', target.type);
+                fd.append('recipient_name', target.name || '');
+                fd.append('recipient_phone', target.type === 'individual' ? normalizeWaPhone(target.value) : '');
+                fd.append('group_target', target.type === 'group' ? target.value : '');
+                fd.append('message', msg);
+                const res = await fetch(waBaseUrl() + '/send', { method: 'POST', body: fd });
+                const d = await res.json().catch(() => ({}));
+                if (!res.ok || d.success === false) throw new Error(d.error || ('HTTP ' + res.status));
+                toast('Sent via Local Bridge to ' + (target.name || target.value));
                 return;
             }
             if (WA_STATE.mode === 'make') {
-                sendViaMakeWebhook({ type: 'individual', name: '+' + phone, value: phone }, $('waQuickSendBtn'));
+                const url = (WA_STATE.makeUrl || '').trim();
+                if (!url) throw new Error('Set Make.com Webhook URL first.');
+                const fd = new FormData();
+                if (eventName) fd.append('event', eventName);
+                if (built && built.blob) fd.append('file', built.blob, built.filename);
+                fd.append('po_number', (built && built.order && built.order.poNumber) || '');
+                fd.append('recipient_type', target.type);
+                fd.append('recipient_name', target.name || '');
+                fd.append('recipient_phone', target.type === 'individual' ? normalizeWaPhone(target.value) : '');
+                fd.append('group_target', target.type === 'group' ? target.value : '');
+                fd.append('message', msg);
+                const res = await fetch(url, { method: 'POST', body: fd });
+                if (!res.ok) throw new Error('Make webhook HTTP ' + res.status);
+                toast('Sent to Make.com for ' + (target.name || target.value));
                 return;
             }
-            const text = WA_STATE.builtPdf ? WA_STATE.builtPdf.summaryText : '';
-            dispatchWaWithPdf(buildWaUrl('individual', phone, text),
-                'PDF downloaded & WhatsApp opened for +' + phone + '. Attach the PDF in chat.');
+            if (built && built.doc) built.doc.save(built.filename);
+            if (target.type === 'individual') openWhatsAppTargetUrl(target.value, msg);
+            else openWhatsAppTargetUrl('', msg);
+            toast('PDF downloaded & WhatsApp opened');
         }
-        function sendPlanViaWa(id, btn) {
-            const t = WA_STATE.targets.find(x => x.id === id); if (!t) return;
-            if (WA_STATE.mode === 'local') {
-                sendViaMakeWebhook(t, btn, waLocalBase() + '/send');
-                return;
-            }
-            if (WA_STATE.mode === 'make') {
-                sendViaMakeWebhook(t, btn);
-                return;
-            }
-            const text = WA_STATE.builtPdf ? WA_STATE.builtPdf.summaryText : '';
-            const url = buildWaUrl(t.type, t.value, text);
-            if (t.type === 'individual') {
-                dispatchWaWithPdf(url, 'PDF downloaded & WhatsApp opened for ' + t.name + '. Attach the PDF in chat.');
-            } else if (/^https?:\/\/chat\.whatsapp\.com\//i.test(t.value)) {
-                dispatchWaWithPdf(url, 'PDF downloaded & Group opened (' + t.name + '). Summary copied — paste & attach PDF.');
-            } else {
-                dispatchWaWithPdf(url, 'PDF downloaded! Open group "' + t.name + '" in WhatsApp, paste summary & attach PDF.');
-            }
+        async function sendPlanQuickNumber() {
+            const p = normalizeWaPhone($('waQuickNum') ? $('waQuickNum').value : '');
+            if (p.length < 10) { toast('Enter a valid mobile number', true); return; }
+            try { await dispatchWaPayload({ type: 'individual', name: p, value: p }, WA_STATE.shareBuilt); }
+            catch (e) { toast(e.message || String(e), true); }
+        }
+        async function sendToWaTarget(idx) {
+            const t = WA_STATE.targets[idx]; if (!t) return;
+            try { await dispatchWaPayload(t, WA_STATE.shareBuilt); }
+            catch (e) { toast(e.message || String(e), true); }
+        }
+        function waTypeChanged() {
+            const isGrp = $('waNewType') && $('waNewType').value === 'group';
+            if ($('waNewTargetLbl')) $('waNewTargetLbl').innerHTML = isGrp ? 'GROUP NAME / ID <i class="req">*</i>' : 'MOBILE NO <i class="req">*</i>';
+            if ($('waNewTarget')) $('waNewTarget').placeholder = isGrp ? 'Group name or xxx@g.us' : '9876543210 (or 91...)';
+            if ($('waNewHint')) $('waNewHint').textContent = isGrp ? 'Use Pick Groups in Free Local Bridge or type the exact WhatsApp group name.' : '10-digit Indian mobile numbers automatically get +91.';
+        }
+        function addWaTarget() {
+            const type = $('waNewType').value === 'group' ? 'group' : 'individual';
+            const name = ($('waNewName').value || '').trim().toUpperCase();
+            const raw = ($('waNewTarget').value || '').trim();
+            if (!name || !raw) { toast('Enter both name and target', true); return; }
+            const value = type === 'individual' ? normalizeWaPhone(raw) : raw;
+            if (type === 'individual' && value.length < 10) { toast('Enter a valid 10-digit mobile number', true); return; }
+            WA_STATE.targets.push({ type, name, value });
+            lsSet(WA_KEY, WA_STATE.targets);
+            syncAppSettingsToServer();
+            $('waNewName').value = ''; $('waNewTarget').value = '';
+            renderWaTargets();
+            toast('Saved ' + name);
+        }
+        function deleteWaTarget(idx) {
+            WA_STATE.targets.splice(idx, 1);
+            lsSet(WA_KEY, WA_STATE.targets);
+            syncAppSettingsToServer();
+            renderWaTargets();
         }
         function renderWaTargets() {
             const box = $('waTargetList'); if (!box) return;
-            const shareMode = !!WA_STATE.shareOrderId;
             if (!WA_STATE.targets.length) {
-                box.innerHTML = '<p class="text-xs font-semibold text-slate-400">No saved number or group yet. Add one above or use Quick Mobile No.</p>';
+                box.innerHTML = '<p class="text-xs text-slate-400 font-semibold">No saved contacts or groups yet.</p>';
                 return;
             }
-            box.innerHTML = WA_STATE.targets.map(t => {
-                const isInd = t.type === 'individual';
-                const id = ja(t.id);
-                return `<div class="wa-row">
-                    <div class="min-w-0 flex-1">
+            box.innerHTML = WA_STATE.targets.map((t, i) => `
+                <div class="wa-row">
+                    <div class="min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
-                            <span class="wa-badge ${isInd ? 'ind' : 'grp'}">${isInd ? 'MOBILE' : 'GROUP'}</span>
                             <span class="font-bold text-xs text-slate-900 dark:text-white">${esc(t.name)}</span>
+                            <span class="wa-badge ${t.type === 'group' ? 'grp' : 'ind'}">${t.type === 'group' ? 'GROUP' : 'MOBILE'}</span>
                         </div>
-                        <p class="text-[11px] text-slate-500 font-mono truncate">${esc(isInd ? '+' + t.value : t.value)}</p>
+                        <p class="text-[11px] font-mono text-slate-500 truncate">${esc(t.value)}</p>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
-                        ${shareMode
-                            ? `<button type="button" onclick="sendPlanViaWa(${id}, this)" class="wa-btn px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> Send PDF</button>`
-                            : `<button type="button" onclick="openWaTarget(${id})" class="bg-ios-blue text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1"><i class="fa-brands fa-whatsapp"></i> Open</button>`}
-                        <button type="button" onclick="delWaTarget(${id})" title="Delete" aria-label="Delete" class="text-ios-red p-1.5 text-xs"><i class="fa-solid fa-trash"></i></button>
+                        <button type="button" onclick="sendToWaTarget(${i})" class="wa-btn px-3 py-1.5 rounded-lg text-xs font-bold"><i class="fa-brands fa-whatsapp mr-1"></i> Send</button>
+                        <button type="button" onclick="deleteWaTarget(${i})" class="adm-btn danger" aria-label="Delete"><i class="fa-solid fa-trash"></i></button>
                     </div>
-                </div>`;
-            }).join('');
+                </div>`).join('');
         }
-
-        /* ── PO DISPATCH WORKFLOW, SCAN-TO-PACK, CARTON MANIFEST PDF & AUTO WA ── */
-        async function maybeTriggerMakeAuto(eventKind, order) {
-            const useLocal = WA_STATE.mode === 'local';
-            const postUrl = useLocal ? (waLocalBase() + '/send') : (validMakeUrl(WA_STATE.makeUrl) ? WA_STATE.makeUrl : '');
-            if (!order || !postUrl) return;
-            if (eventKind === 'po_created' && !WA_STATE.autoPo) return;
-            if (eventKind === 'po_dispatched' && !WA_STATE.autoDispatch) return;
-            if (useLocal && !(WA_STATE.targets && WA_STATE.targets.length)) return;
+        async function maybeTriggerMakeAuto(eventName, order) {
+            if (!order || !WA_STATE.targets.length) return;
+            if (eventName === 'po_created' && !WA_STATE.autoPo) return;
+            if (eventName === 'po_dispatched' && !WA_STATE.autoDispatch) return;
+            if (WA_STATE.mode !== 'local' && WA_STATE.mode !== 'make') return;
             try {
-                const di = order.dispatchInfo || {};
-                const targets = WA_STATE.targets || [];
-                const first = targets[0] || { type: 'individual', name: 'DEFAULT', value: '' };
-                const totalQty = (order.items || []).reduce((t, i) => t + (parseInt(i.qty, 10) || 0), 0);
-                const msg = [
-                    (eventKind === 'po_dispatched' ? 'PO DISPATCHED: ' : 'NEW PO SAVED: ') + poPrefixed(order),
-                    order.shipToCode ? 'Ship To: ' + order.shipToCode : '',
-                    'SKUs: ' + (order.items || []).length + ' | Total Qty: ' + totalQty + ' pcs',
-                    di.carrier ? 'Carrier: ' + di.carrier : '',
-                    di.lrNo ? 'LR: ' + di.lrNo : '',
-                    di.vehicleNo ? 'Vehicle: ' + di.vehicleNo : '',
-                    di.apptId ? 'Appt ID: ' + di.apptId : ''
-                ].filter(Boolean).join('\n');
+                const built = await buildPlanningPdf(order);
+                if (!built) return;
+                const url = WA_STATE.mode === 'local' ? (waBaseUrl() + '/send') : (WA_STATE.makeUrl || '').trim();
+                if (!url) return;
                 const fd = new FormData();
-                fd.append('event', eventKind);
-                fd.append('source', 'SARV_BARCODE_AUTO');
-                fd.append('po_sequence', order.poSequence || '');
-                fd.append('po_number', poPrefixed(order));
-                fd.append('status', order.status || 'PENDING');
-                fd.append('ship_to', order.shipToCode || '');
-                fd.append('packing_date', dmy(order.packingDate));
-                fd.append('dispatch_date', dmy(order.dispatchDate));
-                fd.append('total_skus', String((order.items || []).length));
-                fd.append('total_qty', String(totalQty));
-                fd.append('dispatch_info_json', JSON.stringify(di));
-                fd.append('recipient_type', first.type);
-                fd.append('recipient_name', first.name);
-                fd.append('recipient_phone', first.type === 'individual' ? first.value : '');
-                fd.append('group_target', first.type === 'group' ? first.value : '');
-                fd.append('recipients_json', JSON.stringify(targets));
-                fd.append('message', msg);
-                fd.append('items_json', JSON.stringify((order.items || []).map(i => ({ sku: i.sku, asin: i.asin, qty: i.qty, sp: i.sp }))));
-                const built = await buildPlanningPdf(order).catch(() => null);
-                if (built && built.blob) {
-                    const b64 = await blobToBase64(built.blob);
-                    fd.append('file', new File([built.blob], built.filename, { type: 'application/pdf' }), built.filename);
-                    fd.append('pdf_base64', b64);
-                    fd.append('filename', built.filename);
-                }
-                const r = await fetch(postUrl, { method: 'POST', body: fd });
-                if (r.ok) toast('Auto-sent ' + (poPrefixed(order) || 'PO') + (useLocal ? ' on WhatsApp Bridge' : ' webhook to Make.com'));
+                fd.append('event', eventName);
+                fd.append('file', built.blob, built.filename);
+                fd.append('filename', built.filename);
+                fd.append('po_number', order.poNumber || '');
+                fd.append('message', built.summaryText + (eventName === 'po_dispatched' ? '\nStatus: DISPATCHED' : '\nNew PO Saved'));
+                fd.append('recipients_json', JSON.stringify(WA_STATE.targets));
+                fetch(url, { method: 'POST', body: fd }).catch(() => {});
             } catch (e) {}
-        }
-        function openOrderDispatchModal(orderId) {
-            if (!requirePerm('orders_edit')) return;
-            const o = state.orders.find(x => x.id === orderId); if (!o) return;
-            const di = o.dispatchInfo || {};
-            $('dispOrderId').value = o.id;
-            $('dispTitle').textContent = (o.confirmed === false ? 'TOKEN: ' : 'PO: ') + poPrefixed(o) + ' — STATUS & DISPATCH';
-            $('dispSub').textContent = o.shipToCode ? 'Ship To: ' + o.shipToCode : 'Update packing stage & transporter details';
-            $('dispStatus').value = normOrderStatus(o);
-            $('dispCarrier').value = di.carrier || '';
-            $('dispLrNo').value = di.lrNo || '';
-            $('dispVehicle').value = di.vehicleNo || '';
-            $('dispAppt').value = di.apptId || '';
-            $('dispPackedBy').value = di.packedBy || (getActiveLocalUser ? getActiveLocalUser().username : '');
-            $('dispNote').value = di.note || '';
-            $('dispErr').textContent = '';
-            $('dispatchModal').classList.remove('hidden');
-        }
-        async function saveOrderDispatch() {
-            if (!canSave()) return;
-            const id = $('dispOrderId').value, o = state.orders.find(x => x.id === id); if (!o) return;
-            const newStatus = $('dispStatus').value;
-            const wasDispatched = normOrderStatus(o) === 'DISPATCHED';
-            const dispatch = Object.assign({}, o.dispatchInfo || {}, {
-                carrier: $('dispCarrier').value.trim().toUpperCase(),
-                lrNo: $('dispLrNo').value.trim().toUpperCase(),
-                vehicleNo: $('dispVehicle').value.trim().toUpperCase(),
-                apptId: $('dispAppt').value.trim().toUpperCase(),
-                packedBy: $('dispPackedBy').value.trim().toUpperCase(),
-                note: $('dispNote').value.trim()
-            });
-            const btn = $('dispSaveBtn'); btn.disabled = true; btn.textContent = 'Saving...';
-            try {
-                const res = await rpc('amz_order_workflow', {
-                    p_id: o.id, p_status: newStatus, p_dispatch: dispatch,
-                    p_packed: o.packedQty || {}, p_rev: o.rev
-                });
-                closeModal('dispatchModal');
-                toast('PO ' + poPrefixed(o) + ' marked ' + newStatus);
-                await reloadAll(false);
-                if (newStatus === 'DISPATCHED' && !wasDispatched) {
-                    const updated = state.orders.find(x => x.id === id) || Object.assign({}, o, { status: newStatus, dispatchInfo: dispatch });
-                    maybeTriggerMakeAuto('po_dispatched', updated);
-                }
-            } catch (e) {
-                $('dispErr').textContent = e.missing ? 'Run sql/10_advanced_features.sql in Supabase SQL Editor first.' : errText(e);
-                if (e.code === 'CONFLICT') await reloadAll(false);
-            } finally { btn.disabled = false; btn.textContent = 'Save Status & Dispatch'; }
         }
 
-        const SCAN_STATE = { orderId: '', packed: {}, stream: null, timer: null, busy: false, lastCode: '', lastAt: 0, ctx: null };
-        function playScanTone(ok) {
-            try {
-                const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
-                if (!SCAN_STATE.ctx) SCAN_STATE.ctx = new Ctx();
-                const ctx = SCAN_STATE.ctx; if (ctx.state === 'suspended') ctx.resume();
-                const osc = ctx.createOscillator(), g = ctx.createGain();
-                osc.type = ok ? 'sine' : 'square';
-                osc.frequency.value = ok ? 920 : 210;
-                g.gain.setValueAtTime(0.14, ctx.currentTime);
-                g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (ok ? 0.11 : 0.28));
-                osc.connect(g); g.connect(ctx.destination);
-                osc.start(); osc.stop(ctx.currentTime + (ok ? 0.12 : 0.3));
-            } catch (e) {}
-        }
-        function showScanFeedback(msg, kind) {
-            const el = $('scanFeedback'); if (!el) return;
-            el.className = 'scan-fb ' + (kind === 'ok' ? 'ok' : kind === 'warn' ? 'warn' : 'bad');
-            el.textContent = msg;
-        }
-        function openScanPackModal(orderId) {
-            if (!requirePerm('orders_edit')) return;
-            const o = state.orders.find(x => x.id === orderId); if (!o) return;
-            stopScanCamera();
-            SCAN_STATE.orderId = o.id;
-            SCAN_STATE.packed = Object.assign({}, o.packedQty || {});
-            $('scanOrderId').value = o.id;
-            $('scanTitle').textContent = (o.confirmed === false ? 'TOKEN: ' : 'PO: ') + poPrefixed(o) + ' — SCAN TO PACK';
-            $('scanSub').textContent = 'Scan ASIN or SKU barcode · ' + (o.items || []).length + ' SKUs in PO';
-            $('scanInput').value = '';
-            $('scanFeedback').className = 'hidden';
-            $('scanErr').textContent = '';
-            renderScanTable();
-            $('scanPackModal').classList.remove('hidden');
-            setTimeout(() => { if ($('scanInput')) $('scanInput').focus(); }, 60);
-        }
-        function renderScanTable() {
-            const o = state.orders.find(x => x.id === SCAN_STATE.orderId); if (!o) return;
-            let ordered = 0, packedCap = 0;
-            const rows = (o.items || []).map(it => {
-                const req = parseInt(it.qty, 10) || 0;
-                const pk = Math.max(0, parseInt(SCAN_STATE.packed[it.sku], 10) || 0);
-                ordered += req; packedCap += Math.min(req, pk);
-                const rem = req - pk;
-                const badge = pk > req ? '<span class="st-badge st-PACKING">OVER</span>' : pk === req ? '<span class="st-badge st-DISPATCHED">DONE</span>' : '<span class="st-badge st-PENDING">SHORT</span>';
-                const S = ja(it.sku);
-                return `<tr>
-                    <td class="font-mono font-bold text-slate-900 dark:text-white">${esc(it.sku)}</td>
-                    <td class="font-mono text-ios-blue">${esc(it.asin)}</td>
-                    <td class="text-slate-600 dark:text-slate-300">${esc(it.color)}</td>
-                    <td class="adm-c font-bold">${req}</td>
-                    <td class="adm-c">
-                        <div class="inline-flex items-center gap-1">
-                            <button type="button" class="adm-mini" onclick="adjustScanQty(${S}, -1)">-</button>
-                            <span class="font-mono font-extrabold text-sm px-1.5">${pk}</span>
-                            <button type="button" class="adm-mini" onclick="adjustScanQty(${S}, 1)">+</button>
-                        </div>
-                    </td>
-                    <td class="adm-c font-mono font-bold ${rem < 0 ? 'text-ios-red' : rem === 0 ? 'text-emerald-600' : ''}">${rem}</td>
-                    <td class="adm-c">${badge}</td>
-                </tr>`;
-            }).join('');
-            $('scanTbody').innerHTML = rows || '<tr><td colspan="7" class="adm-c adm-note">No items in PO.</td></tr>';
-            const pct = ordered ? Math.min(100, Math.round((packedCap / ordered) * 100)) : 0;
-            $('scanProgressText').textContent = packedCap + ' / ' + ordered + ' pcs (' + pct + '%)';
-            $('scanProgressFill').style.width = pct + '%';
-            $('scanProgressFill').classList.toggle('full', pct >= 100);
-        }
-        function adjustScanQty(sku, delta) {
-            const cur = parseInt(SCAN_STATE.packed[sku], 10) || 0;
-            SCAN_STATE.packed[sku] = Math.max(0, cur + delta);
-            renderScanTable();
-        }
-        function scanResetAll() {
-            SCAN_STATE.packed = {};
-            renderScanTable();
-            showScanFeedback('All packed counts cleared.', 'warn');
-        }
-        function scanFillAll() {
-            const o = state.orders.find(x => x.id === SCAN_STATE.orderId); if (!o) return;
-            (o.items || []).forEach(it => { SCAN_STATE.packed[it.sku] = parseInt(it.qty, 10) || 0; });
-            renderScanTable();
-            showScanFeedback('All PO quantities marked packed.', 'ok');
-        }
-        function processScannedToken(raw) {
-            const code = String(raw || '').trim().toUpperCase();
-            if (!code) return;
-            const o = state.orders.find(x => x.id === SCAN_STATE.orderId); if (!o) return;
-            const it = (o.items || []).find(x => String(x.asin || '').toUpperCase() === code || String(x.sku || '').toUpperCase() === code);
-            if (!it) {
-                playScanTone(false);
-                showScanFeedback('NOT IN PO: "' + code + '" does not belong to PO ' + o.poNumber, 'bad');
-                return;
-            }
-            const cur = parseInt(SCAN_STATE.packed[it.sku], 10) || 0;
-            const req = parseInt(it.qty, 10) || 0;
-            if (cur >= req) {
-                playScanTone(false);
-                SCAN_STATE.packed[it.sku] = cur + 1;
-                renderScanTable();
-                showScanFeedback('OVER-PACK WARNING: ' + it.sku + ' already reached ' + req + ' pcs (now ' + (cur + 1) + ')', 'warn');
-                return;
-            }
-            SCAN_STATE.packed[it.sku] = cur + 1;
-            playScanTone(true);
-            renderScanTable();
-            showScanFeedback('PACKED +1: ' + it.sku + ' (' + (cur + 1) + ' / ' + req + ')', 'ok');
-        }
-        function submitScanCode() {
-            const inp = $('scanInput'); if (!inp) return;
-            const val = inp.value.trim(); inp.value = ''; inp.focus();
-            if (val) processScannedToken(val);
-        }
-        async function toggleScanCamera() {
-            if (SCAN_STATE.stream) { stopScanCamera(); return; }
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                toast('Camera API unavailable on this browser / URL', true); return;
-            }
-            const btn = $('scanCamBtn'); if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Starting...'; }
-            try {
-                if (window.SarvQR && SarvQR.decoderReady) await SarvQR.decoderReady();
-                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-                SCAN_STATE.stream = stream;
-                const video = $('scanVideo'), canvas = $('scanCanvas');
-                video.srcObject = stream;
-                await video.play();
-                $('scanCamBox').classList.remove('hidden');
-                if (btn) btn.innerHTML = '<i class="fa-solid fa-video-slash"></i> Stop Camera';
-                SCAN_STATE.timer = setInterval(async () => {
-                    if (SCAN_STATE.busy || !SCAN_STATE.stream || video.readyState < 2 || !window.SarvQR) return;
-                    SCAN_STATE.busy = true;
-                    try {
-                        const txt = await SarvQR.decode(video, canvas);
-                        const now = Date.now();
-                        if (txt && (txt !== SCAN_STATE.lastCode || now - SCAN_STATE.lastAt > 1400)) {
-                            SCAN_STATE.lastCode = txt; SCAN_STATE.lastAt = now;
-                            processScannedToken(txt);
-                        }
-                    } catch (e) {}
-                    finally { SCAN_STATE.busy = false; }
-                }, 260);
-            } catch (e) {
-                stopScanCamera();
-                toast('Camera error: ' + (e.message || e), true);
-            } finally {
-                if (btn) btn.disabled = false;
-            }
-        }
-        function stopScanCamera() {
-            if (SCAN_STATE.timer) { clearInterval(SCAN_STATE.timer); SCAN_STATE.timer = null; }
-            if (SCAN_STATE.stream) { SCAN_STATE.stream.getTracks().forEach(t => t.stop()); SCAN_STATE.stream = null; }
-            if ($('scanVideo')) $('scanVideo').srcObject = null;
-            if ($('scanCamBox')) $('scanCamBox').classList.add('hidden');
-            if ($('scanCamBtn')) $('scanCamBtn').innerHTML = '<i class="fa-solid fa-camera"></i> Camera';
-        }
-        async function saveScanPackProgress() {
-            if (!canSave()) return;
-            const o = state.orders.find(x => x.id === SCAN_STATE.orderId); if (!o) return;
-            const prog = orderPackedTotals({ items: o.items, packedQty: SCAN_STATE.packed });
-            const curSt = normOrderStatus(o);
-            const nextSt = (curSt === 'DISPATCHED' || curSt === 'COMPLETED') ? 'DISPATCHED' : prog.packed >= prog.ordered ? 'READY' : prog.packed > 0 ? 'PACKING' : 'PENDING';
-            const btn = $('scanSaveBtn'); btn.disabled = true; btn.textContent = 'Saving...';
-            try {
-                await rpc('amz_order_workflow', {
-                    p_id: o.id, p_status: nextSt, p_dispatch: o.dispatchInfo || {},
-                    p_packed: SCAN_STATE.packed, p_rev: o.rev
-                });
-                closeModal('scanPackModal');
-                toast('Packed progress saved (' + prog.packed + '/' + prog.ordered + ' pcs · ' + nextSt + ')');
-                await reloadAll(false);
-            } catch (e) {
-                $('scanErr').textContent = e.missing ? 'Run sql/10_advanced_features.sql in Supabase SQL Editor first.' : errText(e);
-                if (e.code === 'CONFLICT') await reloadAll(false);
-            } finally { btn.disabled = false; btn.textContent = 'Save Packed Progress'; }
-        }
-        function buildPoMasterBoxes(order) {
-            const fullBoxes = [];
-            const looseBoxes = [];
-            const customLooseArr = (order && order.dispatchInfo && Array.isArray(order.dispatchInfo.looseBoxes)) ? order.dispatchInfo.looseBoxes
-                : (order && order.loosePlan && Array.isArray(order.loosePlan.__looseBoxes) ? order.loosePlan.__looseBoxes : null);
-            const hasCustomLoose = !!customLooseArr;
-            const items = (order && order.items) || [];
-            if (hasCustomLoose) {
-                items.forEach(it => {
-                    const qty = Math.max(0, parseInt(it.qty, 10) || 0);
-                    if (!qty) return;
-                    const found = findSlave(it.sku);
-                    const par = (found && found.parent) || findParent(it.parentSku) || {};
-                    const slv = found && found.slave;
-                    const std = Math.max(1, parseInt(par.stdPackingQty || it.stdPackingQty, 10) || 1);
-                    const full = Math.floor(qty / std);
-                    const itemInfo = {
-                        sku: it.sku,
-                        asin: it.asin || (slv && slv.asin) || '-',
-                        parentSku: it.parentSku || par.parentSku || '-',
-                        color: it.color || (slv && slv.color) || '-',
-                        hsn: it.hsn || par.hsn || '-',
-                        outerBox: it.outerBox || par.outerBox || '-',
-                        wt: par.wt || '-',
-                        qty: std
-                    };
-                    for (let i = 0; i < full; i++) {
-                        fullBoxes.push({
-                            boxType: 'Full Carton',
-                            outerBox: itemInfo.outerBox,
-                            wt: itemInfo.wt,
-                            totalQty: std,
-                            items: [Object.assign({}, itemInfo)]
-                        });
-                    }
-                });
-                customLooseArr.forEach(b => {
-                    const boxItems = (b && b.items || []).filter(x => (parseInt(x.qty, 10) || 0) > 0).map(x => {
-                        const found = findSlave(x.sku);
-                        const par = (found && found.parent) || findParent(x.parentSku) || {};
-                        const slv = found && found.slave;
-                        return {
-                            sku: x.sku,
-                            asin: x.asin || (slv && slv.asin) || '-',
-                            parentSku: x.parentSku || par.parentSku || '-',
-                            color: x.color || (slv && slv.color) || '-',
-                            hsn: x.hsn || par.hsn || '-',
-                            outerBox: x.outerBox || par.outerBox || '-',
-                            wt: par.wt || '-',
-                            qty: parseInt(x.qty, 10) || 0
-                        };
-                    });
-                    if (!boxItems.length) return;
-                    const boxesDim = [...new Set(boxItems.map(x => x.outerBox).filter(v => v && v !== '-'))];
-                    looseBoxes.push({
-                        boxType: boxItems.length > 1 ? 'Mixed / Loose Box' : 'Loose Box',
-                        outerBox: boxesDim.join(' / ') || '-',
-                        wt: boxItems.length === 1 ? boxItems[0].wt : 'Mixed',
-                        totalQty: boxItems.reduce((t, x) => t + x.qty, 0),
-                        items: boxItems
-                    });
-                });
-            } else {
-                const groups = {};
-                items.forEach(it => { (groups[it.parentSku] = groups[it.parentSku] || { parentSku: it.parentSku, stdPackingQty: it.stdPackingQty, items: [] }).items.push(it); });
-                const gList = Object.values(groups);
-                const plan = AmzBoxes.plan(gList.map(g => ({ sku: g.parentSku, total: g.items.reduce((t, i) => t + (parseInt(i.qty, 10) || 0), 0), std: g.stdPackingQty, box: g.items[0].outerBox || (findParent(g.parentSku) || {}).outerBox })), order && order.loosePlan);
-                gList.forEach((g, idx) => {
-                    const pr = plan.rows[idx] || { boxes: [] };
-                    const par = findParent(g.parentSku) || {};
-                    const skuSummary = g.items.map(i => i.sku + ' (' + (i.color || '-') + '): ' + i.qty).join(', ');
-                    const asinSummary = g.items.map(i => i.asin || '-').join(', ');
-                    (pr.boxes || []).forEach(bQty => {
-                        fullBoxes.push({
-                            boxType: bQty < pr.std ? 'Loose Box' : 'Full Carton',
-                            outerBox: par.outerBox || g.items[0].outerBox || '-',
-                            wt: par.wt || '-',
-                            totalQty: bQty,
-                            items: g.items.length === 1 ? [{
-                                sku: g.items[0].sku,
-                                asin: g.items[0].asin || '-',
-                                parentSku: g.parentSku,
-                                color: g.items[0].color || '-',
-                                hsn: g.items[0].hsn || par.hsn || '-',
-                                outerBox: par.outerBox || '-',
-                                wt: par.wt || '-',
-                                qty: bQty
-                            }] : [{
-                                sku: skuSummary,
-                                asin: asinSummary,
-                                parentSku: g.parentSku,
-                                color: '-',
-                                hsn: par.hsn || '-',
-                                outerBox: par.outerBox || '-',
-                                wt: par.wt || '-',
-                                qty: bQty
-                            }]
-                        });
-                    });
-                });
-                (plan.mixed || []).forEach(m => {
-                    const pcs = m.pcs.reduce((t, x) => t + x.qty, 0);
-                    looseBoxes.push({
-                        boxType: 'Mixed / Loose Box',
-                        outerBox: m.box || '-',
-                        wt: '-',
-                        totalQty: pcs,
-                        items: m.pcs.map(x => ({ sku: x.sku, asin: '-', parentSku: x.sku, color: '-', hsn: '-', outerBox: m.box || '-', wt: '-', qty: x.qty }))
-                    });
-                });
-            }
-            const allBoxes = fullBoxes.concat(looseBoxes).map((b, idx) => Object.assign({}, b, { boxNo: idx + 1, boxLabel: 'Master Box ' + (idx + 1) }));
-            return {
-                hasCustomLoose,
-                fullBoxes,
-                looseBoxes,
-                allBoxes,
-                totalBoxes: allBoxes.length,
-                totalPcs: items.reduce((t, i) => t + (parseInt(i.qty, 10) || 0), 0)
-            };
-        }
+        /* ── MASTER BOX REPORT & MANIFEST PDF ──────────────────────────── */
         const PO_MB_PREFS_KEY = 'sarv_amz_po_mb_prefs_v1';
         const PO_MB_DEFAULT_COLS = [
-            { key: 'boxLabel',  label: 'Master Box',      align: 'center', on: true  },
-            { key: 'boxType',   label: 'Box Type',        align: 'center', on: true  },
-            { key: 'sku',       label: 'SKU Name',        align: 'left',   on: true  },
-            { key: 'asin',      label: 'ASIN',            align: 'center', on: true  },
-            { key: 'parentSku', label: 'Parent SKU',      align: 'left',   on: false },
-            { key: 'color',     label: 'Design / Colour', align: 'left',   on: true  },
-            { key: 'qty',       label: 'Qty',             align: 'right',  on: true  },
-            { key: 'boxTotal',  label: 'Box Total Pcs',   align: 'center', on: true  },
-            { key: 'outerBox',  label: 'Outer Box',       align: 'center', on: false }
+            { key: 'boxNo', label: 'Master Box', on: true, align: 'center' },
+            { key: 'type', label: 'Box Type', on: true, align: 'center' },
+            { key: 'parentSku', label: 'Parent SKU', on: true, align: 'left' },
+            { key: 'sku', label: 'Slave SKU', on: true, align: 'left' },
+            { key: 'asin', label: 'ASIN', on: true, align: 'center' },
+            { key: 'color', label: 'Design / Colour', on: false, align: 'left' },
+            { key: 'qty', label: 'Qty (Pcs)', on: true, align: 'center' },
+            { key: 'outerBox', label: 'Outer Box', on: false, align: 'center' }
         ];
         function loadPoMbPrefs() {
             const saved = lsGet(PO_MB_PREFS_KEY, null);
@@ -7258,349 +6811,374 @@
                 });
             }
             PO_MB_DEFAULT_COLS.forEach(base => { if (!cols.some(x => x.key === base.key)) cols.push(Object.assign({}, base)); });
-            const fs = Math.min(15, Math.max(7, Number(saved && saved.fontSize) || 10));
-            const orient = saved && saved.orient === 'landscape' ? 'landscape' : 'portrait';
-            return { cols, orient, fontSize: fs };
+            return {
+                cols,
+                orient: saved && saved.orient === 'portrait' ? 'portrait' : 'landscape',
+                fontSize: Math.min(15, Math.max(7, Number(saved && saved.fontSize) || 10))
+            };
         }
-        const poMbState = Object.assign({ orderId: '', showDetail: false, justSaved: false }, loadPoMbPrefs());
+        const poMbState = Object.assign({ orderId: '', showTable: false }, loadPoMbPrefs());
         let _poMbPreviewUrl = '';
         function savePoMbPrefs() {
             lsSet(PO_MB_PREFS_KEY, { cols: poMbState.cols.map(c => ({ key: c.key, on: c.on })), orient: poMbState.orient, fontSize: poMbState.fontSize });
         }
-        function closePoMbPreview() {
-            const box = $('poMbPdfPreview');
-            if (box) box.classList.add('hidden');
-            const frame = $('poMbPdfFrame');
-            if (frame) frame.src = 'about:blank';
-            if (_poMbPreviewUrl) {
-                try { URL.revokeObjectURL(_poMbPreviewUrl); } catch (e) {}
-                _poMbPreviewUrl = '';
+        function buildPoMasterBoxes(order) {
+            const custom = (order && order.dispatchInfo && Array.isArray(order.dispatchInfo.looseBoxes)) ? order.dispatchInfo.looseBoxes : null;
+            const rows = [];
+            const looseBoxes = [];
+            let seq = 0;
+            if (custom) {
+                (order.items || []).forEach(it => {
+                    const std = Math.max(1, parseInt(it.stdPackingQty, 10) || 1);
+                    const qty = Math.max(0, parseInt(it.qty, 10) || 0);
+                    const full = Math.floor(qty / std);
+                    const outer = it.outerBox || (findParent(it.parentSku) || {}).outerBox || '-';
+                    for (let b = 0; b < full; b++) {
+                        seq++;
+                        rows.push({ boxNo: 'Box ' + seq, type: 'FULL', parentSku: it.parentSku || '-', sku: it.sku, asin: it.asin || '-', color: it.color || '-', qty: std, outerBox: outer });
+                    }
+                });
+                custom.forEach(lb => {
+                    seq++;
+                    const label = 'Box ' + seq;
+                    const items = (lb && lb.items) || [];
+                    const tot = items.reduce((t, x) => t + (parseInt(x.qty, 10) || 0), 0);
+                    looseBoxes.push({ boxLabel: label, totalQty: tot, items });
+                    items.forEach(x => {
+                        rows.push({ boxNo: label, type: items.length > 1 ? 'MIXED' : 'LOOSE', parentSku: x.parentSku || '-', sku: x.sku, asin: x.asin || '-', color: x.color || '-', qty: parseInt(x.qty, 10) || 0, outerBox: x.outerBox || '-' });
+                    });
+                });
+                return { totalBoxes: seq, hasCustomLoose: true, looseBoxes, rows };
             }
+            const pd = studioPoData(order);
+            if (!pd) return { totalBoxes: 0, hasCustomLoose: false, looseBoxes: [], rows: [] };
+            pd.entries.forEach(entry => {
+                entry.boxes.forEach((bQty, i) => {
+                    const bNo = entry.startNo + i;
+                    const label = 'Box ' + bNo;
+                    if (entry.kind === 'mixed') {
+                        entry.mixed.pcs.forEach(x => {
+                            rows.push({ boxNo: label, type: 'MIXED', parentSku: x.sku, sku: x.sku, asin: '-', color: '-', qty: x.qty, outerBox: entry.mixed.box || '-' });
+                        });
+                    } else {
+                        const first = entry.group.items[0] || {};
+                        rows.push({ boxNo: label, type: 'FULL', parentSku: entry.group.parentSku, sku: entry.group.items.map(x => x.sku).join(', '), asin: entry.group.items.map(x => x.asin).join(', '), color: first.color || '-', qty: bQty, outerBox: first.outerBox || '-' });
+                    }
+                });
+            });
+            return { totalBoxes: pd.totalBoxes, hasCustomLoose: false, looseBoxes: [], rows };
         }
-        function closePoReportModal() {
-            closePoMbPreview();
-            closeModal('poReportModal');
+        function closePoMbPreview() {
+            const box = $('poMbPdfPreview'); if (box) box.classList.add('hidden');
+            const frame = $('poMbPdfFrame'); if (frame) frame.src = 'about:blank';
+            if (_poMbPreviewUrl) { try { URL.revokeObjectURL(_poMbPreviewUrl); } catch (e) {} _poMbPreviewUrl = ''; }
         }
-        function openPoReportModal(orderId, expandDetail = false, justSaved = false) {
-            const o = state.orders.find(x => String(x.id) === String(orderId));
-            if (!o) return;
-            poMbState.orderId = String(o.id);
-            poMbState.showDetail = !!expandDetail;
-            poMbState.justSaved = !!justSaved;
+        function openPoReportModal(orderId, showTable) {
+            const order = state.orders.find(o => String(o.id) === String(orderId));
+            if (!order) return;
+            poMbState.orderId = order.id;
+            poMbState.showTable = !!showTable;
             closePoMbPreview();
             renderPoReportModal();
             $('poReportModal').classList.remove('hidden');
         }
-        function showPoMasterBoxData() {
-            poMbState.showDetail = true;
-            renderPoReportModal();
-            const sec = $('poMbSection');
-            if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-        const poMbActiveCols = () => poMbState.cols.filter(c => c.on);
-        function poMbToggleCol(idx) {
-            const c = poMbState.cols[idx]; if (!c) return;
-            if (c.on && poMbActiveCols().length <= 1) { toast('Keep at least one column selected', true); renderPoReportModal(); return; }
+        function closePoReportModal() { closePoMbPreview(); closeModal('poReportModal'); }
+        function showPoMasterBoxData() { poMbState.showTable = true; renderPoReportModal(); }
+        function poMbActiveCols() { return poMbState.cols.filter(c => c.on); }
+        function poMbToggleCol(i) {
+            const c = poMbState.cols[i]; if (!c) return;
+            if (c.on && poMbActiveCols().length <= 1) { toast('Keep at least one column', true); return; }
             c.on = !c.on; savePoMbPrefs(); closePoMbPreview(); renderPoReportModal();
         }
-        function poMbMoveCol(idx, dir) {
-            const t = idx + dir;
-            if (t < 0 || t >= poMbState.cols.length) return;
-            const arr = poMbState.cols;
-            [arr[idx], arr[t]] = [arr[t], arr[idx]];
+        function poMbMoveCol(i, dir) {
+            const j = i + dir; if (j < 0 || j >= poMbState.cols.length) return;
+            const tmp = poMbState.cols[i]; poMbState.cols[i] = poMbState.cols[j]; poMbState.cols[j] = tmp;
             savePoMbPrefs(); closePoMbPreview(); renderPoReportModal();
         }
-        function poMbSetOrient(orient) {
-            poMbState.orient = orient === 'landscape' ? 'landscape' : 'portrait';
-            savePoMbPrefs(); closePoMbPreview(); renderPoReportModal();
-        }
-        function poMbSetFont(val) {
-            const fs = Math.min(15, Math.max(7, Math.round((parseFloat(val) || 10) * 2) / 2));
-            poMbState.fontSize = fs;
-            if ($('poMbFontIn')) $('poMbFontIn').value = fs;
-            if ($('poMbFontRange')) $('poMbFontRange').value = fs;
-            if ($('poMbTableWrap')) $('poMbTableWrap').style.setProperty('--plan-fs', fs + 'pt');
-            savePoMbPrefs(); closePoMbPreview();
-        }
-        function poMbStepFont(delta) { poMbSetFont(poMbState.fontSize + delta); }
-        function poMbResetPrefs() {
-            poMbState.cols = planCloneCols(PO_MB_DEFAULT_COLS);
-            poMbState.orient = 'portrait';
-            poMbState.fontSize = 10;
-            savePoMbPrefs(); closePoMbPreview(); renderPoReportModal();
-        }
-        function poMbFlatRows(mb) {
-            const rows = [];
-            mb.allBoxes.forEach(b => {
-                b.items.forEach((it, idx) => {
-                    rows.push({
-                        boxNo: b.boxNo,
-                        boxLabel: idx === 0 ? b.boxLabel : b.boxLabel + ' (cont.)',
-                        rawBoxLabel: b.boxLabel,
-                        isFirstInBox: idx === 0,
-                        boxType: idx === 0 ? b.boxType : '',
-                        rawBoxType: b.boxType,
-                        sku: it.sku,
-                        asin: it.asin,
-                        parentSku: it.parentSku,
-                        color: it.color,
-                        qty: it.qty,
-                        boxTotal: idx === 0 ? (b.totalQty + ' pcs') : '',
-                        rawBoxTotal: b.totalQty + ' pcs',
-                        outerBox: it.outerBox || b.outerBox || '-'
-                    });
-                });
-            });
-            return rows;
-        }
+        function poMbSetOrient(o) { poMbState.orient = o === 'portrait' ? 'portrait' : 'landscape'; savePoMbPrefs(); closePoMbPreview(); renderPoReportModal(); }
+        function poMbSetFont(v) { poMbState.fontSize = Math.min(15, Math.max(7, Math.round((Number(v) || 10) * 2) / 2)); savePoMbPrefs(); closePoMbPreview(); renderPoReportModal(); }
+        function poMbStepFont(d) { poMbSetFont(poMbState.fontSize + d); }
+        function poMbResetPrefs() { poMbState.cols = planCloneCols(PO_MB_DEFAULT_COLS); poMbState.orient = 'landscape'; poMbState.fontSize = 10; savePoMbPrefs(); closePoMbPreview(); renderPoReportModal(); }
         function renderPoReportModal() {
-            const o = state.orders.find(x => String(x.id) === String(poMbState.orderId));
-            if (!o) return;
-            const mb = buildPoMasterBoxes(o);
-            const show = !!poMbState.showDetail;
-            $('poRepTitle').textContent = (o.confirmed === false ? 'TOKEN: ' : 'PO: ') + poPrefixed(o) + ' — PACKING REPORT';
-            $('poRepSub').textContent = (o.shipToCode ? 'Ship To: ' + o.shipToCode + ' · ' : '') + 'Dispatch: ' + (dmy(o.dispatchDate) || 'N/A');
-            $('poRepSummary').innerHTML = `
-                <div class="rounded-2xl p-4 border ${poMbState.justSaved ? 'lc-box' : 'bg-slate-100/80 dark:bg-neutral-800/60 border-slate-200/70 dark:border-neutral-700'} flex flex-wrap items-center justify-between gap-3">
-                    <div class="space-y-1">
-                        ${poMbState.justSaved ? '<span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-600 dark:text-emerald-400"><i class="fa-solid fa-circle-check"></i> ORDER SAVED SUCCESSFULLY</span>' : ''}
-                        <div class="text-sm font-extrabold text-slate-900 dark:text-white font-mono">${o.confirmed === false ? 'TOKEN' : 'PO'}: ${esc(poPrefixed(o))}${o.shipToCode ? ' · ' + esc(o.shipToCode) : ''}</div>
-                        <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">SKUs: ${(o.items || []).length} · Total Ordered Qty: <b>${mb.totalPcs} Pcs</b> · ${mb.fullBoxes.length} Full Cartons + ${mb.looseBoxes.length} Loose / Mixed Boxes</div>
-                    </div>
-                    <div class="bg-ios-blue text-white rounded-2xl px-4 py-3 text-center shadow-sm">
-                        <span class="block text-[10px] font-bold uppercase tracking-wider">Total Master Boxes to be Packed</span>
-                        <span class="rep-hero-num">${mb.totalBoxes}</span>
-                    </div>
-                </div>`;
+            const order = state.orders.find(o => o.id === poMbState.orderId); if (!order) return;
+            const mb = buildPoMasterBoxes(order);
+            const totalPcs = (order.items || []).reduce((t, i) => t + (parseInt(i.qty, 10) || 0), 0);
+            $('poRepTitle').textContent = 'PO: ' + poPrefixed(order) + ' — MASTER BOX REPORT';
+            $('poRepSummary').innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
+                <div class="po-calc-tile"><span class="block text-[10px] text-slate-500">Total Ordered Pcs</span><span class="rep-hero-num text-ios-blue">${totalPcs}</span></div>
+                <div class="po-calc-tile"><span class="block text-[10px] text-slate-500">Total Master Boxes</span><span class="rep-hero-num text-emerald-600 dark:text-emerald-400">${mb.totalBoxes}</span></div>
+                <div class="po-calc-tile col-span-2 sm:col-span-1"><span class="block text-[10px] text-slate-500">Ship To</span><span class="text-sm font-extrabold">${esc(order.shipToCode || '-')}</span></div>
+            </div>`;
+            const show = poMbState.showTable;
             $('poReportBox').classList.toggle('plan-wide', show);
             $('poMbSection').classList.toggle('hidden', !show);
             $('poMbPreviewBtn').classList.toggle('hidden', !show);
             $('poMbPdfBtn').classList.toggle('hidden', !show);
-            $('poRepPrintMasterBtn').classList.toggle('hidden', show);
             if (!show) return;
             const cols = poMbActiveCols();
-            const rows = poMbFlatRows(mb);
             $('poMbColsBar').innerHTML = poMbState.cols.map((c, i) => `
                 <div class="plan-chip ${c.on ? '' : 'off'}">
-                    <label class="flex items-center gap-1.5 cursor-pointer select-none">
-                        <input type="checkbox" ${c.on ? 'checked' : ''} onchange="poMbToggleCol(${i})">
-                        <span>${esc(c.label)}</span>
-                    </label>
-                    <button type="button" onclick="poMbMoveCol(${i}, -1)" ${i === 0 ? 'disabled' : ''} title="Move left" aria-label="Move ${esc(c.label)} left" class="plan-chip-btn">←</button>
-                    <button type="button" onclick="poMbMoveCol(${i}, 1)" ${i === poMbState.cols.length - 1 ? 'disabled' : ''} title="Move right" aria-label="Move ${esc(c.label)} right" class="plan-chip-btn">→</button>
+                    <label class="flex items-center gap-1.5 cursor-pointer select-none"><input type="checkbox" ${c.on ? 'checked' : ''} onchange="poMbToggleCol(${i})"><span>${esc(c.label)}</span></label>
+                    <button type="button" onclick="poMbMoveCol(${i}, -1)" ${i === 0 ? 'disabled' : ''} class="plan-chip-btn">←</button>
+                    <button type="button" onclick="poMbMoveCol(${i}, 1)" ${i === poMbState.cols.length - 1 ? 'disabled' : ''} class="plan-chip-btn">→</button>
                 </div>`).join('');
             $('poMbOrientL').classList.toggle('active', poMbState.orient === 'landscape');
             $('poMbOrientP').classList.toggle('active', poMbState.orient === 'portrait');
             $('poMbFontIn').value = poMbState.fontSize;
             $('poMbFontRange').value = poMbState.fontSize;
             $('poMbTableWrap').style.setProperty('--plan-fs', poMbState.fontSize + 'pt');
-            $('poMbTableWrap').innerHTML = `
-                <table class="plan-tbl text-left">
-                    <thead>
-                        <tr class="bg-slate-100/80 dark:bg-neutral-800/80 text-slate-600 dark:text-slate-300 font-bold whitespace-nowrap">
-                            ${cols.map(c => `<th style="text-align:${c.align}">${esc(c.label)}</th>`).join('')}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${rows.map(r => `<tr class="${r.boxNo % 2 === 0 ? 'mb-row-alt' : ''}">${cols.map(c => {
-                            const val = c.key === 'boxLabel' ? r.rawBoxLabel
-                                : c.key === 'boxType' ? r.rawBoxType
-                                : c.key === 'boxTotal' ? r.rawBoxTotal
-                                : r[c.key];
-                            const cls = (c.key === 'sku' || c.key === 'asin' || c.key === 'parentSku' || c.key === 'boxLabel') ? 'font-mono font-bold'
-                                : c.key === 'qty' ? 'font-extrabold text-ios-blue' : '';
-                            const extra = c.key === 'sku' ? ' multi-wide' : '';
-                            return `<td data-label="${esc(c.label)}" class="${cls}${extra}" style="text-align:${c.align}">${esc(val == null ? '' : val)}</td>`;
-                        }).join('')}</tr>`).join('')}
-                    </tbody>
-                    <tfoot>
-                        <tr class="bg-slate-50 dark:bg-neutral-800/60 font-extrabold">
-                            ${cols.map((c, idx) => {
-                                if (c.key === 'boxLabel') return `<td style="text-align:${c.align}">Boxes: ${mb.totalBoxes}</td>`;
-                                if (c.key === 'qty') return `<td style="text-align:${c.align};color:#007AFF">Total: ${mb.totalPcs} Pcs</td>`;
-                                return `<td style="text-align:${c.align}">${idx === 0 ? 'TOTAL (' + mb.totalBoxes + ' Boxes)' : ''}</td>`;
-                            }).join('')}
-                        </tr>
-                    </tfoot>
-                </table>`;
+            $('poMbTableWrap').innerHTML = `<table class="plan-tbl"><thead><tr>${cols.map(c => `<th style="text-align:${c.align}">${esc(c.label)}</th>`).join('')}</tr></thead>
+                <tbody>${mb.rows.map((r, ri) => `<tr class="${ri % 2 ? 'mb-row-alt' : ''}">${cols.map(c => `<td data-label="${esc(c.label)}" style="text-align:${c.align}">${esc(r[c.key] == null ? '' : r[c.key])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
         }
         async function buildMasterBoxPdf(order) {
-            const o = order || state.orders.find(x => String(x.id) === String(poMbState.orderId));
-            if (!o) return null;
             const cols = poMbActiveCols();
-            if (!cols.length) { toast('Select at least one column', true); return null; }
             const ok1 = await planLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => !!(window.jspdf && window.jspdf.jsPDF));
             const ok2 = ok1 && await planLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js', () => !!(window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API && window.jspdf.jsPDF.API.autoTable));
             if (!ok2) { toast('PDF library failed to load (check internet)', true); return null; }
-            const mb = buildPoMasterBoxes(o);
-            const rows = poMbFlatRows(mb);
+            const mb = buildPoMasterBoxes(order);
             const { jsPDF } = window.jspdf;
-            const isPort = poMbState.orient === 'portrait';
-            const doc = new jsPDF({ orientation: isPort ? 'p' : 'l', unit: 'mm', format: 'a4' });
+            const doc = new jsPDF({ orientation: poMbState.orient === 'portrait' ? 'p' : 'l', unit: 'mm', format: 'a4' });
             const fs = poMbState.fontSize;
             doc.setFontSize(Math.min(18, fs + 4)); doc.setFont('helvetica', 'bold');
-            doc.text((o.confirmed === false ? 'TOKEN: ' : 'PO: ') + poPrefixed(o) + ' — MASTER BOX PACKING DATA', 10, 12);
-            doc.setFontSize(Math.max(8, fs - 1.5)); doc.setFont('helvetica', 'normal');
-            const meta = [
-                o.shipToCode ? 'Ship To: ' + o.shipToCode : '',
-                'Dispatch: ' + (dmy(o.dispatchDate) || 'N/A'),
-                'Total Master Boxes: ' + mb.totalBoxes + ' (' + mb.fullBoxes.length + ' Full + ' + mb.looseBoxes.length + ' Loose)',
-                'Total Qty: ' + mb.totalPcs + ' Pcs'
-            ].filter(Boolean).join('   |   ');
-            doc.text(doc.splitTextToSize(meta, isPort ? 190 : 275).slice(0, 2), 10, 18);
-            const colStyles = {};
-            cols.forEach((c, i) => {
-                colStyles[i] = { halign: c.align };
-                if (c.key === 'qty' || c.key === 'boxLabel') colStyles[i].fontStyle = 'bold';
-            });
-            const footRow = cols.map((c, idx) => {
-                if (c.key === 'boxLabel') return 'Boxes: ' + mb.totalBoxes;
-                if (c.key === 'qty') return 'Total: ' + mb.totalPcs + ' Pcs';
-                return idx === 0 ? 'TOTAL' : '';
-            });
+            doc.text('PO: ' + poPrefixed(order) + ' — MASTER BOX DATA (' + mb.totalBoxes + ' BOXES)', 10, 12);
             doc.autoTable({
-                startY: 23,
-                margin: { left: 10, right: 10, bottom: 10 },
+                startY: 18, margin: { left: 10, right: 10, bottom: 10 },
                 head: [cols.map(c => c.label)],
-                body: rows.map(r => cols.map(c => {
-                    if (c.key === 'boxLabel') return r.rawBoxLabel;
-                    if (c.key === 'boxType') return r.rawBoxType;
-                    if (c.key === 'boxTotal') return r.rawBoxTotal;
-                    return String(r[c.key] == null ? '' : r[c.key]);
-                })),
-                foot: [footRow],
-                theme: 'grid',
-                rowPageBreak: 'avoid',
-                showHead: 'everyPage',
-                showFoot: 'lastPage',
-                styles: { fontSize: fs, cellPadding: 2, valign: 'middle', lineWidth: 0.15, lineColor: [215, 222, 230], overflow: 'linebreak' },
-                headStyles: { fillColor: [0, 122, 255], textColor: 255, fontStyle: 'bold', fontSize: fs },
-                footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: fs },
-                columnStyles: colStyles
+                body: mb.rows.map(r => cols.map(c => String(r[c.key] == null ? '' : r[c.key]))),
+                theme: 'grid', showHead: 'everyPage',
+                styles: { fontSize: fs, cellPadding: 2, valign: 'middle' },
+                headStyles: { fillColor: [0, 122, 255], textColor: 255, fontStyle: 'bold', fontSize: fs }
             });
-            return { doc, filename: poFileBase(o) + '_MasterBoxes.pdf', blob: doc.output('blob'), pageCount: doc.getNumberOfPages(), isPort, fs };
+            return { doc, filename: poFileBase(order) + '_Master_Boxes.pdf', blob: doc.output('blob'), pages: doc.getNumberOfPages() };
         }
         async function previewMasterBoxPDF() {
-            const btn = $('poMbPreviewBtn');
-            btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Loading Preview...';
-            try {
-                const built = await buildMasterBoxPdf();
-                if (!built) return;
-                closePoMbPreview();
-                _poMbPreviewUrl = URL.createObjectURL(built.blob);
-                $('poMbPdfFrame').src = _poMbPreviewUrl;
-                $('poMbPreviewTab').href = _poMbPreviewUrl;
-                $('poMbPreviewMeta').textContent = `PDF Preview · ${built.pageCount} Page${built.pageCount === 1 ? '' : 's'} · A4 ${built.isPort ? 'Portrait' : 'Landscape'} · ${built.fs}pt`;
-                $('poMbPdfPreview').classList.remove('hidden');
-                $('poMbPdfPreview').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            } finally {
-                btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-eye"></i> Preview PDF';
-            }
+            const order = state.orders.find(o => o.id === poMbState.orderId); if (!order) return;
+            const built = await buildMasterBoxPdf(order); if (!built) return;
+            closePoMbPreview();
+            _poMbPreviewUrl = URL.createObjectURL(built.blob);
+            $('poMbPdfFrame').src = _poMbPreviewUrl;
+            $('poMbPreviewTab').href = _poMbPreviewUrl;
+            $('poMbPreviewMeta').textContent = 'PDF Preview · ' + built.pages + ' Page(s)';
+            $('poMbPdfPreview').classList.remove('hidden');
         }
         async function downloadMasterBoxPDF() {
-            const btn = $('poMbPdfBtn');
-            btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Making PDF...';
+            const order = state.orders.find(o => o.id === poMbState.orderId); if (!order) return;
+            const built = await buildMasterBoxPdf(order); if (built) built.doc.save(built.filename);
+        }
+        async function downloadOrderManifestPDF(orderId) {
+            const order = state.orders.find(o => String(o.id) === String(orderId)); if (!order) return;
+            const built = await buildMasterBoxPdf(order); if (built) built.doc.save(built.filename);
+        }
+
+        /* ── DISPATCH MODAL ────────────────────────────────────────────── */
+        function openOrderDispatchModal(orderId) {
+            if (!requirePerm('orders_edit')) return;
+            const order = state.orders.find(o => String(o.id) === String(orderId)); if (!order) return;
+            const di = order.dispatchInfo || {};
+            $('dispOrderId').value = order.id;
+            $('dispTitle').textContent = 'PO: ' + poPrefixed(order) + ' — STATUS & DISPATCH';
+            $('dispStatus').value = ['PENDING', 'PACKING', 'READY', 'DISPATCHED'].includes(String(order.status || '').toUpperCase()) ? String(order.status).toUpperCase() : 'PENDING';
+            $('dispCarrier').value = di.carrier || '';
+            $('dispLrNo').value = di.lrNo || '';
+            $('dispVehicle').value = di.vehicleNo || '';
+            $('dispAppt').value = di.apptId || '';
+            $('dispPackedBy').value = di.packedBy || '';
+            $('dispNote').value = di.note || '';
+            $('dispErr').textContent = '';
+            $('dispatchModal').classList.remove('hidden');
+        }
+        async function saveOrderDispatch() {
+            if (!canSave()) return;
+            const id = $('dispOrderId').value;
+            const order = state.orders.find(o => String(o.id) === String(id)); if (!order) return;
+            const status = $('dispStatus').value || 'PENDING';
+            const dinfo = Object.assign({}, order.dispatchInfo || {}, {
+                carrier: $('dispCarrier').value.trim().toUpperCase(),
+                lrNo: $('dispLrNo').value.trim().toUpperCase(),
+                vehicleNo: $('dispVehicle').value.trim().toUpperCase(),
+                apptId: $('dispAppt').value.trim().toUpperCase(),
+                packedBy: $('dispPackedBy').value.trim().toUpperCase(),
+                note: $('dispNote').value.trim()
+            });
+            const btn = $('dispSaveBtn'); btn.disabled = true; btn.textContent = 'Saving...';
             try {
-                const built = await buildMasterBoxPdf();
-                if (built) built.doc.save(built.filename);
-            } finally {
-                btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-file-pdf"></i> Download Master PDF';
-            }
+                const saved = await rpc('amz_order_workflow', { p_id: order.id, p_status: status, p_dispatch: dinfo, p_packed: null, p_rev: order.rev });
+                closeModal('dispatchModal');
+                toast('Status & dispatch saved');
+                await reloadAll(false);
+                if (status === 'DISPATCHED' && saved && saved.row) maybeTriggerMakeAuto('po_dispatched', saved.row);
+            } catch (e) {
+                $('dispErr').textContent = errText(e);
+            } finally { btn.disabled = false; btn.textContent = 'Save Status & Dispatch'; }
         }
-        const PIPE_STAGES = {
-            packing:  { title: 'PACKING DATE', nextStatus: 'PACKING', dateField: 'packingDate', inputType: 'date' },
-            dispatch: { title: 'DISPATCH DATE', nextStatus: 'DISPATCHED', dateField: 'dispatchDate', inputType: 'date' },
-            checkin:  { title: 'CHECK-IN DATE & TIME', nextStatus: '', dateField: 'checkInDate', inputType: 'datetime-local' },
-            received: { title: 'FINAL RECEIVED SLIP', nextStatus: '', isSlip: true }
-        };
-        let PIPE_SLIP_IMG = null;
-        function fmtDelayDur(ms) {
-            const mins = Math.max(1, Math.floor(ms / 60000));
-            const days = Math.floor(mins / 1440);
-            const hrs = Math.floor((mins % 1440) / 60);
-            const remM = mins % 60;
-            if (days > 0) return days + 'd' + (hrs > 0 ? ' ' + hrs + 'h' : '');
-            if (hrs > 0) return hrs + 'h' + (remM > 0 ? ' ' + remM + 'm' : '');
-            return remM + 'm';
+
+        /* ── SCAN-TO-PACK MODAL ────────────────────────────────────────── */
+        const SCAN_STATE = { orderId: '', packed: {}, stream: null, timer: null };
+        function openScanPackModal(orderId) {
+            const order = state.orders.find(o => String(o.id) === String(orderId)); if (!order) return;
+            SCAN_STATE.orderId = order.id;
+            SCAN_STATE.packed = Object.assign({}, (order.packedQty && typeof order.packedQty === 'object') ? order.packedQty : {});
+            $('scanOrderId').value = order.id;
+            $('scanTitle').textContent = 'SCAN TO PACK — ' + poPrefixed(order);
+            $('scanInput').value = '';
+            $('scanErr').textContent = '';
+            if ($('scanFeedback')) $('scanFeedback').classList.add('hidden');
+            renderScanTable();
+            $('scanPackModal').classList.remove('hidden');
+            setTimeout(() => { if ($('scanInput')) $('scanInput').focus(); }, 60);
         }
-        function fmtPipeTarget(raw, withTime) {
-            if (!raw) return 'Pending Target';
-            if (withTime) {
-                const d = new Date(raw);
-                if (!isNaN(d)) return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ' · ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-            }
-            return dmy(raw) || String(raw);
+        function showScanFeedback(msg, kind) {
+            const fb = $('scanFeedback'); if (!fb) return;
+            fb.className = 'scan-fb ' + (kind || 'ok');
+            fb.textContent = msg;
+            fb.classList.remove('hidden');
         }
-        function evalOrderPipeline(o) {
-            const di = (o && o.dispatchInfo) || {};
-            const pl = (di.pipeline && typeof di.pipeline === 'object') ? di.pipeline : {};
-            const slip = (di.completedSlip && di.completedSlip.photo) ? di.completedSlip : null;
-            const nowMs = Date.now(), today = localToday();
-            const makeStage = (key, label, targetRaw, withTime) => {
-                const done = pl[key];
-                const val = fmtPipeTarget(targetRaw, withTime);
-                if (done && done.doneAt) {
-                    return {
-                        key, label, val, interactive: true, delayed: false,
-                        cls: 'done', icon: 'fa-circle-check',
-                        sub: 'Done · ' + whenTxt(done.doneAt) + (done.doneBy ? ' (' + done.doneBy + ')' : ''),
-                        tooltip: 'Completed by ' + (done.doneBy || 'Staff') + ' on ' + whenTxt(done.doneAt) + '. Click to view/reopen.'
-                    };
-                }
-                if (!targetRaw) {
-                    return { key, label, val: 'Target Pending', interactive: true, delayed: false, cls: 'settarget', icon: 'fa-calendar-plus', sub: 'Tap to Set Target / PIN', tooltip: 'Target date missing. Click to set Target or mark Done + PIN.' };
-                }
-                if (withTime) {
-                    const tMs = new Date(targetRaw).getTime();
-                    if (isFinite(tMs)) {
-                        if (nowMs > tMs) {
-                            const del = fmtDelayDur(nowMs - tMs);
-                            return { key, label, val, interactive: true, delayed: true, cls: 'delay', icon: 'fa-clock', sub: 'DELAY ' + del + ' · Click PIN', tooltip: 'Delayed by ' + del + '. Click to enter PIN & mark Done.' };
-                        }
-                        if (tMs - nowMs <= 86400000) {
-                            return { key, label, val, interactive: true, delayed: false, cls: 'due', icon: 'fa-hourglass-half', sub: 'Due Soon · Click PIN', tooltip: 'Due soon. Click to enter PIN & mark Done.' };
-                        }
-                    }
+        function renderScanTable() {
+            const order = state.orders.find(o => String(o.id) === String(SCAN_STATE.orderId)); if (!order) return;
+            let ordTot = 0, pkTot = 0;
+            $('scanTbody').innerHTML = (order.items || []).map(it => {
+                const ord = parseInt(it.qty, 10) || 0;
+                const pk = Math.min(ord, Math.max(0, parseInt(SCAN_STATE.packed[it.sku], 10) || 0));
+                const rem = Math.max(0, ord - pk);
+                ordTot += ord; pkTot += pk;
+                return `<tr>
+                    <td class="font-mono font-bold text-xs">${esc(it.sku)}</td>
+                    <td class="font-mono text-ios-blue text-xs">${esc(it.asin)}</td>
+                    <td class="text-xs">${esc(it.color)}</td>
+                    <td class="adm-c font-bold">${ord}</td>
+                    <td class="adm-c font-extrabold text-ios-blue">${pk}</td>
+                    <td class="adm-c font-bold">${rem}</td>
+                    <td class="adm-c"><span class="sl-badge ${rem === 0 ? 'on' : 'off'}">${rem === 0 ? 'DONE' : 'PENDING'}</span></td>
+                </tr>`;
+            }).join('');
+            const pct = ordTot ? Math.min(100, Math.round((pkTot / ordTot) * 100)) : 0;
+            $('scanProgressText').textContent = pkTot + ' / ' + ordTot + ' pcs';
+            $('scanProgressFill').style.width = pct + '%';
+            $('scanProgressFill').classList.toggle('full', ordTot > 0 && pkTot >= ordTot);
+        }
+        function submitScanCode() {
+            const order = state.orders.find(o => String(o.id) === String(SCAN_STATE.orderId)); if (!order) return;
+            const code = ($('scanInput').value || '').trim().toUpperCase();
+            $('scanInput').value = '';
+            if (!code) return;
+            const it = (order.items || []).find(x => String(x.sku).toUpperCase() === code || String(x.asin).toUpperCase() === code);
+            if (!it) { showScanFeedback('No match for "' + code + '" in this PO!', 'bad'); return; }
+            const ord = parseInt(it.qty, 10) || 0;
+            const cur = parseInt(SCAN_STATE.packed[it.sku], 10) || 0;
+            if (cur >= ord) { showScanFeedback(it.sku + ' already fully packed (' + ord + '/' + ord + ')', 'warn'); return; }
+            SCAN_STATE.packed[it.sku] = cur + 1;
+            showScanFeedback('Matched ' + it.sku + ' (' + SCAN_STATE.packed[it.sku] + '/' + ord + ')', 'ok');
+            renderScanTable();
+        }
+        function scanResetAll() { SCAN_STATE.packed = {}; renderScanTable(); showScanFeedback('Reset all packed counts to 0.', 'warn'); }
+        function scanFillAll() {
+            const order = state.orders.find(o => String(o.id) === String(SCAN_STATE.orderId)); if (!order) return;
+            (order.items || []).forEach(it => { SCAN_STATE.packed[it.sku] = parseInt(it.qty, 10) || 0; });
+            renderScanTable(); showScanFeedback('All items marked packed.', 'ok');
+        }
+        async function saveScanPackProgress() {
+            if (!requirePerm('orders_edit') || !canSave()) return;
+            const order = state.orders.find(o => String(o.id) === String(SCAN_STATE.orderId)); if (!order) return;
+            const btn = $('scanSaveBtn'); btn.disabled = true; btn.textContent = 'Saving...';
+            try {
+                await rpc('amz_order_workflow', { p_id: order.id, p_status: null, p_dispatch: null, p_packed: SCAN_STATE.packed, p_rev: order.rev });
+                closeModal('scanPackModal');
+                toast('Packed progress saved');
+                await reloadAll(false);
+            } catch (e) { $('scanErr').textContent = errText(e); }
+            finally { btn.disabled = false; btn.textContent = 'Save Packed Progress'; }
+        }
+        function stopScanCamera() {
+            if (SCAN_STATE.timer) { clearInterval(SCAN_STATE.timer); SCAN_STATE.timer = null; }
+            if (SCAN_STATE.stream) { SCAN_STATE.stream.getTracks().forEach(t => t.stop()); SCAN_STATE.stream = null; }
+            if ($('scanCamBox')) $('scanCamBox').classList.add('hidden');
+        }
+        async function toggleScanCamera() {
+            if (SCAN_STATE.stream) { stopScanCamera(); return; }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Camera not available on this device/browser', true); return; }
+            try {
+                SCAN_STATE.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                const v = $('scanVideo'); v.srcObject = SCAN_STATE.stream; await v.play();
+                $('scanCamBox').classList.remove('hidden');
+                if ('BarcodeDetector' in window) {
+                    const det = new window.BarcodeDetector({ formats: ['code_128', 'ean_13', 'qr_code', 'code_39'] });
+                    SCAN_STATE.timer = setInterval(async () => {
+                        try {
+                            const res = await det.detect(v);
+                            if (res && res[0] && res[0].rawValue) { $('scanInput').value = res[0].rawValue.toUpperCase(); submitScanCode(); }
+                        } catch (e) {}
+                    }, 700);
                 } else {
-                    const ymd = String(targetRaw).slice(0, 10);
-                    if (/^\d{4}-\d{2}-\d{2}$/.test(ymd)) {
-                        if (today > ymd) {
-                            const d1 = new Date(ymd + 'T23:59:59').getTime();
-                            const del = fmtDelayDur(Math.max(86400000, nowMs - d1));
-                            return { key, label, val, interactive: true, delayed: true, cls: 'delay', icon: 'fa-clock', sub: 'DELAY ' + del + ' · Click PIN', tooltip: 'Delayed by ' + del + '. Click to enter PIN & mark Done.' };
-                        }
-                        if (today === ymd) {
-                            return { key, label, val, interactive: true, delayed: false, cls: 'due', icon: 'fa-hourglass-half', sub: 'Due Today · Click PIN', tooltip: 'Due today. Click to enter PIN & mark Done.' };
-                        }
-                    }
+                    showScanFeedback('Camera opened (auto-detect needs Chrome BarcodeDetector; use USB scanner or manual entry).', 'warn');
                 }
-                return { key, label, val, interactive: true, delayed: false, cls: 'pend', icon: 'fa-circle-dot', sub: 'Click -> Done + PIN', tooltip: 'Click to enter PIN & mark Done.' };
-            };
-            const entered = {
-                key: 'created', label: 'PO Entered', interactive: false, delayed: false,
-                cls: 'done', icon: 'fa-circle-check',
-                val: whenTxt(o.createdAt) || 'Saved',
-                sub: o.createdBy ? 'By ' + o.createdBy : 'Recorded',
-                tooltip: 'PO entered' + (o.createdAt ? ' at ' + whenTxt(o.createdAt) : '')
-            };
-            const packing = makeStage('packing', 'Packing Date', o.packingDate, false);
-            const dispatch = makeStage('dispatch', 'Dispatch Date', o.dispatchDate, false);
-            const checkin = makeStage('checkin', 'Check-In Time', o.checkInDate, true);
-            const received = slip ? {
-                key: 'received', label: 'Received Slip', interactive: true, delayed: false,
-                cls: 'done', icon: 'fa-file-circle-check',
-                val: 'COMPLETED ✓',
-                sub: whenTxt(slip.at) + (slip.by ? ' (' + slip.by + ')' : ''),
-                tooltip: 'Final Received Confirmation Slip uploaded. Click to view photo.'
-            } : {
-                key: 'received', label: 'Received Slip', interactive: true, delayed: false,
-                cls: normOrderStatus(o) === 'DISPATCHED' ? 'due' : 'pend', icon: 'fa-camera',
-                val: normOrderStatus(o) === 'DISPATCHED' ? 'Upload Slip' : 'Pending Slip',
-                sub: 'Upload Photo + PIN -> Complete',
-                tooltip: 'Upload final received confirmation slip photo & PIN to complete PO.'
-            };
-            const steps = [entered, packing, dispatch, checkin, received];
-            return { steps, hasDelay: steps.some(s => s.delayed) };
+            } catch (e) { toast('Camera error: ' + (e.message || e), true); }
+        }
+
+        /* ── ORDER PIPELINE & PIN VERIFICATION ─────────────────────────── */
+        const PIPE_STATE = { orderId: '', stage: '', slipDataUrl: '' };
+        function evalOrderPipeline(o) {
+            const di = (o && o.dispatchInfo) || {}, pl = di.pipeline || {};
+            const tdy = localToday();
+            const stages = [
+                { key: 'packing', label: 'Packing', icon: 'fa-box-open', target: String(o.packingDate || '').slice(0, 10) },
+                { key: 'dispatch', label: 'Dispatch', icon: 'fa-truck-fast', target: String(o.dispatchDate || '').slice(0, 10) },
+                { key: 'checkin', label: 'Check-In', icon: 'fa-calendar-check', target: String(o.checkInDate || '').slice(0, 10) },
+                { key: 'completed', label: 'Received', icon: 'fa-circle-check', target: '' }
+            ];
+            let hasDelay = false;
+            const steps = stages.map(s => {
+                const st = pl[s.key] || {};
+                const isComp = s.key === 'completed' && !!(di.completedSlip && di.completedSlip.photo);
+                const done = isComp || !!st.doneAt;
+                let cls = 'pend', val = s.target ? dmy(s.target) : 'Not set', sub = 'Pending';
+                if (done) {
+                    cls = 'done';
+                    sub = 'Done' + (st.by ? ' · ' + st.by : '');
+                    if (st.doneAt) val = dmy(String(st.doneAt).slice(0, 10));
+                } else if (s.target && s.target < tdy) {
+                    cls = 'delay'; sub = 'DELAYED'; hasDelay = true;
+                } else if (s.target && s.target === tdy) {
+                    cls = 'due'; sub = 'DUE TODAY';
+                } else if (!s.target && s.key !== 'completed') {
+                    cls = 'settarget'; sub = 'Set target date';
+                }
+                return { key: s.key, label: s.label, icon: s.icon, val, sub, cls, interactive: true, tooltip: 'Click to update ' + s.label };
+            });
+            return { hasDelay, steps };
+        }
+        function clickOrderPipeStage(orderId, stageKey) {
+            const order = state.orders.find(o => String(o.id) === String(orderId)); if (!order) return;
+            const di = order.dispatchInfo || {}, pl = di.pipeline || {}, st = pl[stageKey] || {};
+            PIPE_STATE.orderId = order.id;
+            PIPE_STATE.stage = stageKey;
+            PIPE_STATE.slipDataUrl = '';
+            $('pipeOrderId').value = order.id;
+            $('pipeStageKey').value = stageKey;
+            $('pipeModalTitle').textContent = stageKey.toUpperCase() + ' — ' + poPrefixed(order);
+            $('pipeModalErr').textContent = '';
+            $('pipeNoteInput').value = st.note || '';
+            $('pipePinInput').value = '';
+            const isDone = !!st.doneAt || (stageKey === 'completed' && !!(di.completedSlip && di.completedSlip.photo));
+            $('pipeDoneForm').classList.toggle('hidden', isDone);
+            $('pipeDoneBtn').classList.toggle('hidden', isDone);
+            $('pipeUndoBtn').classList.toggle('hidden', !isDone);
+            $('pipeSlipUploadBox').classList.toggle('hidden', stageKey !== 'completed' || isDone);
+            $('pipeSlipPreview').classList.add('hidden');
+            $('pipeSlipClearBtn').classList.add('hidden');
+            const slipPhoto = di.completedSlip && di.completedSlip.photo;
+            $('pipeSlipViewBox').classList.toggle('hidden', !(stageKey === 'completed' && slipPhoto));
+            if (slipPhoto) $('pipeSlipViewImg').src = slipPhoto;
+            const hasTarget = stageKey !== 'completed';
+            $('pipeTargetEditBox').classList.toggle('hidden', !hasTarget || isDone);
+            if (hasTarget) {
+                $('pipeTargetInput').value = stageKey === 'packing' ? String(order.packingDate || '').slice(0, 10)
+                    : stageKey === 'dispatch' ? String(order.dispatchDate || '').slice(0, 10)
+                    : String(order.checkInDate || '').slice(0, 10);
+            }
+            $('pipeStageInfo').innerHTML = `<div><b>Status:</b> ${isDone ? 'Completed' : 'Pending'}</div>`
+                + (st.by ? `<div><b>By:</b> ${esc(st.by)} · ${esc(whenTxt(st.doneAt))}</div>` : '')
+                + (st.note ? `<div><b>Note:</b> ${esc(st.note)}</div>` : '');
+            $('pipePinModal').classList.remove('hidden');
         }
         function pipeSlipPicked(input) {
             const file = input.files && input.files[0]; if (!file) return;
@@ -7608,253 +7186,375 @@
             rd.onload = ev => {
                 const img = new Image();
                 img.onload = () => {
-                    const maxDim = 780, k = Math.min(1, maxDim / Math.max(img.width, img.height));
-                    const w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
-                    const c = document.createElement('canvas'); c.width = w; c.height = h;
-                    const g = c.getContext('2d');
-                    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
-                    g.drawImage(img, 0, 0, w, h);
-                    PIPE_SLIP_IMG = c.toDataURL('image/jpeg', 0.78);
-                    $('pipeSlipPreview').src = PIPE_SLIP_IMG;
+                    const maxW = 900, k = Math.min(1, maxW / img.width);
+                    const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+                    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                    PIPE_STATE.slipDataUrl = c.toDataURL('image/jpeg', 0.78);
+                    $('pipeSlipPreview').src = PIPE_STATE.slipDataUrl;
                     $('pipeSlipPreview').classList.remove('hidden');
                     $('pipeSlipClearBtn').classList.remove('hidden');
-                    $('pipeModalErr').textContent = '';
                 };
-                img.onerror = () => toast('Selected file is not a valid image', true);
                 img.src = ev.target.result;
             };
             rd.readAsDataURL(file);
         }
         function clearPipeSlipPhoto() {
-            PIPE_SLIP_IMG = null;
+            PIPE_STATE.slipDataUrl = '';
             if ($('pipeSlipFile')) $('pipeSlipFile').value = '';
-            if ($('pipeSlipPreview')) { $('pipeSlipPreview').src = ''; $('pipeSlipPreview').classList.add('hidden'); }
-            if ($('pipeSlipClearBtn')) $('pipeSlipClearBtn').classList.add('hidden');
-        }
-        function clickOrderPipeStage(orderId, stageKey) {
-            const o = state.orders.find(x => String(x.id) === String(orderId));
-            const meta = PIPE_STAGES[stageKey];
-            if (!o || !meta) return;
-            if (!ADM_STATE.users.length) initAdminUsers();
-            const ev = evalOrderPipeline(o).steps.find(s => s.key === stageKey);
-            const di = (o && o.dispatchInfo) || {};
-            const done = (di.pipeline && di.pipeline[stageKey]) || null;
-            const slip = (di.completedSlip && di.completedSlip.photo) ? di.completedSlip : null;
-            const isDone = meta.isSlip ? !!slip : !!(done && done.doneAt);
-            $('pipeOrderId').value = String(o.id);
-            $('pipeStageKey').value = stageKey;
-            $('pipeModalTitle').textContent = poPrefixed(o) + ' · ' + meta.title;
-            $('pipeModalSub').textContent = isDone ? (meta.isSlip ? 'Order Completed — Final Received Slip' : 'Stage completed — verify or reopen') : (meta.isSlip ? 'Upload Final Received Confirmation Slip & enter PIN to mark Order Completed' : 'Set target date/time or enter 4-digit PIN to mark Done');
-            $('pipeModalErr').textContent = '';
-            $('pipePinInput').value = '';
-            $('pipeNoteInput').value = (meta.isSlip ? (slip && slip.note) : (done && done.note)) || '';
-            clearPipeSlipPhoto();
-
-            // Target Date / Time input for Packing, Dispatch, Check-In
-            const tBox = $('pipeTargetEditBox'), tInp = $('pipeTargetInput');
-            if (meta.dateField && !isDone) {
-                tBox.classList.remove('hidden');
-                $('pipeTargetLbl').textContent = 'TARGET ' + meta.title;
-                const tMode = meta.inputType || 'date';
-                if (window.SARV_DMY && SARV_DMY.setMode) SARV_DMY.setMode(tInp, tMode); else tInp.type = tMode;
-                tInp.value = o[meta.dateField] || '';
-            } else {
-                tBox.classList.add('hidden');
-            }
-
-            // Slip Upload vs Slip View
-            $('pipeSlipUploadBox').classList.toggle('hidden', !(meta.isSlip && !isDone));
-            const vBox = $('pipeSlipViewBox'), vImg = $('pipeSlipViewImg');
-            if (meta.isSlip && slip) {
-                vImg.src = slip.photo;
-                vBox.classList.remove('hidden');
-            } else {
-                vBox.classList.add('hidden');
-                vImg.src = '';
-            }
-
-            $('pipeStageInfo').innerHTML = `
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <span class="font-bold text-slate-800 dark:text-white">${meta.isSlip ? 'Order Status: ' + esc(normOrderStatus(o)) : 'Target: ' + esc(ev ? ev.val : 'Pending')}</span>
-                    <span class="font-extrabold ${isDone ? 'text-emerald-600 dark:text-emerald-400' : ev && ev.delayed ? 'text-ios-red' : 'text-ios-blue'}">${esc(ev ? ev.sub : '')}</span>
-                </div>
-                ${(isDone && ((meta.isSlip ? slip.note : (done && done.note)))) ? `<div class="text-slate-600 dark:text-slate-300">Note: ${esc(meta.isSlip ? slip.note : done.note)}</div>` : ''}`;
-
-            $('pipeDoneForm').classList.toggle('hidden', isDone);
-            $('pipeDoneBtn').classList.toggle('hidden', isDone);
-            $('pipeDoneBtn').innerHTML = meta.isSlip ? '<i class="fa-solid fa-circle-check mr-1"></i> Complete Order &amp; Save Slip' : '<i class="fa-solid fa-check mr-1"></i> Done &amp; Verify PIN';
-            $('pipeUndoBtn').classList.toggle('hidden', !isDone);
-            $('pipePinModal').classList.remove('hidden');
-            if (!isDone && !(meta.dateField && !o[meta.dateField])) setTimeout(() => { if ($('pipePinInput')) $('pipePinInput').focus(); }, 40);
+            $('pipeSlipPreview').classList.add('hidden');
+            $('pipeSlipClearBtn').classList.add('hidden');
         }
         async function savePipeTargetDate() {
             if (!canSave()) return;
-            const orderId = $('pipeOrderId').value, stageKey = $('pipeStageKey').value;
-            const o = state.orders.find(x => String(x.id) === String(orderId));
-            const meta = PIPE_STAGES[stageKey];
-            if (!o || !meta || !meta.dateField) return;
-            const val = ($('pipeTargetInput').value || '').trim();
-            $('pipeModalErr').textContent = '';
-            if (!val) { $('pipeModalErr').textContent = 'Select a target ' + meta.title.toLowerCase(); return; }
-            const nextPacking = meta.dateField === 'packingDate' ? val : (o.packingDate || '');
-            const nextDispatch = meta.dateField === 'dispatchDate' ? val : (o.dispatchDate || '');
-            const nextCheckIn = meta.dateField === 'checkInDate' ? val : (o.checkInDate || '');
-            if (nextPacking && nextDispatch && nextDispatch < nextPacking) {
-                $('pipeModalErr').textContent = 'Dispatch Date cannot be before Packing Date.';
+            const order = state.orders.find(o => String(o.id) === String(PIPE_STATE.orderId)); if (!order) return;
+            const val = $('pipeTargetInput').value;
+            const row = Object.assign({}, order);
+            if (PIPE_STATE.stage === 'packing') row.packingDate = val;
+            else if (PIPE_STATE.stage === 'dispatch') row.dispatchDate = val;
+            else if (PIPE_STATE.stage === 'checkin') row.checkInDate = val;
+            try {
+                await rpc('amz_order_save', { p_row: row, p_rev: order.rev });
+                toast('Target date updated');
+                closeModal('pipePinModal');
+                await reloadAll(false);
+            } catch (e) { $('pipeModalErr').textContent = errText(e); }
+        }
+        async function submitPipePinAction(isUndo) {
+            if (!canSave()) return;
+            if (!ADM_STATE.users.length) initAdminUsers();
+            const order = state.orders.find(o => String(o.id) === String(PIPE_STATE.orderId)); if (!order) return;
+            const err = $('pipeModalErr'); err.textContent = '';
+            if (isUndo) {
+                if (!(await askAdminPassword('Reopen ' + PIPE_STATE.stage + ' stage? Enter Admin PIN.'))) return;
+            } else {
+                const pin = ($('pipePinInput').value || '').replace(/\D/g, '').slice(0, 4);
+                const usr = ADM_STATE.users.find(u => u.active && u.password === pin);
+                if (!/^\d{4}$/.test(pin) || !usr) { err.textContent = 'Invalid 4-digit user PIN.'; return; }
+                if (PIPE_STATE.stage === 'completed' && !PIPE_STATE.slipDataUrl) { err.textContent = 'Upload the final confirmation slip photo.'; return; }
+            }
+            const di = JSON.parse(JSON.stringify(order.dispatchInfo || {}));
+            if (!di.pipeline) di.pipeline = {};
+            if (isUndo) {
+                delete di.pipeline[PIPE_STATE.stage];
+                if (PIPE_STATE.stage === 'completed') delete di.completedSlip;
+            } else {
+                const pin = ($('pipePinInput').value || '').replace(/\D/g, '').slice(0, 4);
+                const usr = ADM_STATE.users.find(u => u.active && u.password === pin);
+                di.pipeline[PIPE_STATE.stage] = { doneAt: new Date().toISOString(), by: usr ? usr.username : 'ADMIN', note: ($('pipeNoteInput').value || '').trim() };
+                if (PIPE_STATE.stage === 'completed') di.completedSlip = { photo: PIPE_STATE.slipDataUrl, at: new Date().toISOString(), by: usr ? usr.username : 'ADMIN' };
+            }
+            const nextStatus = (!isUndo && PIPE_STATE.stage === 'dispatch') ? 'DISPATCHED' : (!isUndo && PIPE_STATE.stage === 'packing') ? 'PACKING' : null;
+            try {
+                await rpc('amz_order_workflow', { p_id: order.id, p_status: nextStatus, p_dispatch: di, p_packed: null, p_rev: order.rev });
+                closeModal('pipePinModal');
+                toast(isUndo ? 'Stage reopened' : 'Stage marked done');
+                await reloadAll(false);
+            } catch (e) { err.textContent = errText(e); }
+        }
+
+        /* ── PARENT-WISE PRODUCT CATALOG PDF (4 CARDS PER A4 PAGE) ─────── */
+        const CAT_STATE = { parentSku: '', previewUrl: '' };
+        function closeCatalogPdfPreview() {
+            const box = $('catPdfPreview'); if (box) box.classList.add('hidden');
+            const frame = $('catPdfFrame'); if (frame) frame.src = 'about:blank';
+            if (CAT_STATE.previewUrl) {
+                try { URL.revokeObjectURL(CAT_STATE.previewUrl); } catch (e) {}
+                CAT_STATE.previewUrl = '';
+            }
+        }
+        function openCatalogModal() {
+            if (!requirePerm('skus_view')) return;
+            closeCatalogPdfPreview();
+            fillCatalogParentSelect();
+            renderCatalogPreview();
+            $('catalogModal').classList.remove('hidden');
+            setTimeout(() => { if ($('catParentSelect')) $('catParentSelect').focus(); }, 40);
+        }
+        function fillCatalogParentSelect() {
+            const sel = $('catParentSelect'); if (!sel) return;
+            const list = state.catalog || [];
+            if (!list.length) {
+                sel.innerHTML = '<option value="">No Parent SKU found</option>';
+                sel.disabled = true;
+                CAT_STATE.parentSku = '';
                 return;
             }
-            const row = {
-                id: o.id,
-                poSequence: o.poSequence || '',
-                poNumber: o.poNumber,
-                confirmed: o.confirmed !== false,
-                demandedAddress: o.demandedAddress || '',
-                shipToCode: o.shipToCode || '',
-                shippingAddress: o.shippingAddress || '',
-                packingDate: nextPacking,
-                dispatchDate: nextDispatch,
-                checkInDate: nextCheckIn,
-                remarks: o.remarks || '',
-                items: (o.items || []).map(i => ({ sku: i.sku, qty: i.qty })),
-                loosePlan: o.loosePlan || {},
-                dispatchInfo: o.dispatchInfo || {},
-                packedQty: o.packedQty || {},
-                status: o.status || 'PENDING'
-            };
-            const btn = $('pipeSaveTargetBtn');
-            btn.disabled = true; btn.textContent = 'Saving...';
-            try {
-                await rpc('amz_order_save', { p_row: row, p_rev: o.rev });
-                toast(meta.title + ' target saved');
-                await reloadAll(false);
-                clickOrderPipeStage(orderId, stageKey);
-            } catch (e) {
-                $('pipeModalErr').textContent = errText(e);
-                if (e.code === 'CONFLICT') await reloadAll(false);
-            } finally {
-                btn.disabled = false; btn.textContent = 'Save Target Date';
-            }
+            sel.disabled = false;
+            sel.innerHTML = '<option value="">-- Select Parent SKU --</option>' + list.map(p => {
+                const act = (p.slaves || []).filter(isSlaveActive).length;
+                const tot = (p.slaves || []).length;
+                const inact = tot - act;
+                return `<option value="${esc(p.parentSku)}">${esc(p.parentSku)} (${esc(p.brand)}) — ${act} Slave${act === 1 ? '' : 's'}${inact ? ' (+' + inact + ' deactive)' : ''}</option>`;
+            }).join('');
+            if (CAT_STATE.parentSku && list.some(p => p.parentSku === CAT_STATE.parentSku)) sel.value = CAT_STATE.parentSku;
+            else { CAT_STATE.parentSku = ''; sel.value = ''; }
         }
-        async function submitPipePinAction(undoMode) {
-            if (!canSave()) return;
-            const orderId = $('pipeOrderId').value, stageKey = $('pipeStageKey').value;
-            const o = state.orders.find(x => String(x.id) === String(orderId));
-            const meta = PIPE_STAGES[stageKey];
-            if (!o || !meta) return;
-            if (!ADM_STATE.users.length) initAdminUsers();
-            $('pipeModalErr').textContent = '';
-            if (undoMode) {
-                if (!(await askAdminPassword('Reopen ' + meta.title + '?\nEnter 4-digit Admin password.'))) return;
-            } else {
-                if (meta.isSlip && !PIPE_SLIP_IMG) {
-                    $('pipeModalErr').textContent = 'Please upload or capture the Final Received Confirmation Slip photo.';
-                    return;
-                }
-                var pin = String($('pipePinInput').value || '').replace(/\D/g, '').slice(0, 4);
-                var matched = ADM_STATE.users.find(u => u.active && u.password === pin);
-                if (!/^\d{4}$/.test(pin) || !matched) {
-                    $('pipeModalErr').textContent = 'Invalid 4-digit PIN. Enter a valid active staff/admin PIN.';
-                    return;
-                }
-            }
-            const nextDi = Object.assign({}, o.dispatchInfo || {});
-            const nextPl = Object.assign({}, nextDi.pipeline || {});
-            if (meta.isSlip) {
-                if (undoMode) {
-                    delete nextDi.completedSlip;
-                    delete nextPl.received;
-                } else {
-                    const nowIso = new Date().toISOString();
-                    nextDi.completedSlip = {
-                        photo: PIPE_SLIP_IMG,
-                        at: nowIso,
-                        by: matched.name || ADM_STATE.activeUser || 'STAFF',
-                        note: $('pipeNoteInput').value.trim()
-                    };
-                    nextPl.received = { doneAt: nowIso, doneBy: nextDi.completedSlip.by, note: nextDi.completedSlip.note };
-                }
-            } else {
-                if (undoMode) {
-                    delete nextPl[stageKey];
-                } else {
-                    nextPl[stageKey] = {
-                        doneAt: new Date().toISOString(),
-                        doneBy: matched.name || ADM_STATE.activeUser || 'STAFF',
-                        note: $('pipeNoteInput').value.trim()
-                    };
-                }
-            }
-            nextDi.pipeline = nextPl;
-            let nextStatus = String(o.status || 'PENDING').toUpperCase();
-            if (meta.isSlip && !undoMode) {
-                nextStatus = 'DISPATCHED';
-            } else if (!undoMode && meta.nextStatus && nextStatus !== 'DISPATCHED') {
-                if (meta.nextStatus === 'DISPATCHED' || (meta.nextStatus === 'PACKING' && nextStatus === 'PENDING')) nextStatus = meta.nextStatus;
-            }
-            const btn = undoMode ? $('pipeUndoBtn') : $('pipeDoneBtn');
-            btn.disabled = true;
-            try {
-                await rpc('amz_order_workflow', {
-                    p_id: o.id, p_status: nextStatus, p_dispatch: nextDi,
-                    p_packed: o.packedQty || {}, p_rev: o.rev
-                });
-                closeModal('pipePinModal');
-                toast(meta.isSlip ? (undoMode ? 'Order reopened from Completed' : 'PO Completed & Confirmation Slip saved!') : (undoMode ? (meta.title + ' reopened') : (meta.title + ' marked Done by ' + (matched.name || 'Staff'))));
-                await reloadAll(false);
-            } catch (e) {
-                $('pipeModalErr').textContent = e.missing ? 'Run sql/10_advanced_features.sql in Supabase SQL Editor first.' : errText(e);
-                if (e.code === 'CONFLICT') await reloadAll(false);
-            } finally {
-                btn.disabled = false;
-            }
+        function selectCatalogParent(parentSku) {
+            CAT_STATE.parentSku = parentSku || '';
+            closeCatalogPdfPreview();
+            renderCatalogPreview();
         }
-        async function downloadOrderManifestPDF(orderId) {
-            const o = state.orders.find(x => x.id === orderId); if (!o) return;
-            toast('Generating Box Manifest PDF...');
-            const ok1 = await planLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => !!(window.jspdf && window.jspdf.jsPDF));
-            const ok2 = ok1 && await planLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js', () => !!(window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API && window.jspdf.jsPDF.API.autoTable));
-            if (!ok2) { toast('PDF library failed to load (check internet)', true); return; }
-            const mb = buildPoMasterBoxes(o);
+        function getCatalogSlaves(parent) {
+            if (!parent) return [];
+            const incAll = !!($('catIncludeInactive') && $('catIncludeInactive').checked);
+            return (parent.slaves || []).filter(s => incAll || isSlaveActive(s));
+        }
+        function renderCatalogPreview() {
+            const wrap = $('catPreviewWrap'), meta = $('catMetaBar'), acts = $('catActions');
+            if (!wrap) return;
+            const parent = CAT_STATE.parentSku ? findParent(CAT_STATE.parentSku) : null;
+            if (!parent) {
+                if (meta) meta.classList.add('hidden');
+                if (acts) acts.classList.add('hidden');
+                wrap.innerHTML = `<div class="text-center p-8 text-xs font-semibold text-slate-500">Select a Parent SKU from the dropdown above to preview and download its 4-image per page PDF catalog.</div>`;
+                return;
+            }
+            const slaves = getCatalogSlaves(parent);
+            const pagesCount = Math.max(1, Math.ceil(slaves.length / 4));
+            const totalAll = (parent.slaves || []).length;
+            const inactiveCnt = totalAll - (parent.slaves || []).filter(isSlaveActive).length;
+            if (meta) {
+                meta.classList.remove('hidden');
+                meta.innerHTML = `
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-mono font-extrabold text-sm text-slate-900 dark:text-white">${esc(parent.parentSku)}</span>
+                        <span class="bg-ios-blue/10 text-ios-blue text-[10px] font-bold px-2 py-0.5 rounded-md uppercase">${esc(parent.brand)}</span>
+                        ${parent.size ? `<span class="text-slate-600 dark:text-slate-300 font-semibold">Size: ${esc(parent.size)}</span>` : ''}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 font-bold">
+                        <span class="bg-white dark:bg-neutral-900 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-neutral-700">${slaves.length} Slave SKU${slaves.length === 1 ? '' : 's'}${inactiveCnt ? ' (' + inactiveCnt + ' deactive)' : ''}</span>
+                        <span class="bg-ios-blue text-white px-2.5 py-1 rounded-lg">${pagesCount} Page${pagesCount === 1 ? '' : 's'} (4 / page)</span>
+                    </div>`;
+            }
+            if (!slaves.length) {
+                if (acts) acts.classList.add('hidden');
+                wrap.innerHTML = `<div class="text-center p-8 text-xs font-semibold text-slate-500">No Slave SKUs to display for ${esc(parent.parentSku)}.${inactiveCnt ? ' Tick "Include Deactive SKUs" above to show them.' : ''}</div>`;
+                return;
+            }
+            if (acts) acts.classList.remove('hidden');
+            const chunks = [];
+            for (let i = 0; i < slaves.length; i += 4) chunks.push(slaves.slice(i, i + 4));
+            wrap.innerHTML = chunks.map((chunk, pi) => `
+                ${chunks.length > 1 ? `<div class="cat-page-sep">Page ${pi + 1} of ${chunks.length}</div>` : ''}
+                <div class="cat-page">
+                    <div class="cat-page-hdr">
+                        <div class="cat-brand">SARV INDIA HOME FURNISHING</div>
+                        <div class="cat-parent">${esc(parent.parentSku)}</div>
+                    </div>
+                    <div class="cat-grid">
+                        ${chunk.map(s => `
+                            <div class="cat-card">
+                                <div class="cat-img-wrap"><img src="${esc(swatchOf(s))}" alt="${esc(s.sku)}"></div>
+                                <div class="cat-meta">
+                                    <div class="cat-asin">ASIN: ${esc(s.asin || '-')}</div>
+                                    <div class="cat-sku">SKU: ${esc(s.sku || '-')}</div>
+                                    <div class="cat-title" title="${esc(s.title || '')}">${esc(s.title || '-')}</div>
+                                    <div class="cat-mrp no-cut">MRP: ${money(s.mrp)}</div>
+                                </div>
+                            </div>`).join('')}
+                    </div>
+                    <div class="cat-page-ftr">
+                        <span>www.sarvindia.com</span>
+                        <span class="pg">Page ${pi + 1} / ${chunks.length}</span>
+                    </div>
+                </div>`).join('');
+        }
+        function toCatalogRasterDataUrl(src, maxPx) {
+            return new Promise(res => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    const natW = img.naturalWidth || img.width || 600;
+                    const natH = img.naturalHeight || img.height || 600;
+                    const scale = Math.min(1, maxPx / Math.max(natW, natH));
+                    const w = Math.max(1, Math.round(natW * scale));
+                    const h = Math.max(1, Math.round(natH * scale));
+                    const c = document.createElement('canvas'); c.width = w; c.height = h;
+                    const g = c.getContext('2d');
+                    g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+                    g.drawImage(img, 0, 0, w, h);
+                    try { res({ dataUrl: c.toDataURL('image/jpeg', 0.92), w, h, fmt: 'JPEG' }); } catch (e) { res(null); }
+                };
+                img.onerror = () => res(null);
+                img.src = src;
+            });
+        }
+        async function buildCatalogPdf(parent) {
+            if (!parent) return null;
+            const slaves = getCatalogSlaves(parent);
+            if (!slaves.length) { toast('No Slave SKUs in this Parent SKU', true); return null; }
+            const ok = await planLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => !!(window.jspdf && window.jspdf.jsPDF));
+            if (!ok) { toast('PDF library could not load (check internet connection)', true); return null; }
+            const imgs = await Promise.all(slaves.map(s => toCatalogRasterDataUrl(swatchOf(s), 900)));
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
-            const totalQty = (o.items || []).reduce((t, i) => t + (parseInt(i.qty, 10) || 0), 0);
-            doc.setFontSize(14); doc.setFont('helvetica', 'bold');
-            doc.text((o.confirmed === false ? 'TOKEN: ' : 'PO: ') + poPrefixed(o) + ' — MASTER CARTON MANIFEST', 10, 12);
-            doc.setFontSize(9); doc.setFont('helvetica', 'normal');
-            const di = o.dispatchInfo || {};
-            const meta1 = ['Status: ' + normOrderStatus(o), o.shipToCode ? 'Ship To: ' + o.shipToCode : '', 'Packing: ' + (dmy(o.packingDate) || 'N/A'), 'Dispatch: ' + (dmy(o.dispatchDate) || 'N/A')].filter(Boolean).join('   |   ');
-            const meta2 = ['Total SKUs: ' + (o.items || []).length, 'Total Qty: ' + totalQty + ' Pcs', 'Total Cartons: ' + mb.totalBoxes, di.lrNo ? 'LR: ' + di.lrNo : '', di.vehicleNo ? 'Vehicle: ' + di.vehicleNo : '', di.apptId ? 'Appt: ' + di.apptId : ''].filter(Boolean).join('   |   ');
-            doc.text(meta1, 10, 18); doc.text(meta2, 10, 23);
-            const boxRows = mb.allBoxes.map(b => [
-                b.boxLabel + ' / ' + mb.totalBoxes + ' (' + b.boxType + ')',
-                b.items.map(x => x.parentSku).filter((v, i, a) => a.indexOf(v) === i).join(', '),
-                b.totalQty + ' pcs',
-                b.outerBox || '-',
-                b.wt || '-',
-                b.items.map(x => x.sku + ' [' + x.asin + ']: ' + x.qty + ' pcs').join('\n')
-            ]);
-            doc.autoTable({
-                startY: 27, margin: { left: 10, right: 10 },
-                head: [['Box #', 'Parent SKU', 'Qty in Box', 'Outer Box', 'Std Wt', 'SKU & ASIN Breakdown']],
-                body: boxRows,
-                theme: 'grid',
-                rowPageBreak: 'avoid',
-                styles: { fontSize: 8.5, cellPadding: 2, overflow: 'linebreak' },
-                headStyles: { fillColor: [0, 122, 255], textColor: 255, fontStyle: 'bold' }
-            });
-            const pk = o.packedQty || {};
-            doc.autoTable({
-                startY: (doc.lastAutoTable ? doc.lastAutoTable.finalY + 8 : 120), margin: { left: 10, right: 10 },
-                head: [['Slave SKU', 'ASIN', 'HSN', 'Color', 'Ordered Qty', 'Verified Packed']],
-                body: (o.items || []).map(it => [it.sku, it.asin, it.hsn || '-', it.color || '-', String(it.qty || 0), String(parseInt(pk[it.sku], 10) || 0)]),
-                theme: 'grid',
-                rowPageBreak: 'avoid',
-                styles: { fontSize: 8.5, cellPadding: 2 },
-                headStyles: { fillColor: [30, 41, 59], textColor: 255, fontStyle: 'bold' }
-            });
-            doc.save(poFileBase(o) + '_Manifest.pdf');
+            const pageW = 210, pageH = 297;
+            const marginX = 6.5, gapX = 4.5, gapY = 4.5;
+            const headerEndY = 20.5;
+            const footerLineY = 285.5;
+            const availW = pageW - marginX * 2;
+            const availH = footerLineY - 2 - headerEndY;
+            const cardW = (availW - gapX) / 2;
+            const cardH = (availH - gapY) / 2;
+            const pad = 2.2;
+            const totalPages = Math.ceil(slaves.length / 4);
+
+            for (let pi = 0; pi < totalPages; pi++) {
+                if (pi > 0) doc.addPage();
+
+                // Header: SARV INDIA HOME FURNISHING + Parent SKU Name
+                doc.setFillColor(0, 122, 255);
+                doc.rect(0, 0, pageW, 2.5, 'F');
+                doc.setTextColor(15, 23, 42);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(16);
+                doc.text('SARV INDIA HOME FURNISHING', pageW / 2, 10, { align: 'center' });
+
+                doc.setTextColor(0, 122, 255);
+                doc.setFontSize(12);
+                doc.text(String(parent.parentSku || '').toUpperCase(), pageW / 2, 16, { align: 'center' });
+
+                doc.setDrawColor(0, 122, 255);
+                doc.setLineWidth(0.5);
+                doc.line(marginX, 18.6, pageW - marginX, 18.6);
+
+                // 4 Slave SKU cards per page (2 x 2 grid with maximum image area)
+                const startIdx = pi * 4;
+                const endIdx = Math.min(slaves.length, startIdx + 4);
+                for (let idx = startIdx; idx < endIdx; idx++) {
+                    const local = idx - startIdx;
+                    const col = local % 2;
+                    const row = Math.floor(local / 2);
+                    const cx = marginX + col * (cardW + gapX);
+                    const cy = headerEndY + row * (cardH + gapY);
+                    const s = slaves[idx];
+                    const im = imgs[idx];
+
+                    // Card border
+                    doc.setFillColor(255, 255, 255);
+                    doc.setDrawColor(203, 213, 225);
+                    doc.setLineWidth(0.35);
+                    doc.roundedRect(cx, cy, cardW, cardH, 2.2, 2.2, 'FD');
+
+                    // Reserve crisp bottom block for ASIN, SKU, Product Title (max 2 lines), MRP
+                    const textW = cardW - pad * 2;
+                    const textBlockH = 26.5;
+                    const imgBoxX = cx + pad;
+                    const imgBoxY = cy + pad;
+                    const imgBoxW = cardW - pad * 2;
+                    const imgBoxH = cardH - pad * 2 - textBlockH - 1.5;
+
+                    // Draw product image as large as possible inside imgBox preserving aspect ratio
+                    if (im && im.dataUrl) {
+                        const r = Math.min(imgBoxW / im.w, imgBoxH / im.h);
+                        const dw = im.w * r;
+                        const dh = im.h * r;
+                        const dx = imgBoxX + (imgBoxW - dw) / 2;
+                        const dy = imgBoxY + (imgBoxH - dh) / 2;
+                        try { doc.addImage(im.dataUrl, im.fmt, dx, dy, dw, dh); } catch (e) {}
+                    } else {
+                        doc.setDrawColor(226, 232, 240);
+                        doc.rect(imgBoxX, imgBoxY, imgBoxW, imgBoxH);
+                    }
+
+                    // Thin divider under image
+                    const divY = imgBoxY + imgBoxH + 1;
+                    doc.setDrawColor(226, 232, 240);
+                    doc.setLineWidth(0.25);
+                    doc.line(cx + pad, divY, cx + cardW - pad, divY);
+
+                    // Text metadata under image
+                    let ty = divY + 3.9;
+                    const tx = cx + pad + 0.5;
+
+                    // 1. ASIN
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8.8);
+                    doc.setTextColor(0, 122, 255);
+                    doc.text('ASIN: ' + String(s.asin || '-').toUpperCase(), tx, ty);
+                    ty += 4.2;
+
+                    // 2. SKU (fit 1-2 lines cleanly)
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8.2);
+                    doc.setTextColor(15, 23, 42);
+                    const skuLines = doc.splitTextToSize('SKU: ' + String(s.sku || '-').toUpperCase(), textW - 1).slice(0, 2);
+                    doc.text(skuLines, tx, ty);
+                    ty += skuLines.length * 3.4 + 0.8;
+
+                    // 3. Product Title (max 2 lines)
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(7.1);
+                    doc.setTextColor(51, 65, 85);
+                    const titleLines = doc.splitTextToSize(String(s.title || '-'), textW - 1).slice(0, 2);
+                    doc.text(titleLines, tx, ty);
+
+                    // 4. MRP anchored cleanly at bottom of card (bold, never struck through)
+                    const mrpY = cy + cardH - pad - 1.2;
+                    const mrpStr = 'MRP: Rs. ' + num(s.mrp).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+                    doc.setDrawColor(203, 213, 225);
+                    doc.setLineWidth(0.2);
+                    doc.line(cx + pad, mrpY - 4.4, cx + cardW - pad, mrpY - 4.4);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(10.2);
+                    doc.setTextColor(15, 23, 42);
+                    doc.text(mrpStr, tx, mrpY);
+                }
+
+                // Footer: www.sarvindia.com
+                doc.setDrawColor(203, 213, 225);
+                doc.setLineWidth(0.3);
+                doc.line(marginX, footerLineY, pageW - marginX, footerLineY);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10.5);
+                doc.setTextColor(0, 122, 255);
+                doc.text('www.sarvindia.com', pageW / 2, 291.2, { align: 'center' });
+                if (totalPages > 1) {
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(8);
+                    doc.setTextColor(100, 116, 139);
+                    doc.text('Page ' + (pi + 1) + ' / ' + totalPages, pageW - marginX, 291.2, { align: 'right' });
+                }
+            }
+
+            const filename = safeFilePart(parent.parentSku || 'Catalog') + '_Catalog.pdf';
+            return { doc, filename, blob: doc.output('blob'), pageCount: totalPages };
         }
+        async function previewCatalogPDF() {
+            const parent = CAT_STATE.parentSku ? findParent(CAT_STATE.parentSku) : null;
+            if (!parent) { toast('Select a Parent SKU first', true); return; }
+            const btn = $('catPreviewBtn');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Loading...'; }
+            try {
+                const built = await buildCatalogPdf(parent);
+                if (!built) return;
+                closeCatalogPdfPreview();
+                CAT_STATE.previewUrl = URL.createObjectURL(built.blob);
+                $('catPdfFrame').src = CAT_STATE.previewUrl;
+                $('catPreviewTab').href = CAT_STATE.previewUrl;
+                $('catPreviewMeta').textContent = `${parent.parentSku} Catalog · ${built.pageCount} Page${built.pageCount === 1 ? '' : 's'} (A4 · 4 Cards / Page)`;
+                $('catPdfPreview').classList.remove('hidden');
+                $('catPdfPreview').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-eye"></i> Preview PDF'; }
+            }
+        }
+        async function downloadCatalogPDF() {
+            const parent = CAT_STATE.parentSku ? findParent(CAT_STATE.parentSku) : null;
+            if (!parent) { toast('Select a Parent SKU first', true); return; }
+            const btn = $('catPdfBtn');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Making PDF...'; }
+            try {
+                const built = await buildCatalogPdf(parent);
+                if (built) built.doc.save(built.filename);
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-file-pdf"></i> Download Catalog PDF'; }
+            }
+        }
+
+        // Ensure default ADMIN user (ADMIN / 1986) & local users are loaded immediately at startup
+        initAdminUsers();
+        paintWaMode();
     </script>
-<!-- Floating "‹ Back | Apps" pill (hidden inside the ERP iframe). See app-back.js. -->
 </body>
 </html>

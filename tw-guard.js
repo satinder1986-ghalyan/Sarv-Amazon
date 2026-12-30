@@ -35,12 +35,23 @@
   function load() {
     try { var s = link.sheet; if (!s) return false; known = {}; collect(s.cssRules, known); return true; } catch (e) { return false; }
   }
+  function keepThemeOnTop() {
+    var lf = document.getElementById('lightThemeFix');
+    if (!lf || !document.head) return;
+    function bump() { if (lf.parentNode === document.head && document.head.lastElementChild !== lf) document.head.appendChild(lf); }
+    bump();
+    if (window.MutationObserver) {
+      new MutationObserver(bump).observe(document.head, { childList: true });
+    }
+  }
   function fallback(missing) {
     if (fell) return; fell = true;
     console.warn('[tw-guard] Tailwind classes not in ' + link.getAttribute('href') + ': ' + missing.slice(0, 20).join(' ')
       + (missing.length > 20 ? ' …' : '') + '. Loading the Tailwind Play CDN for this page view. Fix: run  node make-tw.js');
     var sc = document.createElement('script'); sc.src = 'https://cdn.tailwindcss.com/3.4.17';
+    sc.onload = keepThemeOnTop;
     document.head.appendChild(sc);
+    keepThemeOnTop();
     if (obs) obs.disconnect();
   }
   function check() {

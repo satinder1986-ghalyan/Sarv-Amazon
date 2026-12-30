@@ -1262,6 +1262,49 @@ returns json language sql stable as $$
 $$;
 grant execute on function public.erp_app_session(text, text) to anon, authenticated;
 
+-- 1b. Allow renaming Parent SKU in Edit Parent SKU form (cascades to amz_slaves.parent_sku)
+create or replace function public.amz_parent_put_(c jsonb, p jsonb, p_new boolean, p_rev int)
+returns jsonb language plpgsql volatile security definer set search_path to 'public' as $$
+declare
+  v_sku text := upper(public.amz_txt_(p, 'parentSku', 60));
+  v_old_sku text := coalesce(nullif(upper(public.amz_txt_(p, 'oldParentSku', 60)), ''), v_sku);
+  v_brand text := upper(public.amz_txt_(p, 'brand', 40));
+  v_std int;
+  old public.amz_parents; r public.amz_parents;
+begin
+  if v_sku = '' or v_sku ~ '\s' then return jsonb_build_object('success', false, 'error', 'BAD_PARENT_SKU'); end if;
+  if v_brand = '' then return jsonb_build_object('success', false, 'error', 'BRAND_REQUIRED'); end if;
+  begin v_std := (p->>'stdPackingQty')::int; exception when others then v_std := null; end;
+  if v_std is null or v_std < 1 or v_std > 10000 then return jsonb_build_object('success', false, 'error', 'BAD_STD_QTY'); end if;
+  select * into old from public.amz_parents where parent_sku = v_old_sku for update;
+  if p_new and found then return jsonb_build_object('success', false, 'error', 'PARENT_EXISTS', 'key', v_sku); end if;
+  if not p_new and not found then return jsonb_build_object('success', false, 'error', 'NOT_FOUND', 'key', v_sku); end if;
+  if not p_new and p_rev is not null and old.rev <> p_rev then
+    return jsonb_build_object('success', false, 'error', 'CONFLICT', 'row', public.amz_parent_json_(old));
+  end if;
+  if not p_new and v_sku <> v_old_sku and exists (select 1 from public.amz_parents where parent_sku = v_sku) then
+    return jsonb_build_object('success', false, 'error', 'PARENT_EXISTS', 'key', v_sku);
+  end if;
+  if p_new then
+    insert into public.amz_parents (parent_sku, brand, hsn, std_packing_qty, slave_packing_type, slave_packing, outer_box, size, wt, parent_asin, custom, created_by, updated_by)
+    values (v_sku, v_brand, public.amz_txt_(p, 'hsn', 12), v_std, upper(public.amz_txt_(p, 'slavePackingType', 30)), public.amz_txt_(p, 'slavePacking', 40),
+            public.amz_txt_(p, 'outerBox', 40), public.amz_txt_(p, 'size', 40), public.amz_txt_(p, 'wt', 20), upper(public.amz_txt_(p, 'parentAsin', 40)),
+            public.amz_custom_(p->'custom'), c->>'name', c->>'name')
+    returning * into r;
+  else
+    update public.amz_parents set parent_sku = v_sku, brand = v_brand, hsn = public.amz_txt_(p, 'hsn', 12), std_packing_qty = v_std,
+           slave_packing_type = upper(public.amz_txt_(p, 'slavePackingType', 30)), slave_packing = public.amz_txt_(p, 'slavePacking', 40),
+           outer_box = public.amz_txt_(p, 'outerBox', 40), size = public.amz_txt_(p, 'size', 40), wt = public.amz_txt_(p, 'wt', 20),
+           parent_asin = upper(public.amz_txt_(p, 'parentAsin', 40)), custom = public.amz_custom_(p->'custom'),
+           rev = rev + 1, updated_by = c->>'name', updated_at = now()
+     where parent_sku = v_old_sku returning * into r;
+  end if;
+  insert into public.amz_log (by_name, by_id, kind, key, action, before, after)
+  values (c->>'name', c->>'uid', 'PARENT', v_sku, case when p_new then 'ADD' else 'EDIT' end,
+          case when p_new then null else to_jsonb(old) end, to_jsonb(r));
+  return jsonb_build_object('success', true, 'row', public.amz_parent_json_(r));
+end $$;
+
 -- 2. Slave Cost Price
 alter table public.amz_slaves add column if not exists cost_price numeric(12,2) not null default 0 check (cost_price >= 0);
 
@@ -1514,6 +1557,7 @@ end $$;
 
 revoke all on function public.amz_slave_json_(public.amz_slaves) from public, anon, authenticated;
 revoke all on function public.amz_slave_put_(jsonb, jsonb, boolean, int) from public, anon, authenticated;
+revoke all on function public.amz_parent_put_(jsonb, jsonb, boolean, int) from public, anon, authenticated;
 revoke all on function public.amz_order_json_(public.amz_orders) from public, anon, authenticated;
 revoke all on function public.amz_order_save(text, jsonb, int) from public;
 revoke all on function public.amz_order_workflow(text, uuid, text, jsonb, jsonb, int) from public;
